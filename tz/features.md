@@ -1,165 +1,198 @@
 # Feature Registry — Instagram Clone
 
-Версия: 2.0
-Статус: Draft
-Команда: 3 Full-stack разработчика
+**Версия:** 2.0 (синхронизирована с последним черновиком ТЗ от 23.12.2026)  
+**Статус:** DRAFT — Ворота 1 еще не пройдены  
+**Источник требований:** [TZ.md](TZ.md), разделы 5, 10 и 12  
+**Команда:** 3 Full-stack разработчика
 
-## 1. Реестр функциональности MVP
+> Реестр содержит 10 фич и этапов общих работ, 33 требования и 54 индивидуальные рабочие задачи. Он обозначает объем и владельцев, а не подтверждает готовность реализации. Номера D1-01–D3-18 — идентификаторы распределения задач; в утвержденном plan.md каждой фичи будут отдельные T-ID и связи с Acceptance Criteria.
+
+## 1. Feature Registry — MVP
 
 | ID | Feature | Requirements | Owner | Dependencies | Status |
 |---|---|---|---|---|---|
-| 000 | Project Foundation | R-001 — R-004 | Dev 1 | — | Pending |
-| 001 | Authentication | R-005 — R-010 | Dev 1 | 000 | Pending |
-| 002 | User Profile | R-011 — R-013 | Dev 2 | 001, 005 | Pending |
-| 003 | User Search | R-014 | Dev 2 | 001 | Pending |
-| 004 | Follow System | R-015 — R-017 | Dev 2 | 001 | Pending |
-| 005 | Posts & Media | R-018 — R-022 | Dev 3 | 001 | Pending |
-| 006 | Likes | R-023 — R-024 | Dev 3 | 005 | Pending |
-| 007 | Comments | R-025 — R-027 | Dev 3 | 005 | Pending |
-| 008 | News Feed | R-028 — R-030 | Dev 2 | 004, 005, 006, 007 | Pending |
-| 009 | Integration & Release | R-031 — R-033 | All | 000–008 | Pending |
+| 000 | Project Foundation | R-001–R-004 | Dev 1 | — | Draft / Not assessed |
+| 001 | Authentication | R-005–R-010 | Dev 1 | 000 | Spec draft — not approved |
+| 002 | User Profile | R-011–R-013 | Dev 2 | 001, 005 | Draft / Not assessed |
+| 003 | User Search | R-014 | Dev 2 | 001 | Draft / Not assessed |
+| 004 | Follow System | R-015–R-017 | Dev 2 | 001 | Draft / Not assessed |
+| 005 | Posts & Media | R-018–R-022 | Dev 3 | 001 | Draft / Not assessed |
+| 006 | Likes | R-023–R-024 | Dev 3 | 005 | Draft / Not assessed |
+| 007 | Comments | R-025–R-027 | Dev 3 | 005 | Draft / Not assessed |
+| 008 | News Feed | R-028–R-030 | Dev 2 | 004, 005, 006, 007 | Draft / Not assessed |
+| 009 | Integration & Release | R-031–R-033 | All | 000–008 | Draft / Not assessed |
 
-## 2. Описание функциональности
+## 2. Workload — распределение задач
 
-### 000 — Project Foundation
+| Developer | Features | Требования | Индивидуальные задачи |
+|---|---|---|---:|
+| Dev 1 — Jurabek, Team Lead | 000, 001 | R-001–R-010 | 18 |
+| Dev 2 — Profile & Social System | 002, 003, 004, 008 | R-011–R-017, R-028–R-030 | 18 |
+| Dev 3 — Posts & Interactions | 005, 006, 007 | R-018–R-027 | 18 |
+| All Developers | 009 | R-031–R-033 | Общие работы |
 
-Owner: Dev 1
+Каждый Developer владеет Frontend, Backend, Database, Testing, Spec, Plan, Evidence и PR своих фич. Равное число задач не гарантирует одинаковую сложность; оценка и перераспределение выполняются при утверждении планов.
 
-- Настройка архитектуры проекта.
-- PostgreSQL и Prisma.
-- Общая обработка ошибок.
-- Конфигурация окружения.
-- GitHub Workflow.
+## 3. Индивидуальные задачи MVP
 
-### 001 — Authentication
+### Dev 1 — Jurabek (Team Lead): Architecture & Authentication
 
-Owner: Dev 1
+| Task ID | Feature | Requirements | Task |
+|---|---|---|---|
+| D1-01 | 000 | R-001 | **Backend Architecture** — организовать routes, controllers, services, validators, middlewares, config, types и utils. |
+| D1-02 | 000 | R-001 | **Server Setup** — настроить Express, app.ts, server.ts и технический health endpoint. |
+| D1-03 | 000 | R-002 | **PostgreSQL + Prisma** — настроить подключение, базовую схему User, миграции и правила целостности. |
+| D1-04 | 000 | R-003 | **Environment** — подготовить конфигурацию окружения, проверку обязательных переменных и .env.example. |
+| D1-05 | 000 | R-003 | **Global Error Handling** — реализовать error middleware и единый формат ошибок API. |
+| D1-06 | 001 | R-005, R-006 | **Auth Validation** — реализовать Zod-схемы, нормализацию username/email и проверку паролей. |
+| D1-07 | 001 | R-005 | **Register API** — регистрацию, bcrypt-хеширование, обработку конфликтов уникальности. |
+| D1-08 | 001 | R-006 | **Login API** — проверку учетных данных и обработку неверного входа. |
+| D1-09 | 001 | R-009 | **JWT & Cookie** — выпуск токена, срок действия и безопасные атрибуты HttpOnly Cookie. |
+| D1-10 | 001 | R-009 | **Auth Middleware** — проверку JWT, текущего пользователя и идентификатора инициатора. |
+| D1-11 | 001 | R-007, R-009 | **Logout API** — завершение согласованной модели сессии и очистку cookie; серверный отзыв — после утверждения Review. |
+| D1-12 | 001 | R-008 | **Current User API** — GET /auth/me и безопасный User DTO. |
+| D1-13 | 000, 001 | R-003, R-006, R-009 | **Request Security** — настройку CORS, CSRF-защиты и rate limiting для Authentication. |
+| D1-14 | 001 | R-010 | **Register UI** — форму регистрации, ошибки валидации и loading. |
+| D1-15 | 001 | R-010 | **Login UI** — форму входа, ошибки и перенаправление после успеха. |
+| D1-16 | 001 | R-007, R-009, R-010 | **Auth State & Routes** — состояние авторизации, защищенные страницы, восстановление сессии и Logout UI. |
+| D1-17 | 000 | R-004 | **GitHub Workflow & Review** — правила веток, PR, review и согласование общих контрактов. |
+| D1-18 | 000 | R-001, R-002, R-004 | **Architecture Integration** — передать команде переиспользуемые middleware, API-клиент, DTO и координировать миграции. |
 
-- Регистрация.
-- Вход и выход.
-- JWT Authentication.
-- Получение текущего пользователя.
-- Защита API-маршрутов.
-- Frontend Login и Register.
+### Dev 2 — Profile & Social System
 
-### 002 — User Profile
+| Task ID | Feature | Requirements | Task |
+|---|---|---|---|
+| D2-01 | 002 | R-011, R-012, R-013 | **Profile Data** — согласовать поля профиля и изменения Prisma своего модуля. |
+| D2-02 | 002 | R-011 | **Profile API** — получение профиля по username и безопасного публичного DTO авторизованному пользователю. |
+| D2-03 | 002 | R-011 | **Profile Posts API** — получение сетки публикаций и пагинация профиля по согласованному контракту Dev 3. |
+| D2-04 | 002, 004 | R-011, R-017 | **Profile Statistics** — подсчет публикаций, followers и following. |
+| D2-05 | 002 | R-012 | **Edit Profile API** — обновление только собственного fullName, bio и аватара. |
+| D2-06 | 002 | R-012 | **Profile Validation** — Zod, ограничения полей и защита от изменения запрещенных данных. |
+| D2-07 | 002 | R-013 | **Avatar Upload** — валидация и загрузка аватара через согласованную конфигурацию Cloudinary. |
+| D2-08 | 002 | R-013 | **Avatar Lifecycle** — сохранение идентификатора ресурса, замена и обработка очистки старого аватара. |
+| D2-09 | 003 | R-014 | **Search API** — поиск по username/fullName, проверка q и ограничения выдачи. |
+| D2-10 | 004 | R-015, R-017 | **Follow API** — создание подписки, защита от дубликатов и самоподписки. |
+| D2-11 | 004 | R-016 | **Unfollow API** — отмена собственной подписки и идемпотентное поведение. |
+| D2-12 | 004 | R-017 | **Follow Data & State** — связь Follow в Prisma, состояние подписки и актуальные счетчики. |
+| D2-13 | 008 | R-028 | **News Feed API** — выборка своих постов и постов подписок. |
+| D2-14 | 008 | R-029 | **Feed Pagination** — сортировка, page/limit, метаданные и стабильный порядок. |
+| D2-15 | 002 | R-011 | **Profile UI** — страница пользователя, аватар, статистика и сетка публикаций. |
+| D2-16 | 002 | R-012, R-013 | **Edit Profile UI** — форма редактирования, загрузка аватара, ошибки и обновление состояния. |
+| D2-17 | 003, 004 | R-014, R-015, R-016, R-017 | **Search & Follow UI** — страница поиска, переход в профиль, кнопка Follow/Unfollow. |
+| D2-18 | 008 | R-029, R-030 | **Feed UI** — страница ленты, интеграция Post Card Dev 3, пагинация, loading/empty/error. |
 
-Owner: Dev 2
+### Dev 3 — Posts & Interactions
 
-- Просмотр профиля.
-- Редактирование собственного профиля.
-- Загрузка аватара.
-- Отображение статистики.
-- Сетка публикаций пользователя.
-- Profile UI.
+| Task ID | Feature | Requirements | Task |
+|---|---|---|---|
+| D3-01 | 005 | R-018, R-020, R-021, R-022 | **Post Data** — модель Post, связи Prisma и миграции. |
+| D3-02 | 006, 007 | R-023, R-025, R-026, R-027 | **Interaction Data** — модели Like и Comment, внешние ключи и уникальность Like. |
+| D3-03 | 005 | R-019, R-022 | **Cloudinary Config** — согласованная серверная конфигурация загрузки и хранения идентификаторов медиа. |
+| D3-04 | 005 | R-019 | **Media Validation** — проверка фактического типа, допустимого формата, количества и размера файлов. |
+| D3-05 | 005 | R-018 | **Create Post API** — создание публикации с одной фотографией и caption. |
+| D3-06 | 005 | R-020 | **Get Post API** — получение поста, автора, счетчиков и состояния собственного лайка. |
+| D3-07 | 005 | R-021 | **Edit Post API** — изменение caption только автором публикации. |
+| D3-08 | 005 | R-022 | **Delete Post API** — удаление своего поста и связанных записей Like/Comment. |
+| D3-09 | 005 | R-022 | **Media Cleanup** — удаление файлов Cloudinary и согласованный механизм повторной очистки при сбое. |
+| D3-10 | 006 | R-023 | **Like API** — установка лайка, уникальность и защита от конкурентных дубликатов. |
+| D3-11 | 006 | R-024 | **Unlike API** — идемпотентное удаление собственного лайка и обновление счетчика. |
+| D3-12 | 007 | R-025 | **Comments API** — получение списка комментариев с автором, датой и пагинацией. |
+| D3-13 | 007 | R-026 | **Create Comment API** — добавление непустого комментария, валидация и проверка автора. |
+| D3-14 | 007 | R-027 | **Delete Comment API** — удаление только собственного комментария и обновление счетчика. |
+| D3-15 | 005 | R-018, R-019 | **Create Post UI** — форма публикации, выбор изображения, caption и состояния отправки. |
+| D3-16 | 005 | R-020 | **Post Card & Details UI** — переиспользуемая карточка для Feed и страница публикации. |
+| D3-17 | 005 | R-021, R-022 | **Edit & Delete Post UI** — формы/кнопки изменения и удаления собственной публикации. |
+| D3-18 | 006, 007 | R-023, R-024, R-025, R-026, R-027 | **Like & Comments UI** — лайки, счетчики, список, добавление и удаление комментариев. |
 
-### 003 — User Search
+## 4. Общая фича 009 — Integration & Release
 
-Owner: Dev 2
+| Requirement | Общая задача | Owner |
+|---|---|---|
+| R-031 | Адаптивность основных страниц и UX, сквозные пользовательские сценарии | All |
+| R-032 | Typecheck, сборка, интеграционные и автоматизированные тесты, проверка AC и evidence | All |
+| R-033 | Воспроизводимый README, проверка чистого клона, финальный Code Review и выпуск | All |
 
-- Поиск по username.
-- Поиск по full name.
-- Search API.
-- Search UI.
+Эти работы не включены в 54 индивидуальные задачи. Каждый участник отвечает за качество своих модулей, а Team Lead координирует интеграцию.
 
-### 004 — Follow System
+## 5. Связь фич с рабочими задачами
 
-Owner: Dev 2
+| ID | Feature | Task IDs |
+|---|---|---|
+| 000 | Project Foundation | D1-01, D1-02, D1-03, D1-04, D1-05, D1-13, D1-17, D1-18 |
+| 001 | Authentication | D1-06, D1-07, D1-08, D1-09, D1-10, D1-11, D1-12, D1-13, D1-14, D1-15, D1-16 |
+| 002 | User Profile | D2-01, D2-02, D2-03, D2-04, D2-05, D2-06, D2-07, D2-08, D2-15, D2-16 |
+| 003 | User Search | D2-09, D2-17 |
+| 004 | Follow System | D2-04, D2-10, D2-11, D2-12, D2-17 |
+| 005 | Posts & Media | D3-01, D3-03, D3-04, D3-05, D3-06, D3-07, D3-08, D3-09, D3-15, D3-16, D3-17 |
+| 006 | Likes | D3-02, D3-10, D3-11, D3-18 |
+| 007 | Comments | D3-02, D3-12, D3-13, D3-14, D3-18 |
+| 008 | News Feed | D2-13, D2-14, D2-18 |
+| 009 | Integration & Release | Совместные R-031–R-033 |
 
-- Follow.
-- Unfollow.
-- Счётчики подписчиков и подписок.
-- Запрет повторной подписки.
-- Запрет подписки на себя.
-- Follow Button UI.
+Одна рабочая задача может относиться к нескольким требованиям или фичам (например, общая защита или компонент UI), но в индивидуальном списке учитывается один раз.
 
-### 005 — Posts & Media
+## 6. Порядок разработки
 
-Owner: Dev 3
+1. **000** — Project Foundation: согласованная архитектура, БД и контракты.
+2. **001** — Authentication: доступ, сессия, Auth UI и общие middleware.
+3. **003, 004, 005** — параллельные модули Search, Follow и Posts; параллельно готовить Profile.
+4. **006, 007, 002** — Likes, Comments и завершение профиля после готовности постов.
+5. **008** — News Feed после интеграции Follow, Posts, Likes и Comments.
+6. **009** — Integration & Release.
 
-- Создание публикации.
-- Загрузка изображения в Cloudinary.
-- Просмотр публикации.
-- Редактирование описания.
-- Удаление собственной публикации.
-- Post Card и Create Post UI.
+Dev 2 и Dev 3 могут разрабатывать согласованные spec/plan и UI на mock-данных до завершения зависимостей, но фича не считается завершенной без реальной интеграции.
 
-### 006 — Likes
+## 7. Документация и жизненный цикл
 
-Owner: Dev 3
+Для фичи создается папка вида:
 
-- Like.
-- Unlike.
-- Счётчик лайков.
-- Запрет дублирования лайков.
-- Like Button UI.
-
-### 007 — Comments
-
-Owner: Dev 3
-
-- Получение комментариев.
-- Создание комментария.
-- Удаление собственного комментария.
-- Валидация текста.
-- Comments UI.
-
-### 008 — News Feed
-
-Owner: Dev 2
-
-- Публикации текущего пользователя.
-- Публикации пользователей,
-  на которых он подписан.
-- Сортировка по дате.
-- Пагинация.
-- Feed UI.
-
-### 009 — Integration & Release
-
-Owner: All Developers
-
-- Интеграция Frontend и Backend.
-- Интеграционное тестирование.
-- Проверка требований ТЗ.
-- Адаптивность интерфейса.
-- README и подготовка к deployment.
-- Финальный Code Review.
-
-## 3. Feature Lifecycle
-
-Каждая feature проходит следующие этапы:
-
-1. Spec
-2. Spec Review
-3. Plan
-4. Plan Review
-5. Implementation
-6. Testing
-7. Verification
-8. Pull Request
-9. Merge
-10. Archive
-
-## 4. Feature Documentation
-
-Для каждой feature создаётся отдельная папка:
-
-changes/<feature-id>-<feature-name>/
+```text
+changes/001-authentication/
   spec.md
   plan.md
   evidence.md
+```
 
-## 5. Definition of Done
+| Этап | Результат | Gate |
+|---|---|---|
+| Discovery и TZ | discovery.md, TZ.md, features.md, review | 1 — утверждение ТЗ |
+| Spec | scope, EARS Acceptance Criteria, Must NOT | 2 — утверждение spec |
+| Plan | задачи T-ID и матрица AC → Task → Test | 3 — утверждение plan |
+| Implementation | тесты, код, коммиты | — |
+| Verification | evidence.md с фактическими результатами | 4 — review и утверждение evidence |
+| Pull Request | описание, тесты, evidence, Code Review | Merge только после согласования |
+| Archive | specs/ и архив changes/ | состояние системы после merge |
 
-Feature считается завершённой, если:
+### Definition of Done
 
-- Spec утверждена.
-- Plan утверждён.
-- Все Acceptance Criteria выполнены.
-- Frontend и Backend интегрированы.
-- Тесты успешно пройдены.
-- Evidence содержит результаты проверок.
-- Code Review пройден.
-- Pull Request принят.
-- Документация обновлена.
+- Требования, spec и plan согласованы.
+- Все AC связаны с работой и проверками; тесты действительно выполнены.
+- Frontend, Backend и необходимые миграции интегрированы.
+- Typecheck, build, тесты и нужные проверки безопасности прошли.
+- Evidence содержит реальные команды, результаты и SHA проверенного коммита.
+- Code Review проведен другим разработчиком, PR принят человеком.
+- Документация обновлена после merge.
+
+Не отмечать feature Completed, если нет проверяемых доказательств. Не подменять утверждение Team Lead фиктивным статусом.
+
+## 8. Out of Scope — НЕ входит в MVP
+
+- Stories.
+- Reels и видеопубликации.
+- Direct Messages и групповые чаты.
+- Live Streaming.
+- Push Notifications.
+- Приватные профили и запросы на подписку.
+- Рекламная система.
+- Нативные мобильные приложения iOS/Android.
+- Удаление аккаунта пользователем через интерфейс.
+- Password Reset, Email Verification, OAuth, MFA и автоматическое обновление JWT.
+
+Все 54 задачи Dev 1–3 в разделе 3 относятся к MVP, а не к Out of Scope. Любое расширение утвержденного объема проходит change request и обновление TZ.md, features.md, spec и plan.
+
+## 9. Статус согласования
+
+- D-001 утверждено: гость видит только Login/Register; данные приложения доступны после авторизации.
+- D-002–D-008 и замечания Review еще ожидают согласования. В частности, серверный отзыв Session, политика паролей и защита прямых media URL требуют решения Team Lead.
+- Authentication spec подготовлена как Draft; утверждение и реализация не подтверждены.
+- Наличие develop и фактическое состояние кода необходимо проверить отдельно.
