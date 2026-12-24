@@ -55,7 +55,8 @@ export const ModelName = {
   Post: 'Post',
   Like: 'Like',
   Comment: 'Comment',
-  Follow: 'Follow'
+  Follow: 'Follow',
+  MediaCleanup: 'MediaCleanup'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -92,6 +93,7 @@ export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof User
 export const PostScalarFieldEnum = {
   id: 'id',
   imageUrl: 'imageUrl',
+  imagePublicId: 'imagePublicId',
   caption: 'caption',
   userId: 'userId',
   createdAt: 'createdAt',
@@ -129,6 +131,14 @@ export const FollowScalarFieldEnum = {
 } as const
 
 export type FollowScalarFieldEnum = (typeof FollowScalarFieldEnum)[keyof typeof FollowScalarFieldEnum]
+
+
+export const MediaCleanupScalarFieldEnum = {
+  publicId: 'publicId',
+  createdAt: 'createdAt'
+} as const
+
+export type MediaCleanupScalarFieldEnum = (typeof MediaCleanupScalarFieldEnum)[keyof typeof MediaCleanupScalarFieldEnum]
 
 
 export const SortOrder = {

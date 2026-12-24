@@ -10,7 +10,10 @@
   },
   "dependencies": {
     "axios": "^1.23.0",
+<<<<<<< HEAD
+=======
     "lucide-react": "^1.96.0",
+>>>>>>> origin/main
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"

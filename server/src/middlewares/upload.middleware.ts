@@ -1,0 +1,51 @@
+import type { Request, Response, NextFunction } from "express";
+import multer from "multer";
+import { AppError } from "../utils/app-error.js";
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+}).single("image");
+
+const isAllowedImage = (buffer: Buffer) => {
+  const isJpeg = buffer.toString("hex", 0, 3) === "ffd8ff";
+  const isPng = buffer.toString("hex", 0, 8) === "89504e470d0a1a0a";
+  const isWebp =
+    buffer.toString("latin1", 0, 4) === "RIFF" &&
+    buffer.toString("latin1", 8, 12) === "WEBP";
+
+  return isJpeg || isPng || isWebp;
+};
+
+export const uploadImage = (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  upload(req, res, (error: unknown) => {
+    if (
+      error instanceof multer.MulterError &&
+      error.code === "LIMIT_FILE_SIZE"
+    ) {
+      next(new AppError(413, "Image must not exceed 5 MiB"));
+      return;
+    }
+
+    if (error) {
+      next(new AppError(400, "Send exactly one image"));
+      return;
+    }
+
+    if (!req.file) {
+      next(new AppError(400, "Image is required"));
+      return;
+    }
+
+    if (!isAllowedImage(req.file.buffer)) {
+      next(new AppError(415, "Only JPEG, PNG and WEBP are allowed"));
+      return;
+    }
+
+    next();
+  });
+};

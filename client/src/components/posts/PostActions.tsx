@@ -1,0 +1,120 @@
+"use client";
+
+import { useState } from "react";
+import type { FormEvent } from "react";
+import { deletePost, getErrorMessage, updatePost } from "@/lib/post-api";
+import type { Post } from "@/types/post";
+
+type Props = {
+  post: Post;
+  onChange: (post: Post) => void;
+  onDelete: (postId: string) => void;
+};
+
+export default function PostActions({ post, onChange, onDelete }: Props) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [caption, setCaption] = useState("");
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  const openEdit = () => {
+    setCaption(post.caption || "");
+    setError("");
+    setIsEditing(true);
+  };
+
+  const handleSave = async (event: FormEvent) => {
+    event.preventDefault();
+    setIsLoading(true);
+    setError("");
+
+    try {
+      onChange(await updatePost(post.id, caption));
+      setIsEditing(false);
+    } catch (error) {
+      setError(getErrorMessage(error));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!window.confirm("Delete this post?")) {
+      return;
+    }
+
+    setIsLoading(true);
+    setError("");
+
+    try {
+      await deletePost(post.id);
+      onDelete(post.id);
+    } catch (error) {
+      setError(getErrorMessage(error));
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-2 text-sm">
+      {isEditing ? (
+        <form onSubmit={handleSave} className="flex flex-col gap-2">
+          <label className="flex flex-col gap-1">
+            Edit caption
+            <textarea
+              value={caption}
+              onChange={(event) => setCaption(event.target.value)}
+              maxLength={1000}
+              rows={3}
+              disabled={isLoading}
+              className="rounded border border-neutral-300 p-2"
+            />
+          </label>
+
+          <div className="flex gap-4">
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="font-medium text-blue-600 disabled:opacity-50"
+            >
+              {isLoading ? "Saving..." : "Save"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsEditing(false)}
+              disabled={isLoading}
+              className="disabled:opacity-50"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      ) : (
+        <div className="flex gap-4">
+          <button
+            type="button"
+            onClick={openEdit}
+            disabled={isLoading}
+            className="font-medium text-blue-600 disabled:opacity-50"
+          >
+            Edit
+          </button>
+          <button
+            type="button"
+            onClick={handleDelete}
+            disabled={isLoading}
+            className="font-medium text-red-600 disabled:opacity-50"
+          >
+            {isLoading ? "Deleting..." : "Delete"}
+          </button>
+        </div>
+      )}
+
+      {error && (
+        <p role="alert" className="text-red-600">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
