@@ -11,8 +11,6 @@ export const searchUsersSchema = z.object({
 export const updateOwnProfileSchema = z.strictObject({
   fullName: z.string().trim().max(80).optional(),
   bio: z.string().trim().max(160).optional(),
-}).refine(({ fullName, bio }) => fullName !== undefined || bio !== undefined, {
-  message: "Provide fullName or bio",
 })
 
 const userIdSchema = z.object({

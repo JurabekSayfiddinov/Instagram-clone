@@ -5,7 +5,7 @@ import { AppError } from "../utils/app-error.js";
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024, files: 1 },
-}).single("image");
+});
 
 const isAllowedImage = (buffer: Buffer) => {
   const isJpeg = buffer.toString("hex", 0, 3) === "ffd8ff";
@@ -17,12 +17,12 @@ const isAllowedImage = (buffer: Buffer) => {
   return isJpeg || isPng || isWebp;
 };
 
-export const uploadImage = (
+const validateUpload = (field: "image" | "avatar") => (
   req: Request,
   res: Response,
   next: NextFunction
 ) => {
-  upload(req, res, (error: unknown) => {
+  upload.single(field)(req, res, (error: unknown) => {
     if (
       error instanceof multer.MulterError &&
       error.code === "LIMIT_FILE_SIZE"
@@ -49,3 +49,6 @@ export const uploadImage = (
     next();
   });
 };
+
+export const uploadImage = validateUpload("image");
+export const uploadAvatar = validateUpload("avatar");

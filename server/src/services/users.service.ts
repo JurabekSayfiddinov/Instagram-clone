@@ -2,6 +2,7 @@ import { prisma } from "../config/prisma.js"
 import { AppError } from "../utils/app-error.js"
 import { formatPost, getPostSelect } from "./post.service.js"
 import { Prisma } from "../generated/prisma/client.js"
+import { uploadMedia } from "./media.service.js"
 
 export async function searchUsers(query: string, limit: number) {
   return prisma.user.findMany({
@@ -83,19 +84,54 @@ export async function getProfilePosts(
   return { data: posts.map(formatPost), pagination }
 }
 
-export async function updateOwnProfile(userId: string, fields: { fullName?: string; bio?: string }) {
+const profileEditSelect = { id: true, username: true, fullName: true, bio: true, avatarUrl: true }
+
+export async function updateOwnProfile(userId: string, fields: { fullName?: string; bio?: string }, avatar?: Buffer) {
+  const data = {
+    ...(fields.fullName !== undefined && { fullName: fields.fullName || null }),
+    ...(fields.bio !== undefined && { bio: fields.bio || null }),
+  }
+
+  if (avatar) return replaceProfileAvatar(userId, data, avatar)
+
   try {
-    return await prisma.user.update({
-      where: { id: userId },
-      data: {
-        ...(fields.fullName !== undefined && { fullName: fields.fullName || null }),
-        ...(fields.bio !== undefined && { bio: fields.bio || null }),
-      },
-      select: { id: true, username: true, fullName: true, bio: true, avatarUrl: true },
-    })
+    return await prisma.user.update({ where: { id: userId }, data, select: profileEditSelect })
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
       throw new AppError(404, "User not found")
+    }
+    throw error
+  }
+}
+
+async function replaceProfileAvatar(userId: string, fields: { fullName?: string | null; bio?: string | null }, avatar: Buffer) {
+  const previous = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { avatarPublicId: true },
+  })
+  if (!previous) throw new AppError(404, "User not found")
+
+  const media = await uploadMedia(avatar, "instagram-clone/avatars")
+  try {
+    return await prisma.$transaction(async (transaction) => {
+      const profile = await transaction.user.update({
+        where: { id: userId, avatarPublicId: previous.avatarPublicId },
+        data: { ...fields, avatarUrl: media.imageUrl, avatarPublicId: media.imagePublicId },
+        select: profileEditSelect,
+      })
+      if (previous.avatarPublicId) {
+        await transaction.mediaCleanup.create({ data: { publicId: previous.avatarPublicId } })
+      }
+      return profile
+    })
+  } catch (error) {
+    await prisma.mediaCleanup.upsert({
+      where: { publicId: media.imagePublicId },
+      update: {},
+      create: { publicId: media.imagePublicId },
+    })
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+      throw new AppError(409, "Avatar changed. Try again")
     }
     throw error
   }

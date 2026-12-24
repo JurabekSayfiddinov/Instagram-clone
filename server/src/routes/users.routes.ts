@@ -3,11 +3,22 @@ import { getUsersSearch, follow, unfollow, getProfile, listProfilePosts, patchOw
 import { authMiddleware } from "../middlewares/auth.middleware.js"
 import { validateUserId } from "../validators/users.validator.js"
 import { validatePagination } from "../validators/comment.validator.js"
+import { uploadAvatar } from "../middlewares/upload.middleware.js"
 
 const router = Router()
 
 router.get("/search", authMiddleware, getUsersSearch)
-router.patch("/me", authMiddleware, patchOwnProfile)
+router.patch("/me", authMiddleware, (req, res, next) => {
+  if (req.get("origin") !== (process.env.CLIENT_URL || "http://localhost:3000")) {
+    res.status(403).json({ status: "error", message: "Untrusted request origin" })
+    return
+  }
+  if (req.is("multipart/form-data")) {
+    uploadAvatar(req, res, next)
+    return
+  }
+  next()
+}, patchOwnProfile)
 router.post("/:id/follow", authMiddleware, validateUserId, follow)
 router.delete("/:id/follow", authMiddleware, validateUserId, unfollow)
 router.get("/:username/posts", authMiddleware, validatePagination, listProfilePosts)

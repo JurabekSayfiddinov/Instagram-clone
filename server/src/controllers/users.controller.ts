@@ -59,18 +59,23 @@ export async function listProfilePosts(
 
 export async function patchOwnProfile(req: Request, res: Response, next: NextFunction) {
   try {
-    if (!req.is("application/json")) {
-      res.status(415).json({ status: "error", message: "Expected application/json" })
+    if (!req.is("application/json") && !req.is("multipart/form-data")) {
+      res.status(415).json({ status: "error", message: "Expected JSON or multipart form data" })
       return
     }
 
-    const result = updateOwnProfileSchema.safeParse(req.body)
+    const result = updateOwnProfileSchema.safeParse(req.body ?? {})
     if (!result.success) {
       sendErrors(res, result.error)
       return
     }
 
-    const user = await updateOwnProfile(req.userId!, result.data)
+    if (!req.file && result.data.fullName === undefined && result.data.bio === undefined) {
+      res.status(400).json({ status: "error", message: "Provide fullName, bio or avatar" })
+      return
+    }
+
+    const user = await updateOwnProfile(req.userId!, result.data, req.file?.buffer)
     res.status(200).json({ data: user })
   } catch (error) {
     next(error)

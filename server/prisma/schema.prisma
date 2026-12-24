@@ -15,6 +15,7 @@ model User {
   fullName     String?
   bio          String?
   avatarUrl    String?
+  avatarPublicId String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
