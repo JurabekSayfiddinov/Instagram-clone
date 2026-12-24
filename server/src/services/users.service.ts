@@ -20,6 +20,37 @@ export async function searchUsers(query: string, limit: number) {
   })
 }
 
+export async function getUserProfile(username: string, viewerId: string) {
+  const user = await prisma.user.findUnique({
+    where: { username },
+    select: {
+      id: true,
+      username: true,
+      fullName: true,
+      bio: true,
+      avatarUrl: true,
+      followers: { where: { followerId: viewerId }, select: { followerId: true } },
+      _count: { select: { posts: true, followers: true, following: true } },
+    },
+  })
+
+  if (!user) {
+    throw new AppError(404, "User not found")
+  }
+
+  return {
+    id: user.id,
+    username: user.username,
+    fullName: user.fullName,
+    bio: user.bio,
+    avatarUrl: user.avatarUrl,
+    postsCount: user._count.posts,
+    followersCount: user._count.followers,
+    followingCount: user._count.following,
+    isFollowing: user.followers.length > 0,
+  }
+}
+
 export async function followUser(followerId: string, followingId: string) {
   if (followerId === followingId) {
     throw new AppError(400, "You cannot follow yourself")
