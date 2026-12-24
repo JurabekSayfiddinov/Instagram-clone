@@ -1,0 +1,17 @@
+import { prisma } from "../config/prisma.js";
+import { removeMedia } from "../services/media.service.js";
+
+const items = await prisma.mediaCleanup.findMany();
+
+for (const item of items) {
+  const isRemoved = await removeMedia(item.publicId);
+
+  if (isRemoved) {
+    await prisma.mediaCleanup.delete({ where: { publicId: item.publicId } });
+  }
+}
+
+const left = await prisma.mediaCleanup.count();
+
+console.log(`Files left to clean: ${left}`);
+await prisma.$disconnect();

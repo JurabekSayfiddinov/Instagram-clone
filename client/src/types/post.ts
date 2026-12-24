@@ -1,0 +1,35 @@
+export type Author = {
+  id: string;
+  username: string;
+  fullName: string | null;
+  avatarUrl: string | null;
+};
+
+export type Post = {
+  id: string;
+  imageUrl: string;
+  caption: string | null;
+  createdAt: string;
+  updatedAt: string;
+  author: Author;
+  likesCount: number;
+  commentsCount: number;
+  likedByMe: boolean;
+};
+
+export type Comment = {
+  id: string;
+  content: string;
+  createdAt: string;
+  author: Author;
+};
+
+export type CommentsPage = {
+  data: Comment[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    hasMore: boolean;
+  };
+};
