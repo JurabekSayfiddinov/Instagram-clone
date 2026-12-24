@@ -1,4 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
+import { Buffer } from "node:buffer";
 import { z } from "zod";
 
 // Register validation
@@ -7,7 +8,12 @@ export const registerSchema = z.object({
     .string()
     .trim()
     .min(3, "Username must contain at least 3 characters")
-    .max(30, "Username is too long"),
+    .max(20, "Username is too long")
+    .regex(
+      /^[A-Za-z0-9_]+$/,
+      "Username can contain only letters, numbers and underscores"
+    )
+    .transform((value) => value.toLowerCase()),
 
   email: z
     .string()
@@ -18,7 +24,10 @@ export const registerSchema = z.object({
   password: z
     .string()
     .min(8, "Password must contain at least 8 characters")
-    .max(72, "Password is too long"),
+    .refine(
+      (value) => Buffer.byteLength(value, "utf8") <= 72,
+      "Password is too long"
+    ),
 
   fullName: z
     .string()
@@ -35,12 +44,24 @@ export const loginSchema = z.object({
     .email("Invalid email")
     .transform((value) => value.toLowerCase()),
 
-  password: z.string().min(1, "Password is required"),
+  password: z
+    .string()
+    .min(1, "Password is required")
+    .refine(
+      (value) => Buffer.byteLength(value, "utf8") <= 72,
+      "Password is too long"
+    ),
 });
 
 // Validation middleware
-const validateBody = (schema: typeof registerSchema | typeof loginSchema) => {
-  return (req: Request, res: Response, next: NextFunction) => {
+const validateBody = (
+  schema: typeof registerSchema | typeof loginSchema
+) => {
+  return (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ) => {
     const result = schema.safeParse(req.body);
 
     if (!result.success) {
@@ -57,6 +78,7 @@ const validateBody = (schema: typeof registerSchema | typeof loginSchema) => {
     }
 
     req.body = result.data;
+
     next();
   };
 };
