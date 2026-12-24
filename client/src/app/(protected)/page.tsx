@@ -1,4 +1,5 @@
 import LogoutButton from "../../components/LogoutButton";
+import Link from "next/link";
 
 export const instant = false;
 
@@ -9,7 +10,12 @@ export default function HomePage() {
         Welcome to Moments
       </h1>
 
-      <LogoutButton />
+      <div className="flex items-center gap-4">
+        <Link href="/search" className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-semibold hover:bg-violet-500">
+          Search
+        </Link>
+        <LogoutButton />
+      </div>
     </main>
   );
 }
