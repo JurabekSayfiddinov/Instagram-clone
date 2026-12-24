@@ -1,5 +1,6 @@
 import { prisma } from "../config/prisma.js"
 import { AppError } from "../utils/app-error.js"
+import { formatPost, getPostSelect } from "./post.service.js"
 
 export async function searchUsers(query: string, limit: number) {
   return prisma.user.findMany({
@@ -49,6 +50,36 @@ export async function getUserProfile(username: string, viewerId: string) {
     followingCount: user._count.following,
     isFollowing: user.followers.length > 0,
   }
+}
+
+export async function getProfilePosts(
+  username: string,
+  viewerId: string,
+  page: number,
+  limit: number
+) {
+  const user = await prisma.user.findUnique({
+    where: { username },
+    select: { id: true, _count: { select: { posts: true } } },
+  })
+
+  if (!user) throw new AppError(404, "User not found")
+
+  const total = user._count.posts
+  const skip = (page - 1) * limit
+  const pagination = { page, limit, total, hasMore: skip + limit < total }
+
+  if (skip >= total) return { data: [], pagination }
+
+  const posts = await prisma.post.findMany({
+    where: { userId: user.id },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    skip,
+    take: limit,
+    select: getPostSelect(viewerId),
+  })
+
+  return { data: posts.map(formatPost), pagination }
 }
 
 export async function followUser(followerId: string, followingId: string) {

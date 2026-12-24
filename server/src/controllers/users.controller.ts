@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from "express"
-import { searchUsers, followUser, unfollowUser, getUserProfile } from "../services/users.service.js"
+import { searchUsers, followUser, unfollowUser, getUserProfile, getProfilePosts } from "../services/users.service.js"
 import { searchUsersSchema } from "../validators/users.validator.js"
 
 export async function getUsersSearch(
@@ -37,6 +37,20 @@ export async function getProfile(
   try {
     const user = await getUserProfile(req.params.username, req.userId!)
     res.status(200).json({ data: user })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function listProfilePosts(
+  req: Request<{ username: string }>,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const { page, limit } = res.locals.pagination
+    const result = await getProfilePosts(req.params.username, req.userId!, page, limit)
+    res.status(200).json(result)
   } catch (error) {
     next(error)
   }

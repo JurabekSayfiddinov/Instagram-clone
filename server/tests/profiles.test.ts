@@ -40,3 +40,21 @@ test("[R-011] rejects guests and returns 404 for an unknown profile", async () =
   assert.equal((await send("GET", "/users/profile_owner")).status, 401);
   assert.equal((await send("GET", "/users/no_such_profile", viewerId)).status, 404);
 });
+
+test("[R-011] paginates only posts owned by the requested profile", async () => {
+  const first = await createPost(profileId);
+  const second = await createPost(profileId);
+  await createPost(viewerId);
+  await prisma.post.update({ where: { id: first.id }, data: { createdAt: new Date(0) } });
+
+  const path = "/users/profile_owner/posts";
+  const firstPage = await send("GET", `${path}?limit=1`, viewerId);
+  assert.equal(firstPage.status, 200);
+  assert.deepEqual(firstPage.body.data.map((post: { id: string }) => post.id), [second.id]);
+  assert.deepEqual(firstPage.body.pagination, { page: 1, limit: 1, total: 2, hasMore: true });
+
+  const secondPage = await send("GET", `${path}?page=2&limit=1`, viewerId);
+  assert.equal(secondPage.status, 200);
+  assert.deepEqual(secondPage.body.data.map((post: { id: string }) => post.id), [first.id]);
+  assert.deepEqual(secondPage.body.pagination, { page: 2, limit: 1, total: 2, hasMore: false });
+});
