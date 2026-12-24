@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import Avatar from "./Avatar";
 import LikeButton from "./LikeButton";
 import PostActions from "./PostActions";
 import type { Post } from "@/types/post";
@@ -22,28 +23,21 @@ export default function PostCard({
   const { author } = post;
 
   return (
-    <article className="mx-auto w-full max-w-lg overflow-hidden rounded-lg border border-neutral-300">
+    <article className="mx-auto w-full max-w-xl overflow-hidden rounded-2xl bg-[#1a1d29] text-white ring-1 ring-slate-700">
       <header className="flex items-center gap-3 p-4">
-        {author.avatarUrl ? (
-          <Image
-            src={author.avatarUrl}
-            alt=""
-            width={40}
-            height={40}
-            unoptimized
-            className="size-10 rounded-full object-cover"
-          />
-        ) : (
-          <span className="flex size-10 items-center justify-center rounded-full bg-neutral-300 font-semibold text-neutral-800 uppercase">
-            {author.username[0]}
-          </span>
-        )}
+        <Avatar author={author} />
 
-        <Link href={`/${author.username}`} className="font-semibold">
+        <Link
+          href={`/${author.username}`}
+          className="font-semibold hover:underline"
+        >
           {author.username}
         </Link>
 
-        <time dateTime={post.createdAt} className="ml-auto text-sm">
+        <time
+          dateTime={post.createdAt}
+          className="ml-auto text-sm text-slate-400"
+        >
           {new Date(post.createdAt).toLocaleDateString("en-GB")}
         </time>
       </header>
@@ -54,13 +48,16 @@ export default function PostCard({
         width={600}
         height={600}
         unoptimized
-        className="h-auto w-full"
+        className="h-auto max-h-[80vh] w-full bg-slate-800 object-contain"
       />
 
-      <div className="flex flex-col gap-3 p-4">
-        <div className="flex gap-6">
+      <div className="flex flex-col gap-4 p-4">
+        <div className="flex flex-wrap items-start gap-2">
           <LikeButton post={post} onChange={onChange} />
-          <Link href={`/posts/${post.id}`} className="font-medium">
+          <Link
+            href={`/posts/${post.id}`}
+            className="rounded-full bg-slate-800 px-4 py-2 text-sm font-semibold transition hover:bg-slate-700"
+          >
             💬 Comments · {post.commentsCount}
           </Link>
         </div>
