@@ -42,3 +42,8 @@ export type Comment = Prisma.CommentModel
  * 
  */
 export type Follow = Prisma.FollowModel
+/**
+ * Model MediaCleanup
+ * 
+ */
+export type MediaCleanup = Prisma.MediaCleanupModel

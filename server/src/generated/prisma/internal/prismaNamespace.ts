@@ -401,7 +401,8 @@ export const ModelName = {
   Post: 'Post',
   Like: 'Like',
   Comment: 'Comment',
-  Follow: 'Follow'
+  Follow: 'Follow',
+  MediaCleanup: 'MediaCleanup'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -417,7 +418,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "post" | "like" | "comment" | "follow"
+    modelProps: "user" | "post" | "like" | "comment" | "follow" | "mediaCleanup"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -791,6 +792,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    MediaCleanup: {
+      payload: Prisma.$MediaCleanupPayload<ExtArgs>
+      fields: Prisma.MediaCleanupFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MediaCleanupFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaCleanupPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MediaCleanupFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaCleanupPayload>
+        }
+        findFirst: {
+          args: Prisma.MediaCleanupFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaCleanupPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MediaCleanupFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaCleanupPayload>
+        }
+        findMany: {
+          args: Prisma.MediaCleanupFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaCleanupPayload>[]
+        }
+        create: {
+          args: Prisma.MediaCleanupCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaCleanupPayload>
+        }
+        createMany: {
+          args: Prisma.MediaCleanupCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MediaCleanupCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaCleanupPayload>[]
+        }
+        delete: {
+          args: Prisma.MediaCleanupDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaCleanupPayload>
+        }
+        update: {
+          args: Prisma.MediaCleanupUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaCleanupPayload>
+        }
+        deleteMany: {
+          args: Prisma.MediaCleanupDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MediaCleanupUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MediaCleanupUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaCleanupPayload>[]
+        }
+        upsert: {
+          args: Prisma.MediaCleanupUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MediaCleanupPayload>
+        }
+        aggregate: {
+          args: Prisma.MediaCleanupAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMediaCleanup>
+        }
+        groupBy: {
+          args: Prisma.MediaCleanupGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MediaCleanupGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MediaCleanupCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MediaCleanupCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -848,6 +923,7 @@ export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof User
 export const PostScalarFieldEnum = {
   id: 'id',
   imageUrl: 'imageUrl',
+  imagePublicId: 'imagePublicId',
   caption: 'caption',
   userId: 'userId',
   createdAt: 'createdAt',
@@ -885,6 +961,14 @@ export const FollowScalarFieldEnum = {
 } as const
 
 export type FollowScalarFieldEnum = (typeof FollowScalarFieldEnum)[keyof typeof FollowScalarFieldEnum]
+
+
+export const MediaCleanupScalarFieldEnum = {
+  publicId: 'publicId',
+  createdAt: 'createdAt'
+} as const
+
+export type MediaCleanupScalarFieldEnum = (typeof MediaCleanupScalarFieldEnum)[keyof typeof MediaCleanupScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1114,6 +1198,7 @@ export type GlobalOmitConfig = {
   like?: Prisma.LikeOmit
   comment?: Prisma.CommentOmit
   follow?: Prisma.FollowOmit
+  mediaCleanup?: Prisma.MediaCleanupOmit
 }
 
 /* Types for Logging */
