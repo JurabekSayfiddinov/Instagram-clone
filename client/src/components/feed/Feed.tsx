@@ -1,8 +1,8 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, type CSSProperties } from "react"
 import Link from "next/link"
-import { House, Menu, Plus, Search } from "lucide-react"
+import { Ellipsis, House, Menu, Plus, Search, SquarePlus } from "lucide-react"
 import { useAuth } from "@/context/AuthProvider"
 import { api } from "@/lib/api"
 import type { Post } from "@/types/post"
@@ -28,38 +28,38 @@ export default function Feed() {
 
   return (
     <div className="min-h-dvh bg-[#0e1116] text-[#f5f5f5] md:bg-white md:text-[#0c1015]">
-      <header className="grid h-14 grid-cols-[44px_1fr_44px] items-center border-b border-[#26292e] px-3 md:hidden">
+      <header className="grid h-16 grid-cols-[44px_1fr_44px] items-center border-b border-[#26292e] px-2 md:hidden">
         <Link href="/posts/new" aria-label="Создать публикацию" className="grid size-11 place-items-center"><Plus size={26} /></Link>
-        <Link href="/" className="justify-self-center text-2xl font-semibold tracking-tight">Moments</Link>
+        <Link href="/" className={`${styles.wordmark} justify-self-center text-[28px]`}>Moments</Link>
         <AccountMenu mobile />
       </header>
 
-      <nav aria-label="Основная навигация" className="fixed inset-x-0 bottom-0 z-10 flex min-h-12 items-center justify-around border-t border-[#26292e] bg-[#0e1116] pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-[73px] md:flex-col md:items-stretch md:justify-start md:gap-1 md:border-t-0 md:border-r md:border-[#dbdbdb] md:bg-white md:px-3 md:pt-8 xl:w-[245px]">
-        <Link href="/" className="mb-6 hidden px-3 text-xl font-semibold xl:block">Moments</Link>
+      <nav aria-label="Основная навигация" className="fixed inset-x-0 bottom-0 z-10 flex min-h-14 items-center justify-around border-t border-[#26292e] bg-[#0e1116] pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-[73px] md:flex-col md:items-stretch md:justify-start md:gap-2 md:border-t-0 md:border-r md:border-[#dbdbdb] md:bg-white md:px-3 md:pt-8 xl:w-[245px]">
+        <Link href="/" className={`${styles.wordmark} mb-5 hidden px-3 text-[23px] xl:block`}>Moments</Link>
         <Link href="/" aria-current="page" aria-label="Главная" className={navLink}>
-          <House size={24} /><span className="hidden font-semibold xl:inline">Home</span>
+          <House size={24} className="fill-current [&>path]:last:fill-none" /><span className="hidden font-semibold xl:inline">Home</span>
         </Link>
         <Link href="/search" aria-label="Поиск" className={navLink}>
           <Search size={24} /><span className="hidden xl:inline">Search</span>
         </Link>
         <Link href="/posts/new" aria-label="Создать" className={`${navLink} hidden md:flex`}>
-          <Plus size={24} /><span className="hidden xl:inline">Create</span>
+          <SquarePlus size={24} /><span className="hidden xl:inline">Create</span>
         </Link>
         <Link href={profileHref} aria-label="Профиль" className={navLink}>
-          <span className="grid size-6 place-items-center overflow-hidden rounded-full [&>*]:size-6 [&>*]:text-xs"><Avatar author={user} /></span>
+          <span className={`${styles.accountAvatar} grid size-7 place-items-center overflow-hidden rounded-full [&>*]:size-7 [&>*]:text-xs`}><Avatar author={user} /></span>
           <span className="hidden xl:inline">Profile</span>
         </Link>
         <AccountMenu />
       </nav>
 
-      <main className="pb-[calc(3rem+env(safe-area-inset-bottom))] md:ml-[73px] md:px-6 md:pt-8 md:pb-10 xl:ml-[245px]">
-        <div className="mx-auto max-w-[980px] xl:grid xl:grid-cols-[minmax(0,612px)_minmax(0,280px)] xl:gap-12">
+      <main className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:ml-[73px] md:px-6 md:pt-10 md:pb-10 xl:ml-[245px]">
+        <div className="mx-auto max-w-[980px] xl:grid xl:grid-cols-[minmax(0,612px)_minmax(0,280px)] xl:gap-14">
           <section aria-label="Лента" className="mx-auto w-full min-w-0 max-w-[470px]">
             <FeedPosts key={`${user.id}:${version}`} viewerId={user.id} onReload={reload} />
           </section>
-          <aside aria-label="Текущий аккаунт" className="hidden min-w-0 xl:block">
+          <aside aria-label="Текущий аккаунт" className="hidden min-w-0 pt-3 xl:block">
             <Link href={profileHref} className="flex items-center gap-3">
-              <Avatar author={user} />
+              <span className={styles.accountAvatar}><Avatar author={user} /></span>
               <span className="min-w-0 text-sm leading-5">
                 <span className="block truncate font-semibold">{user.username}</span>
                 {user.fullName && <span className="block truncate text-[#737373]">{user.fullName}</span>}
@@ -76,7 +76,7 @@ function AccountMenu({ mobile = false }: { mobile?: boolean }) {
   return (
     <details className={mobile ? "relative" : "relative mt-auto mb-5 hidden md:block"}>
       <summary aria-label="Меню аккаунта" className={`${navLink} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
-        <Menu size={23} /><span className="hidden xl:inline">More</span>
+          {mobile ? <Ellipsis size={26} /> : <Menu size={23} />}<span className="hidden xl:inline">More</span>
       </summary>
       <div className={`absolute z-20 w-max rounded-xl border p-2 shadow-md ${mobile ? "top-12 right-0 border-[#26292e] bg-[#1a1d29]" : "bottom-full left-0 border-[#dbdbdb] bg-white"}`}>
         <LogoutButton />
@@ -146,7 +146,11 @@ function FeedPosts({ viewerId, onReload }: { viewerId: string; onReload: () => v
       {!!feed?.data.length && (
         <ul className="grid gap-3 md:gap-4">
           {feed.data.map((post) => (
-            <li key={post.id} className={styles.post}>
+            <li key={post.id} className={styles.post} style={{
+              "--feed-likes": JSON.stringify(post.likesCount.toLocaleString("en-US")),
+              "--feed-comments": JSON.stringify(post.commentsCount.toLocaleString("en-US")),
+              "--feed-author": JSON.stringify(post.author.username),
+            } as CSSProperties}>
               <PostCard post={post} currentUserId={viewerId} onChange={handlePostChange} onDelete={onReload} />
             </li>
           ))}
