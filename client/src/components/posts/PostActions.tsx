@@ -56,10 +56,10 @@ export default function PostActions({ post, onChange, onDelete }: Props) {
   };
 
   return (
-    <div className="flex flex-col gap-2 text-sm">
+    <div className="flex flex-col gap-3 border-t border-slate-700 pt-4 text-sm">
       {isEditing ? (
-        <form onSubmit={handleSave} className="flex flex-col gap-2">
-          <label className="flex flex-col gap-1">
+        <form onSubmit={handleSave} className="flex flex-col gap-3">
+          <label className="flex flex-col gap-2 font-medium">
             Edit caption
             <textarea
               value={caption}
@@ -67,15 +67,15 @@ export default function PostActions({ post, onChange, onDelete }: Props) {
               maxLength={1000}
               rows={3}
               disabled={isLoading}
-              className="rounded border border-neutral-300 p-2"
+              className="rounded-xl border border-slate-700 bg-[#11131b] p-3 text-base font-normal outline-none focus:border-violet-500"
             />
           </label>
 
-          <div className="flex gap-4">
+          <div className="flex gap-2">
             <button
               type="submit"
               disabled={isLoading}
-              className="font-medium text-blue-600 disabled:opacity-50"
+              className="rounded-lg bg-violet-600 px-4 py-2 font-semibold text-white transition hover:bg-violet-500 disabled:opacity-50"
             >
               {isLoading ? "Saving..." : "Save"}
             </button>
@@ -83,19 +83,19 @@ export default function PostActions({ post, onChange, onDelete }: Props) {
               type="button"
               onClick={() => setIsEditing(false)}
               disabled={isLoading}
-              className="disabled:opacity-50"
+              className="rounded-lg px-4 py-2 font-semibold transition hover:bg-slate-700 disabled:opacity-50"
             >
               Cancel
             </button>
           </div>
         </form>
       ) : (
-        <div className="flex gap-4">
+        <div className="flex gap-2">
           <button
             type="button"
             onClick={openEdit}
             disabled={isLoading}
-            className="font-medium text-blue-600 disabled:opacity-50"
+            className="rounded-lg px-4 py-2 font-semibold text-violet-400 transition hover:bg-violet-500/10 disabled:opacity-50"
           >
             Edit
           </button>
@@ -103,7 +103,7 @@ export default function PostActions({ post, onChange, onDelete }: Props) {
             type="button"
             onClick={handleDelete}
             disabled={isLoading}
-            className="font-medium text-red-600 disabled:opacity-50"
+            className="rounded-lg px-4 py-2 font-semibold text-red-400 transition hover:bg-red-500/10 disabled:opacity-50"
           >
             {isLoading ? "Deleting..." : "Delete"}
           </button>
@@ -111,7 +111,10 @@ export default function PostActions({ post, onChange, onDelete }: Props) {
       )}
 
       {error && (
-        <p role="alert" className="text-red-600">
+        <p
+          role="alert"
+          className="rounded-xl bg-red-500/10 px-3 py-2 text-red-400"
+        >
           {error}
         </p>
       )}

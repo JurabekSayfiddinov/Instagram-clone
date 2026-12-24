@@ -1,10 +1,6 @@
 import axios from "axios";
 import type { Comment, CommentsPage, Post } from "@/types/post";
-
-const api = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api",
-  withCredentials: true,
-});
+import { api } from "./api";
 
 export const getErrorMessage = (error: unknown) => {
   if (axios.isAxiosError(error) && error.response) {
@@ -15,19 +11,14 @@ export const getErrorMessage = (error: unknown) => {
   return "Server is not available";
 };
 
-export const getCurrentUserId = async () => {
-  const response = await api.get<{ data: { user: { id: string } } }>(
-    "/auth/me"
-  );
-  return response.data.data.user.id;
-};
-
 export const createPost = async (image: File, caption: string) => {
   const form = new FormData();
   form.append("image", image);
   form.append("caption", caption);
 
-  const response = await api.post<{ data: Post }>("/posts", form);
+  const response = await api.post<{ data: Post }>("/posts", form, {
+    timeout: 60000,
+  });
   return response.data.data;
 };
 

@@ -9,6 +9,7 @@ import {
   getErrorMessage,
 } from "@/lib/post-api";
 import type { Comment, CommentsPage } from "@/types/post";
+import Avatar from "./Avatar";
 
 type Props = {
   postId: string;
@@ -84,69 +85,79 @@ export default function CommentSection({
   };
 
   return (
-    <section className="mx-auto flex w-full max-w-lg flex-col gap-4">
-      <h2 className="text-lg font-semibold">Comments</h2>
+    <section className="mx-auto flex w-full max-w-xl flex-col gap-4 rounded-2xl bg-[#1a1d29] p-4 text-white ring-1 ring-slate-700">
+      <h2 className="text-lg font-bold">Comments</h2>
 
-      <ul className="flex flex-col gap-3">
+      <ul className="flex flex-col gap-4">
         {comments.map((comment) => (
-          <li key={comment.id} className="border-b border-neutral-300 pb-3">
-            <div className="flex gap-3 text-sm">
-              <span className="font-semibold">{comment.author.username}</span>
-              <time dateTime={comment.createdAt}>
-                {new Date(comment.createdAt).toLocaleDateString("en-GB")}
-              </time>
+          <li key={comment.id} className="flex gap-3">
+            <Avatar author={comment.author} />
+            <div className="min-w-0 flex-1 rounded-xl bg-slate-800 px-4 py-3">
+              <div className="flex flex-wrap gap-x-3 text-sm">
+                <span className="font-semibold">{comment.author.username}</span>
+                <time dateTime={comment.createdAt} className="text-slate-400">
+                  {new Date(comment.createdAt).toLocaleDateString("en-GB")}
+                </time>
 
-              {comment.author.id === currentUserId && (
-                <button
-                  type="button"
-                  onClick={() => handleDelete(comment.id)}
-                  disabled={isLoading}
-                  className="ml-auto text-red-600 disabled:opacity-50"
-                >
-                  Delete
-                </button>
-              )}
+                {comment.author.id === currentUserId && (
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(comment.id)}
+                    disabled={isLoading}
+                    className="ml-auto font-semibold text-red-400 hover:underline disabled:opacity-50"
+                  >
+                    Delete
+                  </button>
+                )}
+              </div>
+              <p className="break-words whitespace-pre-wrap">
+                {comment.content}
+              </p>
             </div>
-            <p className="break-words whitespace-pre-wrap">{comment.content}</p>
           </li>
         ))}
       </ul>
 
-      {isLoading && <p>Loading...</p>}
-      {!isLoading && !error && comments.length === 0 && <p>No comments yet</p>}
+      {isLoading && <p className="text-slate-400">Loading...</p>}
+      {!isLoading && !error && comments.length === 0 && (
+        <p className="text-slate-400">No comments yet</p>
+      )}
 
       {hasMore && (
         <button
           type="button"
           onClick={handleMore}
           disabled={isLoading}
-          className="font-medium text-blue-600 disabled:opacity-50"
+          className="rounded-xl px-4 py-2 font-semibold text-violet-400 transition hover:bg-violet-500/10 disabled:opacity-50"
         >
           Load more
         </button>
       )}
 
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p
+          role="alert"
+          className="rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-400"
+        >
           {error}
         </p>
       )}
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-        <label className="flex flex-col gap-1 text-sm">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+        <label className="flex flex-col gap-2 text-sm font-medium">
           Add a comment
           <textarea
             value={content}
             onChange={(event) => setContent(event.target.value)}
             maxLength={500}
             rows={2}
-            className="rounded border border-neutral-300 p-2"
+            className="rounded-xl border border-slate-700 bg-[#11131b] p-3 text-base font-normal outline-none focus:border-violet-500"
           />
         </label>
         <button
           type="submit"
           disabled={isLoading || !content.trim()}
-          className="rounded bg-blue-600 px-4 py-2 font-medium text-white disabled:opacity-50"
+          className="rounded-xl bg-violet-600 px-4 py-3 font-semibold text-white transition hover:bg-violet-500 disabled:opacity-50"
         >
           Send
         </button>

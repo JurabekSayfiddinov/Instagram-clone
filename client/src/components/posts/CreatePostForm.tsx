@@ -73,18 +73,23 @@ export default function CreatePostForm({ onCreated }: Props) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mx-auto flex w-full max-w-lg flex-col gap-4 rounded-lg border border-neutral-300 p-4"
+      className="mx-auto flex w-full max-w-xl flex-col gap-5 rounded-2xl bg-[#1a1d29] p-5 text-white ring-1 ring-slate-700"
     >
-      <h2 className="text-lg font-semibold">New post</h2>
+      <h2 className="text-xl font-bold">New post</h2>
 
-      <label className="flex flex-col gap-1 text-sm">
-        Photo (JPEG, PNG or WEBP, up to 5 MiB)
+      <label className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed border-slate-700 bg-[#11131b] p-6 text-center transition focus-within:border-violet-500 hover:border-violet-500">
+        <span className="font-semibold text-violet-400">
+          {image ? "Change photo" : "Choose a photo"}
+        </span>
+        <span className="text-sm break-all text-slate-400">
+          {image ? image.name : "JPEG, PNG or WEBP, up to 5 MiB"}
+        </span>
         <input
           type="file"
           accept={allowedTypes.join(",")}
           onChange={handleImage}
           disabled={isLoading}
-          className="w-full rounded border border-neutral-300 p-2"
+          className="sr-only"
         />
       </label>
 
@@ -95,11 +100,11 @@ export default function CreatePostForm({ onCreated }: Props) {
           width={600}
           height={600}
           unoptimized
-          className="h-auto max-h-96 w-full rounded object-contain"
+          className="h-auto max-h-96 w-full rounded-xl bg-slate-800 object-contain"
         />
       )}
 
-      <label className="flex flex-col gap-1 text-sm">
+      <label className="flex flex-col gap-2 text-sm font-medium">
         Caption
         <textarea
           value={caption}
@@ -107,12 +112,15 @@ export default function CreatePostForm({ onCreated }: Props) {
           maxLength={1000}
           rows={3}
           disabled={isLoading}
-          className="rounded border border-neutral-300 p-2"
+          className="rounded-xl border border-slate-700 bg-[#11131b] p-3 text-base font-normal outline-none focus:border-violet-500"
         />
       </label>
 
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p
+          role="alert"
+          className="rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-400"
+        >
           {error}
         </p>
       )}
@@ -120,7 +128,7 @@ export default function CreatePostForm({ onCreated }: Props) {
       <button
         type="submit"
         disabled={isLoading}
-        className="rounded bg-blue-600 px-4 py-2 font-medium text-white disabled:opacity-50"
+        className="rounded-xl bg-violet-600 px-4 py-3 font-semibold text-white transition hover:bg-violet-500 disabled:opacity-50"
       >
         {isLoading ? "Uploading..." : "Share"}
       </button>

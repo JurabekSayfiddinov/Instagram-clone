@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+
 import "./globals.css";
 import { AuthProvider } from "@/context/AuthProvider";
 
@@ -17,4 +18,3 @@ export default function RootLayout({
     </html>
   );
 }
-
