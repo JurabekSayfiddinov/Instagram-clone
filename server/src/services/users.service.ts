@@ -1,6 +1,7 @@
 import { prisma } from "../config/prisma.js"
 import { AppError } from "../utils/app-error.js"
 import { formatPost, getPostSelect } from "./post.service.js"
+import { Prisma } from "../generated/prisma/client.js"
 
 export async function searchUsers(query: string, limit: number) {
   return prisma.user.findMany({
@@ -80,6 +81,24 @@ export async function getProfilePosts(
   })
 
   return { data: posts.map(formatPost), pagination }
+}
+
+export async function updateOwnProfile(userId: string, fields: { fullName?: string; bio?: string }) {
+  try {
+    return await prisma.user.update({
+      where: { id: userId },
+      data: {
+        ...(fields.fullName !== undefined && { fullName: fields.fullName || null }),
+        ...(fields.bio !== undefined && { bio: fields.bio || null }),
+      },
+      select: { id: true, username: true, fullName: true, bio: true, avatarUrl: true },
+    })
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+      throw new AppError(404, "User not found")
+    }
+    throw error
+  }
 }
 
 export async function followUser(followerId: string, followingId: string) {

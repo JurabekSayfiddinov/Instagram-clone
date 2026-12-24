@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express"
-import { searchUsers, followUser, unfollowUser, getUserProfile, getProfilePosts } from "../services/users.service.js"
-import { searchUsersSchema } from "../validators/users.validator.js"
+import { searchUsers, followUser, unfollowUser, getUserProfile, getProfilePosts, updateOwnProfile } from "../services/users.service.js"
+import { searchUsersSchema, updateOwnProfileSchema } from "../validators/users.validator.js"
+import { sendErrors } from "../validators/post.validator.js"
 
 export async function getUsersSearch(
   req: Request,
@@ -51,6 +52,26 @@ export async function listProfilePosts(
     const { page, limit } = res.locals.pagination
     const result = await getProfilePosts(req.params.username, req.userId!, page, limit)
     res.status(200).json(result)
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function patchOwnProfile(req: Request, res: Response, next: NextFunction) {
+  try {
+    if (!req.is("application/json")) {
+      res.status(415).json({ status: "error", message: "Expected application/json" })
+      return
+    }
+
+    const result = updateOwnProfileSchema.safeParse(req.body)
+    if (!result.success) {
+      sendErrors(res, result.error)
+      return
+    }
+
+    const user = await updateOwnProfile(req.userId!, result.data)
+    res.status(200).json({ data: user })
   } catch (error) {
     next(error)
   }

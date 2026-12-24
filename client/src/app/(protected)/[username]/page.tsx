@@ -123,6 +123,11 @@ function ProfileDetails({ username }: { username: string }) {
               <ProfileStat label="подписки" count={profile.followingCount} />
             </dl>
             {profile.bio && <p className="col-span-2 mt-1 whitespace-pre-wrap break-words text-sm md:col-start-2 md:row-start-4 md:mt-0 md:text-base">{profile.bio}</p>}
+            {user?.id === profile.id && (
+              <Link href="/settings/profile" className="col-span-2 mt-2 grid min-h-9 place-items-center rounded-lg bg-[#25282d] px-4 py-2 text-sm font-semibold md:col-span-1 md:col-start-3 md:row-start-1 md:mt-0 md:justify-self-start md:bg-[#efefef]">
+                Редактировать профиль
+              </Link>
+            )}
             {user && user.id !== profile.id && (
               <button type="button" disabled={saving} onClick={handleFollow} className={`col-span-2 mt-2 min-h-9 rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-60 md:col-span-1 md:col-start-3 md:row-start-1 md:mt-0 md:justify-self-start ${profile.isFollowing ? "bg-[#25282d] md:bg-[#efefef]" : "bg-[#4a5df9] text-white"}`}>
                 {profile.isFollowing ? "Подписки" : "Подписаться"}
