@@ -4,11 +4,12 @@ import { Suspense, useEffect, useState } from "react"
 import { isAxiosError } from "axios"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowLeft, Camera, Grid3X3, Home, Search, UserRound } from "lucide-react"
+import { ArrowLeft, Camera, Grid3X3, Home, Search } from "lucide-react"
 import { useParams } from "next/navigation"
 import { useAuth } from "@/context/AuthProvider"
 import { api } from "@/lib/api"
 import type { Author, Post } from "@/types/post"
+import ProfileAvatar from "./ProfileAvatar"
 
 type Profile = Author & {
   bio: string | null
@@ -26,11 +27,17 @@ type GridResponse = {
 export default function ProfilePage() {
   return (
     <div className="min-h-dvh bg-[#0c0f14] text-[#f5f5f5] md:bg-white md:text-black">
-      <nav aria-label="Main navigation" className="fixed inset-y-0 left-0 hidden w-[73px] flex-col items-center gap-5 border-r border-[#dbdbdb] pt-8 md:flex">
-        <Link href="/" aria-label="Home"><Home size={24} /></Link>
-        <Link href="/search" aria-label="Search"><Search size={24} /></Link>
+      <nav aria-label="Main navigation" className="fixed inset-y-0 left-0 hidden w-[73px] flex-col items-center gap-5 border-r border-[#dbdbdb] pt-8 md:flex xl:w-[245px] xl:items-stretch xl:gap-1 xl:px-3 xl:pt-24">
+        <Link href="/" aria-label="Home" className="flex items-center gap-4 xl:min-h-[52px] xl:px-3">
+          <Home size={24} />
+          <span className="hidden text-sm xl:block">Home</span>
+        </Link>
+        <Link href="/search" aria-label="Search" className="flex items-center gap-4 xl:min-h-[52px] xl:px-3">
+          <Search size={24} />
+          <span className="hidden text-sm xl:block">Search</span>
+        </Link>
       </nav>
-      <main className="md:ml-[73px]">
+      <main className="md:ml-[73px] xl:ml-[245px]">
         <div className="mx-auto max-w-[935px]">
           <Suspense fallback={<p role="status" className="p-5">Загрузка…</p>}>
             <ProfileRoute />
@@ -95,46 +102,47 @@ function ProfileDetails({ username }: { username: string }) {
   return (
     <>
       <header className="flex min-h-14 items-center gap-5 px-4 md:hidden">
-        <Link href="/search" aria-label="Назад"><ArrowLeft size={24} /></Link>
-        <h1 className="min-w-0 truncate text-xl font-bold">{username}</h1>
+        <Link href="/search" aria-label="Назад" className="-ml-2 grid size-10 shrink-0 place-items-center"><ArrowLeft size={24} /></Link>
+        <h1 className="min-w-0 truncate text-xl font-bold">{profile?.username ?? username}</h1>
       </header>
       {error && <p role="alert" className="p-5">{error}</p>}
       {!profile && !error && <p role="status" className="p-5">Загрузка…</p>}
       {profile && (
         <>
-          <section className="px-4 pt-3 pb-4 md:mx-auto md:max-w-3xl md:pt-10 md:pb-8">
-            <div className="grid grid-cols-[80px_minmax(0,1fr)] items-center gap-x-6 gap-y-2 md:grid-cols-[150px_minmax(0,1fr)] md:gap-x-14">
-              <div className="row-span-2">
-                {profile.avatarUrl ? (
-                  <Image src={profile.avatarUrl} alt="" width={150} height={150} unoptimized className="size-20 rounded-full object-cover md:size-[150px]" />
-                ) : (
-                  <span className="grid size-20 place-items-center rounded-full bg-[#25282d] text-[#a8afb8] md:size-[150px] md:bg-[#efefef]">
-                    <UserRound size={40} aria-hidden="true" />
-                  </span>
-                )}
-              </div>
-              <div className="min-w-0">
-                <h1 className="hidden truncate text-xl md:block">{profile.username}</h1>
-                {profile.fullName && <p className="truncate text-base font-semibold">{profile.fullName}</p>}
-              </div>
-              <dl className="grid grid-cols-3 gap-2 text-sm md:flex md:gap-8 md:text-base">
-                <div><dd className="font-semibold">{profile.postsCount}</dd><dt>публикации</dt></div>
-                <div><dd className="font-semibold">{profile.followersCount}</dd><dt>подписчики</dt></div>
-                <div><dd className="font-semibold">{profile.followingCount}</dd><dt>подписки</dt></div>
-              </dl>
+          <section className="grid grid-cols-[72px_minmax(0,1fr)] items-center gap-x-5 gap-y-2 px-4 pt-3 pb-4 min-[380px]:grid-cols-[86px_minmax(0,1fr)] md:mx-auto md:max-w-3xl md:grid-cols-[150px_minmax(0,max-content)_minmax(8rem,1fr)] md:gap-x-6 md:gap-y-4 md:pt-10 md:pb-10 xl:max-w-none xl:grid-cols-[220px_minmax(0,max-content)_minmax(8rem,1fr)] xl:px-16">
+            <div className="col-start-1 row-span-2 row-start-1 md:row-span-4 md:row-start-1 md:w-[150px] md:self-start">
+              <ProfileAvatar avatarUrl={profile.avatarUrl} />
             </div>
-            {profile.bio && <p className="mt-3 whitespace-pre-wrap break-words text-sm">{profile.bio}</p>}
+            <h1 className="hidden min-w-0 truncate text-xl md:col-start-2 md:row-start-1 md:block">{profile.username}</h1>
+            {profile.fullName && (
+              <p className="col-start-2 row-start-1 min-w-0 truncate text-sm font-semibold md:col-span-2 md:col-start-2 md:row-start-3 md:text-base">{profile.fullName}</p>
+            )}
+            <dl className={`col-start-2 flex flex-wrap justify-between gap-x-2 gap-y-1 leading-tight md:col-span-2 md:col-start-2 md:row-start-2 md:justify-start md:gap-x-8 ${profile.fullName ? "row-start-2" : "row-span-2 row-start-1 md:row-span-1"}`}>
+              <ProfileStat label="публикации" count={profile.postsCount} />
+              <ProfileStat label="подписчики" count={profile.followersCount} />
+              <ProfileStat label="подписки" count={profile.followingCount} />
+            </dl>
+            {profile.bio && <p className="col-span-2 mt-1 whitespace-pre-wrap break-words text-sm md:col-start-2 md:row-start-4 md:mt-0 md:text-base">{profile.bio}</p>}
             {user && user.id !== profile.id && (
-              <button type="button" disabled={saving} onClick={handleFollow} className={`mt-4 w-full rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-60 md:w-auto ${profile.isFollowing ? "bg-[#25282d] md:bg-[#efefef]" : "bg-[#4a5df9] text-white"}`}>
+              <button type="button" disabled={saving} onClick={handleFollow} className={`col-span-2 mt-2 min-h-9 rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-60 md:col-span-1 md:col-start-3 md:row-start-1 md:mt-0 md:justify-self-start ${profile.isFollowing ? "bg-[#25282d] md:bg-[#efefef]" : "bg-[#4a5df9] text-white"}`}>
                 {profile.isFollowing ? "Подписки" : "Подписаться"}
               </button>
             )}
-            {followError && <p role="alert" className="mt-2 text-sm">{followError}</p>}
+            {followError && <p role="alert" className="col-span-full text-sm md:col-start-2">{followError}</p>}
           </section>
           <ProfileGrid path={path} />
         </>
       )}
     </>
+  )
+}
+
+function ProfileStat({ label, count }: { label: string; count: number }) {
+  return (
+    <div className="flex flex-col md:flex-row md:items-baseline md:gap-1">
+      <dt className="text-[11px] text-[#c4c8ce] min-[380px]:text-xs md:text-sm md:text-[#262626]">{label}</dt>
+      <dd className="order-first text-base font-semibold">{count.toLocaleString("ru-RU")}</dd>
+    </div>
   )
 }
 
@@ -175,8 +183,10 @@ function ProfileGrid({ path }: { path: string }) {
 
   return (
     <section aria-label="Публикации">
-      <div className="grid h-12 place-items-center border-b border-[#25282d] md:border-t md:border-[#dbdbdb]">
-        <Grid3X3 size={23} aria-hidden="true" />
+      <div className="flex h-12 justify-center border-b border-[#25282d] md:border-t md:border-[#dbdbdb]">
+        <span className="grid w-12 place-items-center border-b-2 border-current md:border-b-0">
+          <Grid3X3 size={23} aria-hidden="true" />
+        </span>
       </div>
       {error && <p role="alert" className="p-4">{error}</p>}
       {!grid && !error && <p role="status" className="p-4">Загрузка публикаций…</p>}
