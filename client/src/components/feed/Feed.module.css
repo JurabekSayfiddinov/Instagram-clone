@@ -1,0 +1,68 @@
+.post {
+  min-width: 0;
+}
+
+.post > article {
+  max-width: none;
+  border-radius: 0;
+  border-bottom: 1px solid #26292e;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+}
+
+.post > article > header {
+  gap: 8px;
+  padding: 12px;
+  font-size: 14px;
+}
+
+.post > article > header > :is(img, span) {
+  width: 32px;
+  height: 32px;
+}
+
+.post time {
+  color: #a8afb8;
+}
+
+.post > article > img {
+  background: black;
+}
+
+.post > article > div {
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+.post > article > div > :first-child :is(button, a) {
+  background: transparent;
+  padding-inline: 4px;
+}
+
+.post textarea {
+  color: white;
+}
+
+@media (min-width: 768px) {
+  .post > article {
+    border-color: #dbdbdb;
+  }
+
+  .post > article > :is(header, div) {
+    padding-inline: 0;
+  }
+
+  .post > article > img {
+    border-radius: 4px;
+    background: #fafafa;
+  }
+
+  .post time {
+    color: #737373;
+  }
+
+  .post button[aria-pressed="true"] {
+    color: #b81848;
+  }
+}
