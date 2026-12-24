@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { AuthProvider } from "../context/AuthProvider";
+
 import "./globals.css";
+import { AuthProvider } from "@/context/AuthProvider";
 
 export default function RootLayout({
   children,
