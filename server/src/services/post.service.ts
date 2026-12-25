@@ -3,6 +3,14 @@ import type { Prisma } from "../generated/prisma/client.js";
 import { AppError } from "../utils/app-error.js";
 import { removeMedia, uploadMedia } from "./media.service.js";
 
+export const visibleCommentWhere = (viewerId: string): Prisma.CommentWhereInput => ({
+  OR: [
+    { pendingApproval: false },
+    { userId: viewerId },
+    { post: { userId: viewerId } },
+  ],
+});
+
 export const getPostSelect = (userId: string) => {
   return {
     id: true,
@@ -14,7 +22,9 @@ export const getPostSelect = (userId: string) => {
       select: { id: true, username: true, fullName: true, avatarUrl: true },
     },
     likes: { where: { userId }, select: { userId: true } },
-    _count: { select: { likes: true, comments: true } },
+    _count: {
+      select: { likes: true, comments: { where: visibleCommentWhere(userId) } },
+    },
   } satisfies Prisma.PostSelect;
 };
 

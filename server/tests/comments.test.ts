@@ -69,6 +69,63 @@ test("[007-AC4] rejects invalid page and limit", async () => {
   }
 });
 
+test("restricts new comments to their author and the post owner until approval", async () => {
+  const viewerId = (await createUser("viewer")).id;
+  const viewerPostId = (await createPost(viewerId)).id;
+  const restrictionPath = `/users/${otherId}/restriction`;
+  const addComment = (content: string) => send("POST", path, otherId, { content });
+
+  const original = await addComment("Original public comment");
+  assert.equal(original.status, 201);
+  assert.equal((await send("PUT", restrictionPath)).status, 401);
+  assert.equal((await send("PUT", `/users/${userId}/restriction`, userId)).status, 400);
+  assert.equal((await send("PUT", `/users/${unknownId}/restriction`, userId)).status, 404);
+  assert.deepEqual((await send("PUT", restrictionPath, userId)).body.data, { restricted: true });
+  assert.equal((await send("PUT", restrictionPath, userId)).status, 200);
+  assert.equal((await send("GET", "/users/second", userId)).body.data.isRestricted, true);
+  assert.equal((await send("GET", "/users/second", viewerId)).body.data.isRestricted, false);
+  assert.equal((await send("GET", "/users/first", otherId)).body.data.isRestricted, false);
+
+  const pending = await addComment("Visible only to author and owner");
+  const stillPending = await addComment("Pending when restriction is removed");
+  assert.equal(pending.status, 201);
+  assert.equal(pending.body.data.pendingApproval, undefined);
+  assert.equal(stillPending.status, 201);
+
+  const ownerComments = (await send("GET", path, userId)).body.data;
+  assert.equal(ownerComments.length, 3);
+  assert.equal(ownerComments.find((comment: { id: string }) => comment.id === pending.body.data.id).pendingApproval, true);
+  assert.equal((await send("GET", path, otherId)).body.pagination.total, 3);
+  const publicComments = (await send("GET", `${path}?limit=1`, viewerId)).body;
+  assert.deepEqual(publicComments.data.map((comment: { id: string }) => comment.id), [original.body.data.id]);
+  assert.equal(publicComments.pagination.total, 1);
+  assert.equal(publicComments.pagination.hasMore, false);
+  assert.equal((await send("GET", `/posts/${postId}`, viewerId)).body.data.commentsCount, 1);
+  assert.equal((await send("GET", `/posts/${postId}`, otherId)).body.data.commentsCount, 3);
+  await send("POST", `/users/${userId}/follow`, viewerId);
+  const feed = await send("GET", "/posts", viewerId);
+  assert.equal(feed.body.data.find((post: { id: string }) => post.id === postId).commentsCount, 1);
+
+  assert.equal((await send("POST", `/posts/${viewerPostId}/comments`, otherId, { content: "Public on another post" })).status, 201);
+  assert.equal((await send("GET", `/posts/${viewerPostId}/comments`, userId)).body.pagination.total, 1);
+
+  const approvalPath = `/comments/${pending.body.data.id}/approve`;
+  assert.equal((await send("PATCH", approvalPath)).status, 401);
+  assert.equal((await send("PATCH", approvalPath, otherId)).status, 403);
+  assert.equal((await send("PATCH", approvalPath, viewerId)).status, 403);
+  assert.equal((await send("PATCH", approvalPath, userId)).status, 204);
+  assert.equal((await send("PATCH", approvalPath, userId)).status, 204);
+  assert.equal((await send("GET", `/posts/${postId}`, viewerId)).body.data.commentsCount, 2);
+
+  assert.deepEqual((await send("DELETE", restrictionPath, userId)).body.data, { restricted: false });
+  assert.equal((await send("DELETE", restrictionPath, userId)).status, 200);
+  assert.equal((await send("GET", "/users/second", userId)).body.data.isRestricted, false);
+  assert.equal((await addComment("Public after removal")).status, 201);
+  const publicAfterRemoval = (await send("GET", path, viewerId)).body;
+  assert.equal(publicAfterRemoval.pagination.total, 3);
+  assert.equal(publicAfterRemoval.data.some((comment: { id: string }) => comment.id === stillPending.body.data.id), false);
+});
+
 test("[007-AC6][007-AC8] creates a comment for the session user", async () => {
   const short = await send("POST", path, userId, {
     content: " a ",

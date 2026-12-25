@@ -67,6 +67,11 @@ export type Comment = Prisma.CommentModel
  */
 export type Follow = Prisma.FollowModel
 /**
+ * Model ProfileRestriction
+ *
+ */
+export type ProfileRestriction = Prisma.ProfileRestrictionModel
+/**
  * Model MediaCleanup
  * 
  */

@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from "express"
-import { searchUsers, followUser, unfollowUser, getUserProfile, getProfilePosts, updateOwnProfile, getMutualFollowers } from "../services/users.service.js"
+import { searchUsers, followUser, unfollowUser, getUserProfile, getProfilePosts, updateOwnProfile, getMutualFollowers, setRestriction } from "../services/users.service.js"
 import { searchUsersSchema, updateOwnProfileSchema } from "../validators/users.validator.js"
 import { sendErrors } from "../validators/post.validator.js"
 
@@ -117,6 +117,19 @@ export async function unfollow(
   try {
     await unfollowUser(req.userId!, req.params.id)
     res.status(204).end()
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function changeRestriction(
+  req: Request<{ id: string }>,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const data = await setRestriction(req.userId!, req.params.id, req.method === "PUT")
+    res.status(200).json({ data })
   } catch (error) {
     next(error)
   }

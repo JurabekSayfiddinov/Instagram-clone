@@ -24,6 +24,8 @@ model User {
   comments  Comment[]
   followers Follow[]  @relation("Following")
   following Follow[]  @relation("Follower")
+  restrictions        ProfileRestriction[] @relation("RestrictionOwner")
+  restrictedBy        ProfileRestriction[] @relation("RestrictedAccount")
 }
 
 model Post {
@@ -58,6 +60,7 @@ model Comment {
   content   String
   userId    String
   postId    String
+  pendingApproval Boolean @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -77,6 +80,17 @@ model Follow {
 
   @@id([followerId, followingId])
   @@index([followingId])
+}
+
+model ProfileRestriction {
+  ownerId      String
+  restrictedId String
+
+  owner      User @relation("RestrictionOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  restricted User @relation("RestrictedAccount", fields: [restrictedId], references: [id], onDelete: Cascade)
+
+  @@id([ownerId, restrictedId])
+  @@index([restrictedId])
 }
 
 model MediaCleanup {
