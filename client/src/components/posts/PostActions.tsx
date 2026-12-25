@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { deletePost, getErrorMessage, updatePost } from "@/lib/post-api";
 import type { Post } from "@/types/post";
+import ConfirmDialog from "./ConfirmDialog";
 
 type Props = {
   post: Post;
@@ -14,6 +15,7 @@ type Props = {
 
 export default function PostActions({ post, onChange, onDelete }: Props) {
   const [isEditing, setIsEditing] = useState(false);
+  const [isConfirming, setIsConfirming] = useState(false);
   const [caption, setCaption] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -40,10 +42,7 @@ export default function PostActions({ post, onChange, onDelete }: Props) {
   };
 
   const handleDelete = async () => {
-    if (!window.confirm("Delete this post?")) {
-      return;
-    }
-
+    setIsConfirming(false);
     setIsLoading(true);
     setError("");
 
@@ -102,7 +101,7 @@ export default function PostActions({ post, onChange, onDelete }: Props) {
           </button>
           <button
             type="button"
-            onClick={handleDelete}
+            onClick={() => setIsConfirming(true)}
             disabled={isLoading}
             className="flex items-center gap-2 rounded-lg px-4 py-2 font-semibold text-red-400 transition hover:bg-red-500/10 disabled:opacity-50"
           >
@@ -110,6 +109,14 @@ export default function PostActions({ post, onChange, onDelete }: Props) {
             {isLoading ? "Deleting..." : "Delete"}
           </button>
         </div>
+      )}
+
+      {isConfirming && (
+        <ConfirmDialog
+          title="Delete this post?"
+          onConfirm={handleDelete}
+          onCancel={() => setIsConfirming(false)}
+        />
       )}
 
       {error && (

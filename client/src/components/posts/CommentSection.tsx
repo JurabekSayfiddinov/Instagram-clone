@@ -11,6 +11,7 @@ import {
 } from "@/lib/post-api";
 import type { Comment, CommentsPage } from "@/types/post";
 import Avatar from "./Avatar";
+import ConfirmDialog from "./ConfirmDialog";
 
 type Props = {
   postId: string;
@@ -26,6 +27,7 @@ export default function CommentSection({
   const [comments, setComments] = useState<Comment[]>([]);
   const [hasMore, setHasMore] = useState(false);
   const [content, setContent] = useState("");
+  const [deleteId, setDeleteId] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
 
@@ -76,9 +78,7 @@ export default function CommentSection({
   };
 
   const handleDelete = (commentId: string) => {
-    if (!window.confirm("Delete this comment?")) {
-      return;
-    }
+    setDeleteId("");
 
     run(async () => {
       await deleteComment(commentId);
@@ -107,7 +107,7 @@ export default function CommentSection({
                 {comment.author.id === currentUserId && (
                   <button
                     type="button"
-                    onClick={() => handleDelete(comment.id)}
+                    onClick={() => setDeleteId(comment.id)}
                     disabled={isLoading}
                     aria-label="Delete comment"
                     className="ml-auto rounded-lg p-1 text-red-400 transition hover:bg-red-500/10 disabled:opacity-50"
@@ -123,6 +123,14 @@ export default function CommentSection({
           </li>
         ))}
       </ul>
+
+      {deleteId && (
+        <ConfirmDialog
+          title="Delete this comment?"
+          onConfirm={() => handleDelete(deleteId)}
+          onCancel={() => setDeleteId("")}
+        />
+      )}
 
       {isLoading && <p className="text-slate-400">Loading...</p>}
       {!isLoading && !error && comments.length === 0 && (
