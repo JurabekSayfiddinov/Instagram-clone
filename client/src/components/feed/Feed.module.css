@@ -14,6 +14,36 @@
   margin-inline: auto;
 }
 
+.rail [data-rail-label] { display: none; }
+
+@media (min-width: 768px) {
+  .rail:hover,
+  .rail:focus-within {
+    width: 224px;
+    align-items: stretch;
+    padding-inline: 10px;
+    box-shadow: 6px 0 18px #0006;
+    overflow-y: auto;
+  }
+
+  .rail:is(:hover,:focus-within) > :is(a,button),
+  .rail:is(:hover,:focus-within) > details > summary {
+    display: flex;
+    width: 100%;
+    justify-content: flex-start;
+    gap: 12px;
+    padding-inline: 12px;
+  }
+
+  .rail:is(:hover,:focus-within) [data-rail-label] {
+    display: inline;
+    white-space: nowrap;
+  }
+
+  .rail > :is(a,button):hover,
+  .rail summary:hover { background: #25292e; }
+}
+
 .storyStrip {
   position: relative;
   max-width: 608px;

@@ -2,13 +2,14 @@
 
 import { useEffect, useState, type ReactNode } from "react"
 import Link from "next/link"
-import { ChartNoAxesColumnIncreasing, ChevronRight, Heart, House, Images, Menu, Plus, Radio, Search, Send, SquarePlay, SquarePlus, UserRound } from "lucide-react"
+import { ChartNoAxesColumnIncreasing, Heart, House, Images, Menu, Plus, Radio, Search, Send, SquarePlay, SquarePlus, UserRound } from "lucide-react"
 import { useAuth } from "@/context/AuthProvider"
 import { api } from "@/lib/api"
 import type { Author, Post } from "@/types/post"
 import LogoutButton from "@/components/LogoutButton"
 import Avatar from "@/components/posts/Avatar"
 import FeedCard from "./FeedCard"
+import Recommendations from "./Recommendations"
 import styles from "./Feed.module.css"
 
 type FeedPage = {
@@ -42,25 +43,25 @@ export default function Feed({ view = "feed" }: { view?: "feed" | "search" | "ba
       <Content inert={!isFeed} className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:ml-[72px] md:px-6 md:pt-5 md:pb-10">
         <div className={styles.layout}>
           <div className="min-w-0">
-            <StoryPreview user={user} />
+            {isFeed && <div className="mb-5 px-4 pt-5 lg:hidden"><Recommendations viewerId={user.id} onFollow={reload} /></div>}
             <section aria-label="Лента" className="mx-auto w-full min-w-0 md:max-w-[470px]">
               <FeedPosts key={`${user.id}:${version}`} viewerId={user.id} onReload={reload} />
               {isFeed && <div className="p-4 md:hidden"><LogoutButton /></div>}
             </section>
           </div>
-          <AccountAside user={user} profileHref={profileHref} />
+          <AccountAside user={user} profileHref={profileHref} onFollow={reload} />
         </div>
       </Content>
     </div>
   )
 }
 
-export function FeedNavigation({ user, active, showMobile = true }: { user: Author; active?: "feed" | "search" | "profile"; showMobile?: boolean }) {
+export function FeedNavigation({ user, active, showMobile = true }: { user: Author; active?: "feed" | "search" | "profile" | "reels"; showMobile?: boolean }) {
   const profileHref = `/${encodeURIComponent(user.username)}`
 
   return (
     <>
-      <nav aria-label="Основная навигация" className={`fixed inset-x-0 bottom-0 z-10 min-h-13 items-center justify-around border-t border-[#26292e] bg-[#0c1014] pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:flex md:w-[72px] md:flex-col md:justify-start md:gap-3 md:border-0 md:pt-7 md:pb-6 ${showMobile ? "flex" : "hidden"}`}>
+      <nav aria-label="Основная навигация" className={`${styles.rail} fixed inset-x-0 bottom-0 z-10 min-h-13 items-center justify-around border-t border-[#26292e] bg-[#0c1014] pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:flex md:w-[72px] md:flex-col md:justify-start md:gap-3 md:border-0 md:pt-7 md:pb-6 ${showMobile ? "flex" : "hidden"}`}>
         <Link href="/" aria-label="Moments" className={`${navLink} hidden md:grid`}>
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <rect x="2.5" y="2.5" width="19" height="19" rx="5" stroke="currentColor" strokeWidth="2" />
@@ -70,18 +71,18 @@ export function FeedNavigation({ user, active, showMobile = true }: { user: Auth
         </Link>
         <Link href="/" aria-current={active === "feed" ? "page" : undefined} aria-label="Главная" className={navLink}>
           <House size={26} className={active === "feed" ? "fill-current [&>path:first-child]:fill-[#0c1014]" : undefined} />
-        </Link>
-        <UnavailableIcon label="Reels"><SquarePlay size={24} /></UnavailableIcon>
+        <span data-rail-label>Главная</span></Link>
+        <Link href="/reels" aria-label="Reels" aria-current={active === "reels" ? "page" : undefined} className={navLink}><SquarePlay size={24} /><span data-rail-label>Reels</span></Link>
         <UnavailableIcon label="Сообщения"><Send size={24} /></UnavailableIcon>
-        <Link href="/search" aria-label="Поиск" aria-current={active === "search" ? "page" : undefined} className={`${navLink} aria-[current=page]:bg-white/10`}><Search size={25} /></Link>
+        <Link href="/search" aria-label="Поиск" aria-current={active === "search" ? "page" : undefined} className={`${navLink} aria-[current=page]:bg-white/10`}><Search size={25} /><span data-rail-label>Поиск</span></Link>
         <UnavailableIcon label="Уведомления" className="hidden md:grid"><Heart size={24} /></UnavailableIcon>
         <UnavailableIcon label="Статистика" className="hidden md:grid">
           <span className="grid size-6 place-items-center rounded-md border-2 border-current"><ChartNoAxesColumnIncreasing size={15} /></span>
         </UnavailableIcon>
         <Link href={profileHref} aria-label="Профиль" aria-current={active === "profile" ? "page" : undefined} className={`${navLink} aria-[current=page]:[&>span]:ring-1 aria-[current=page]:[&>span]:ring-white`}>
           <span className={`${styles.accountAvatar} grid size-7 place-items-center overflow-hidden rounded-full [&>*]:size-7 [&>*]:text-xs`}><Avatar author={user} /></span>
-        </Link>
-        <UnavailableIcon label="Медиа" className="mt-auto hidden md:grid"><Images size={24} /></UnavailableIcon>
+        <span data-rail-label>Профиль</span></Link>
+        <Link href="/posts/new" aria-label="Публикация" className={navLink + " mt-auto hidden md:grid"}><Images size={24} /><span data-rail-label>Публикация</span></Link>
         <UnavailableIcon label="Прямой эфир" className="hidden md:grid"><Radio size={24} /></UnavailableIcon>
         <AccountMenu />
       </nav>
@@ -97,35 +98,10 @@ export function FeedNavigation({ user, active, showMobile = true }: { user: Auth
 }
 
 function UnavailableIcon({ label, className = "", children }: { label: string; className?: string; children: ReactNode }) {
-  return <button type="button" disabled aria-label={label} className={`grid size-11 shrink-0 place-items-center ${className}`}>{children}</button>
+  return <button type="button" disabled aria-label={label} className={`grid size-11 shrink-0 place-items-center ${className}`}>{children}<span data-rail-label>{label}</span></button>
 }
 
-function StoryPreview({ user }: { user: Author }) {
-  return (
-    <section aria-label="Истории пока недоступны" className={styles.storyStrip}>
-      <ul className={styles.stories}>
-        <li className="md:hidden">
-          <button type="button" disabled className={styles.storyItem}>
-            <span className={`${styles.storyOwn} ${styles.accountAvatar}`}>
-              <Avatar author={user} />
-              <span className={styles.storyAdd}><Plus size={15} /></span>
-            </span>
-            Ваша история
-          </button>
-        </li>
-        {placeholders.map((item) => (
-          <li key={item} aria-hidden="true" className={styles.storyItem}>
-            <span className={styles.storyRing}><UserRound size={34} /></span>
-            <span className="h-2 w-11 rounded-full bg-[#25292e]" />
-          </li>
-        ))}
-      </ul>
-      <button type="button" disabled aria-label="Следующие истории" className={styles.storyNext}><ChevronRight size={16} /></button>
-    </section>
-  )
-}
-
-function AccountAside({ user, profileHref }: { user: Author; profileHref: string }) {
+function AccountAside({ user, profileHref, onFollow }: { user: Author; profileHref: string; onFollow: () => void }) {
   return (
     <aside aria-label="Текущий аккаунт и рекомендации" className="hidden min-w-0 pt-4 lg:block">
       <div className="flex items-center justify-between gap-2">
@@ -138,22 +114,7 @@ function AccountAside({ user, profileHref }: { user: Author; profileHref: string
         </Link>
         <button type="button" disabled className="text-xs font-semibold text-[#8da4ff]">Переключиться</button>
       </div>
-      <div className="mt-6 flex items-center justify-between gap-2 text-sm font-semibold">
-        <h2>Рекомендации для вас</h2>
-        <button type="button" disabled className="text-xs">Все</button>
-      </div>
-      <ul aria-label="Рекомендации пока недоступны" className="mt-3 grid gap-4">
-        {placeholders.slice(0, 5).map((item) => (
-          <li key={item} className="flex items-center gap-3">
-            <span className={styles.suggestionAvatar} aria-hidden="true"><UserRound size={22} /></span>
-            <span aria-hidden="true" className="grid flex-1 gap-2">
-              <span className="h-2 w-14 rounded-full bg-[#30343a]" />
-              <span className="h-2 w-20 max-w-full rounded-full bg-[#24282d]" />
-            </span>
-            <button type="button" disabled className="text-xs font-semibold text-[#8da4ff]">Подписаться</button>
-          </li>
-        ))}
-      </ul>
+      <div className="mt-6"><Recommendations viewerId={user.id} onFollow={onFollow} /></div>
       <p className="mt-10 text-xs text-[#a8a8a8]">© Moments</p>
     </aside>
   )
@@ -163,11 +124,11 @@ function AccountMenu() {
   return (
     <details className="relative hidden md:block">
       <summary aria-label="Меню аккаунта" className={`${navLink} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
-        <Menu size={24} />
+        <Menu size={24} /><span data-rail-label>Ещё</span>
       </summary>
       <div className="absolute bottom-full left-0 z-20 w-max rounded-xl border border-[#30343a] bg-[#212328] p-2 shadow-md">
         <Link href="/posts/new" className="flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm hover:bg-white/10"><SquarePlus size={19} />Создать публикацию</Link>
-        <LogoutButton />
+        <LogoutButton variant="menu" />
       </div>
     </details>
   )
@@ -177,6 +138,7 @@ function FeedPosts({ viewerId, onReload }: { viewerId: string; onReload: () => v
   const [feed, setFeed] = useState<FeedPage | null>(null)
   const [error, setError] = useState("")
   const [loadingMore, setLoadingMore] = useState(false)
+  const [discovery, setDiscovery] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -184,7 +146,14 @@ function FeedPosts({ viewerId, onReload }: { viewerId: string; onReload: () => v
     async function loadFeed() {
       try {
         const { data } = await api.get<FeedPage>("/posts", { signal: controller.signal })
-        if (!controller.signal.aborted) setFeed(data)
+        if (data.data.length === 0) {
+          const suggested = await api.get<FeedPage>("/posts/discover", { signal: controller.signal })
+          if (controller.signal.aborted) return
+          setDiscovery(true)
+          setFeed(suggested.data)
+        } else if (!controller.signal.aborted) {
+          setFeed(data)
+        }
       } catch {
         if (!controller.signal.aborted) setError("Не удалось загрузить ленту.")
       }
@@ -201,7 +170,7 @@ function FeedPosts({ viewerId, onReload }: { viewerId: string; onReload: () => v
     setLoadingMore(true)
     try {
       const { page, limit } = feed.pagination
-      const { data } = await api.get<FeedPage>("/posts", { params: { page: page + 1, limit } })
+      const { data } = await api.get<FeedPage>(discovery ? "/posts/discover" : "/posts", { params: { page: page + 1, limit } })
       setFeed((current) => {
         if (!current) return data
         const seen = new Set(current.data.map((post) => post.id))
@@ -231,6 +200,7 @@ function FeedPosts({ viewerId, onReload }: { viewerId: string; onReload: () => v
           <Link href="/search" className="font-semibold text-[#8da4ff] md:text-[#006dab]">Найти пользователей</Link>
         </div>
       )}
+      {discovery && !!feed?.data.length && <h2 className="mb-4 px-4 text-sm font-semibold md:px-0">Рекомендованные публикации</h2>}
       {!!feed?.data.length && (
         <ul className="grid gap-3 md:gap-5">
           {feed.data.map((post) => (

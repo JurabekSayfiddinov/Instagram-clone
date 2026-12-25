@@ -10,6 +10,7 @@ import { useAuth } from "@/context/AuthProvider"
 import { api } from "@/lib/api"
 import type { Author, Post } from "@/types/post"
 import { FeedNavigation } from "@/components/feed/Feed"
+import Recommendations from "@/components/feed/Recommendations"
 import ProfileAvatar from "./ProfileAvatar"
 import MutualFollowers from "./MutualFollowers"
 import ProfileActions from "./ProfileActions"
@@ -67,11 +68,14 @@ function ProfileDetails({ username }: { username: string }) {
   const [saving, setSaving] = useState(false)
   const [shareLink, setShareLink] = useState("")
   const [shareMessage, setShareMessage] = useState("")
+  const [loadAttempt, setLoadAttempt] = useState(0)
+  const [showSuggestions, setShowSuggestions] = useState(false)
   const path = `/users/${encodeURIComponent(username)}`
   const profileHref = `/${encodeURIComponent(username)}`
   const ownsProfile = Boolean(user && profile && user.id === profile.id)
   const savedView = ownsProfile && searchParams.get("tab") === "saved"
-  const gridPath = savedView ? "/posts/saved" : `${path}/posts`
+  const reelsView = searchParams.get("tab") === "reels"
+  const gridPath = savedView ? "/posts/saved" : `${path}/posts${reelsView ? "?media=reels" : ""}`
 
   useEffect(() => {
     const controller = new AbortController()
@@ -88,7 +92,7 @@ function ProfileDetails({ username }: { username: string }) {
 
     void loadProfile()
     return () => controller.abort()
-  }, [path])
+  }, [path, loadAttempt])
 
   async function handleFollow() {
     if (!profile || saving) return
@@ -151,7 +155,7 @@ function ProfileDetails({ username }: { username: string }) {
           <button type="button" disabled aria-label="Уведомления о публикациях" className="mr-9 grid size-9 place-items-center"><Bell size={22} /></button>
         )}
       </header>
-      {error && <p role="alert" className="p-5">{error}</p>}
+      {error && <div className="p-5"><p role="alert">{error}</p><button type="button" className="mt-3 rounded-lg border border-white/30 px-4 py-2" onClick={() => { setError(""); setLoadAttempt((current) => current + 1) }}>Повторить</button></div>}
       {!profile && !error && <p role="status" className="p-5">Загрузка…</p>}
       {profile && (
         <>
@@ -174,8 +178,8 @@ function ProfileDetails({ username }: { username: string }) {
             )}
             <dl className={`col-start-2 flex flex-wrap justify-between gap-x-2 gap-y-1 leading-tight md:col-start-2 md:row-start-2 md:justify-start md:gap-x-4 ${profile.fullName ? "row-start-2" : "row-span-2 row-start-1 md:row-span-1"}`}>
               <ProfileStat label="публикации" count={profile.postsCount} />
-              <ProfileStat label="подписчики" count={profile.followersCount} />
-              <ProfileStat label="подписки" count={profile.followingCount} />
+              <div><dt className="sr-only">Подписчики</dt><dd><MutualFollowers path={path} direction="followers" count={profile.followersCount}><strong>{profile.followersCount.toLocaleString("ru-RU")}</strong> подписчики</MutualFollowers></dd></div>
+              <div><dt className="sr-only">Подписки</dt><dd><MutualFollowers path={path} direction="following" count={profile.followingCount}><strong>{profile.followingCount.toLocaleString("ru-RU")}</strong> подписки</MutualFollowers></dd></div>
             </dl>
             {profile.bio && <p className="col-span-2 mt-1 whitespace-pre-wrap break-words text-sm md:col-span-1 md:col-start-2 md:mt-0">{profile.bio}</p>}
             {user && user.id !== profile.id && !!profile.mutualFollowersCount && !!profile.mutualFollowers?.length && (
@@ -211,7 +215,7 @@ function ProfileDetails({ username }: { username: string }) {
                   {profile.isFollowing ? "Подписки" : "Подписаться"}
                 </button>
                 <button type="button" disabled className="min-h-9 flex-1 rounded-lg bg-[#25292e] px-2 text-sm font-semibold md:min-h-11">Сообщение</button>
-                <button type="button" disabled aria-label="Похожие аккаунты" className="grid size-9 place-items-center rounded-lg bg-[#25292e] md:size-11"><UserRoundPlus size={21} /></button>
+                <button type="button" aria-expanded={showSuggestions} aria-label="Похожие аккаунты" onClick={() => setShowSuggestions(!showSuggestions)} className="grid size-9 place-items-center rounded-lg bg-[#25292e] md:size-11"><UserRoundPlus size={21} /></button>
                 <ProfileActions
                   userId={profile.id}
                   username={profile.username}
@@ -230,7 +234,8 @@ function ProfileDetails({ username }: { username: string }) {
               </button>
             </div>
           )}
-          <ProfileGrid key={gridPath} path={gridPath} profileHref={profileHref} ownsProfile={ownsProfile} savedView={savedView} />
+          {showSuggestions && user && <div className="mx-auto mb-6 max-w-[680px] px-4"><Recommendations viewerId={user.id} /></div>}
+          <ProfileGrid key={gridPath} path={gridPath} profileHref={profileHref} ownsProfile={ownsProfile} savedView={savedView} reelsView={reelsView} />
         </>
       )}
     </div>
@@ -246,7 +251,7 @@ function ProfileStat({ label, count }: { label: string; count: number }) {
   )
 }
 
-function ProfileGrid({ path, profileHref, ownsProfile, savedView }: { path: string; profileHref: string; ownsProfile: boolean; savedView: boolean }) {
+function ProfileGrid({ path, profileHref, ownsProfile, savedView, reelsView }: { path: string; profileHref: string; ownsProfile: boolean; savedView: boolean; reelsView: boolean }) {
   const [grid, setGrid] = useState<GridResponse | null>(null)
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
@@ -284,16 +289,15 @@ function ProfileGrid({ path, profileHref, ownsProfile, savedView }: { path: stri
   return (
     <section aria-label={savedView ? "Сохранённое" : "Публикации"}>
       <div aria-label="Разделы профиля" className="mx-auto flex h-12 max-w-[780px] justify-around">
-        <Link href={profileHref} scroll={false} aria-label="Публикации" aria-current={savedView ? undefined : "page"} className="grid w-14 place-items-center text-[#a8afb8] aria-[current=page]:border-b-2 aria-[current=page]:border-current aria-[current=page]:text-white">
+        <Link href={profileHref} scroll={false} aria-label="Публикации" aria-current={savedView || reelsView ? undefined : "page"} className="grid w-14 place-items-center text-[#a8afb8] aria-[current=page]:border-b-2 aria-[current=page]:border-current aria-[current=page]:text-white">
           <Grid3X3 size={23} aria-hidden="true" />
         </Link>
         {ownsProfile ? (
           <Link href={`${profileHref}?tab=saved`} scroll={false} aria-label="Сохранённое" aria-current={savedView ? "page" : undefined} className="grid w-14 place-items-center text-[#a8afb8] aria-[current=page]:border-b-2 aria-[current=page]:border-current aria-[current=page]:text-white">
             <Bookmark size={22} />
           </Link>
-        ) : (
-          <button type="button" disabled aria-label="Reels" className="grid w-14 place-items-center text-[#a8afb8]"><SquarePlay size={22} /></button>
-        )}
+        ) : null}
+        <Link href={`${profileHref}?tab=reels`} scroll={false} aria-label="Reels" aria-current={reelsView ? "page" : undefined} className="grid w-14 place-items-center text-[#a8afb8] aria-[current=page]:border-b-2 aria-[current=page]:text-white"><SquarePlay size={22} /></Link>
         <button type="button" disabled aria-label="Репосты" className="grid w-14 place-items-center text-[#a8afb8]"><Repeat2 size={23} /></button>
         <button type="button" disabled aria-label="Отметки" className="grid w-14 place-items-center text-[#a8afb8]"><ContactRound size={23} /></button>
       </div>

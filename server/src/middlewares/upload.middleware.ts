@@ -52,3 +52,21 @@ const validateUpload = (field: "image" | "avatar") => (
 
 export const uploadImage = validateUpload("image");
 export const uploadAvatar = validateUpload("avatar");
+
+const reelUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 20 * 1024 * 1024, files: 1 },
+});
+
+export const uploadReel = (req: Request, res: Response, next: NextFunction) => {
+  reelUpload.single("video")(req, res, (error: unknown) => {
+    if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") {
+      return next(new AppError(413, "Video must not exceed 20 MiB"));
+    }
+    if (error || !req.file) return next(new AppError(400, "Send exactly one video"));
+    if (req.file.mimetype !== "video/mp4" || req.file.buffer.toString("ascii", 4, 8) !== "ftyp") {
+      return next(new AppError(415, "Only MP4 video is allowed"));
+    }
+    next();
+  });
+};

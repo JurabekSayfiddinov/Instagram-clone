@@ -10,3 +10,22 @@ export async function getFeed(req: Request, res: Response, next: NextFunction) {
     next(error)
   }
 }
+
+export async function getDiscover(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { page, limit } = res.locals.pagination
+    res.json(await listFeed(req.userId!, page, limit, "discover"))
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function getReels(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { page, limit } = res.locals.pagination
+    const scope = req.query.tab === "friends" ? "friends-reels" : "reels"
+    res.json(await listFeed(req.userId!, page, limit, scope))
+  } catch (error) {
+    next(error)
+  }
+}

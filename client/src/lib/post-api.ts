@@ -13,10 +13,11 @@ export const getErrorMessage = (error: unknown) => {
 
 export const createPost = async (image: File, caption: string) => {
   const form = new FormData();
-  form.append("image", image);
+  const isVideo = image.type === "video/mp4";
+  form.append(isVideo ? "video" : "image", image);
   form.append("caption", caption);
 
-  const response = await api.post<{ data: Post }>("/posts", form, {
+  const response = await api.post<{ data: Post }>(isVideo ? "/posts/reels" : "/posts", form, {
     timeout: 60000,
   });
   return response.data.data;

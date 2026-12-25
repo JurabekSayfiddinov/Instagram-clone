@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import Link from "next/link"
 import { ArrowLeft, X } from "lucide-react"
 import { api } from "@/lib/api"
@@ -9,8 +9,10 @@ import ProfileAvatar from "./ProfileAvatar"
 
 interface MutualFollowersProps {
   path: string
-  preview: Author[]
+  preview?: Author[]
   count: number
+  direction?: "followers" | "following" | "mutual-followers"
+  children?: ReactNode
 }
 
 interface FollowersPage {
@@ -18,7 +20,9 @@ interface FollowersPage {
   pagination: { page: number; hasMore: boolean }
 }
 
-export default function MutualFollowers({ path, preview, count }: MutualFollowersProps) {
+export default function MutualFollowers({ path, preview = [], count, direction = "mutual-followers", children }: MutualFollowersProps) {
+  const heading = useId()
+  const title = direction === "followers" ? "Подписчики" : direction === "following" ? "Подписки" : "Общие подписчики"
   const dialog = useRef<HTMLDialogElement>(null)
   const request = useRef<AbortController | null>(null)
   const [followers, setFollowers] = useState<Author[]>([])
@@ -44,7 +48,7 @@ export default function MutualFollowers({ path, preview, count }: MutualFollower
     setError("")
 
     try {
-      const { data } = await api.get<FollowersPage>(`${path}/mutual-followers`, {
+      const { data } = await api.get<FollowersPage>(`${path}/${direction}`, {
         params: { page },
         signal: controller.signal,
       })
@@ -57,7 +61,7 @@ export default function MutualFollowers({ path, preview, count }: MutualFollower
       setNextPage(data.pagination.page + 1)
       setHasMore(data.pagination.hasMore)
     } catch {
-      if (!controller.signal.aborted) setError("Не удалось загрузить общих подписчиков.")
+      if (!controller.signal.aborted) setError("Не удалось загрузить список.")
     } finally {
       if (!controller.signal.aborted) setLoading(false)
     }
@@ -77,8 +81,9 @@ export default function MutualFollowers({ path, preview, count }: MutualFollower
         type="button"
         aria-haspopup="dialog"
         onClick={handleOpen}
-        className="flex min-h-9 w-full items-center gap-2.5 text-left text-sm"
+        className={children ? "cursor-pointer text-left hover:text-white" : "flex min-h-9 w-full items-center gap-2.5 text-left text-sm"}
       >
+        {children ?? <>
         <span aria-hidden="true" className="flex shrink-0 -space-x-2">
           {preview.map((author) => (
             <span key={author.id} className="w-7 rounded-full ring-2 ring-[#0c1014] [&_svg]:size-4">
@@ -90,11 +95,12 @@ export default function MutualFollowers({ path, preview, count }: MutualFollower
           Подписчики: <span className="font-semibold">{preview.map((author) => author.username).join(", ")}</span>
           {remaining > 0 && <span> и ещё {remaining.toLocaleString("ru-RU")}</span>}
         </span>
+        </>}
       </button>
 
       <dialog
         ref={dialog}
-        aria-labelledby="mutual-followers-heading"
+        aria-labelledby={heading}
         onClose={() => request.current?.abort()}
         className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-[#0c1014] text-[#f5f5f5] backdrop:bg-black/55 md:m-auto md:h-auto md:max-h-[75vh] md:max-w-md md:rounded-xl md:bg-[#191e21]"
       >
@@ -109,7 +115,7 @@ export default function MutualFollowers({ path, preview, count }: MutualFollower
               <ArrowLeft size={24} className="md:hidden" />
               <X size={22} className="hidden md:block" />
             </button>
-            <h2 id="mutual-followers-heading" className="text-base font-semibold">Общие подписчики</h2>
+            <h2 id={heading} className="text-base font-semibold">{title}</h2>
           </header>
           <div className="min-h-0 flex-1 overflow-y-auto p-3 md:flex-auto">
             <ul>
@@ -132,7 +138,7 @@ export default function MutualFollowers({ path, preview, count }: MutualFollower
             {loading && <p role="status" className="px-2 py-3 text-sm">Загрузка…</p>}
             {error && <p role="alert" className="px-2 py-3 text-sm">{error}</p>}
             {!loading && !error && followers.length === 0 && (
-              <p className="px-2 py-3 text-sm">Нет общих подписчиков.</p>
+              <p className="px-2 py-3 text-sm">Список пока пуст.</p>
             )}
             {!loading && (hasMore || error) && (
               <button type="button" onClick={() => void loadFollowers(nextPage)} className="min-h-10 px-2 text-sm font-semibold">

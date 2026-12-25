@@ -12,8 +12,7 @@ type Props = {
   onCreated: (post: Post) => void;
 };
 
-const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-const maxSize = 5 * 1024 * 1024;
+const allowedTypes = ["image/jpeg", "image/png", "image/webp", "video/mp4"];
 
 export default function CreatePostForm({ onCreated }: Props) {
   const [image, setImage] = useState<File | null>(null);
@@ -36,12 +35,13 @@ export default function CreatePostForm({ onCreated }: Props) {
     }
 
     if (!allowedTypes.includes(file.type)) {
-      setError("Only JPEG, PNG and WEBP are allowed");
+      setError("Выбери JPEG, PNG, WEBP или MP4.");
       return;
     }
 
-    if (file.size > maxSize) {
-      setError("Image must not exceed 5 MiB");
+    const sizeLimit = file.type === "video/mp4" ? 20 : 5;
+    if (file.size > sizeLimit * 1024 * 1024) {
+      setError(`Максимальный размер файла — ${sizeLimit} МиБ.`);
       return;
     }
 
@@ -88,7 +88,9 @@ export default function CreatePostForm({ onCreated }: Props) {
       </header>
 
       <label onDragOver={(event) => event.preventDefault()} onDrop={handleDrop} className={`grid cursor-pointer justify-items-center gap-4 text-center focus-within:outline focus-within:outline-1 focus-within:outline-[#8da4ff] ${preview ? "px-4 pt-4 pb-3" : "min-h-[380px] content-center px-4 py-10"}`}>
-        {preview ? (
+        {preview ? image?.type === "video/mp4" ? (
+          <video src={preview} muted controls playsInline className="max-h-80 w-full rounded-lg bg-black object-contain" />
+        ) : (
           <Image src={preview} alt="Предпросмотр публикации" width={600} height={600} unoptimized className="h-auto max-h-80 w-full rounded-lg bg-black object-contain" />
         ) : (
           <>
@@ -96,10 +98,10 @@ export default function CreatePostForm({ onCreated }: Props) {
               <Images size={52} strokeWidth={1.35} />
               <SquarePlay size={42} strokeWidth={1.35} className="absolute right-0 bottom-0 bg-[#181c20]" />
             </span>
-            <span className="text-lg">Перетащите фото сюда</span>
+            <span className="text-lg">Перетащите фото или видео сюда</span>
           </>
         )}
-        <span className="rounded-lg bg-[#4a5df9] px-4 py-2 text-sm font-semibold">{image ? "Выбрать другое фото" : "Выбрать на компьютере"}</span>
+        <span className="rounded-lg bg-[#4a5df9] px-4 py-2 text-sm font-semibold">{image ? "Выбрать другой файл" : "Выбрать на компьютере"}</span>
         <input type="file" accept={allowedTypes.join(",")} onChange={(event) => selectImage(event.target.files?.[0])} disabled={isLoading} className="sr-only" />
       </label>
 

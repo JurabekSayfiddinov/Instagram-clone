@@ -8,6 +8,8 @@ export type Author = {
 export type Post = {
   id: string;
   imageUrl: string;
+  videoUrl?: string | null;
+  followingAuthor?: boolean;
   caption: string | null;
   createdAt: string;
   updatedAt: string;

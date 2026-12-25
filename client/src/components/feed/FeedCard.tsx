@@ -2,13 +2,14 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { Ellipsis, MessageCircle, Repeat2, Send, UserRound, VolumeX } from "lucide-react"
+import { Ellipsis, MessageCircle, Send } from "lucide-react"
 import { useState, type FormEvent } from "react"
 import Avatar from "@/components/posts/Avatar"
 import LikeButton from "@/components/posts/LikeButton"
 import PostActions from "@/components/posts/PostActions"
 import SavePostButton from "@/components/posts/SavePostButton"
 import { createComment, getErrorMessage } from "@/lib/post-api"
+import { api } from "@/lib/api"
 import type { Post } from "@/types/post"
 import styles from "./Feed.module.css"
 
@@ -33,9 +34,24 @@ export default function FeedCard({ post, viewerId, onChange, onDelete }: FeedCar
   const [saving, setSaving] = useState(false)
   const [commentError, setCommentError] = useState("")
   const [shareMessage, setShareMessage] = useState("")
+  const [followingPending, setFollowingPending] = useState(false)
   const postHref = `/posts/${post.id}`
   const authorHref = `/${encodeURIComponent(post.author.username)}`
   const ownsPost = post.author.id === viewerId
+
+  const handleFollow = async () => {
+    setFollowingPending(true)
+    setShareMessage("")
+    try {
+      if (post.followingAuthor) await api.delete(`/users/${post.author.id}/follow`)
+      else await api.post(`/users/${post.author.id}/follow`)
+      onChange((current) => ({ ...current, followingAuthor: !current.followingAuthor }))
+    } catch {
+      setShareMessage("Не удалось обновить подписку.")
+    } finally {
+      setFollowingPending(false)
+    }
+  }
 
   const handleShare = async () => {
     setShareMessage("")
@@ -86,7 +102,7 @@ export default function FeedCard({ post, viewerId, onChange, onDelete }: FeedCar
             {formatPostAge(post.createdAt)}
           </time>
         </div>
-        {!ownsPost && <Link href={authorHref} className="shrink-0 rounded-lg border border-white/90 px-3 py-1.5 text-xs font-semibold md:border-transparent md:bg-[#25292e]">Подписки</Link>}
+        {!ownsPost && <button type="button" disabled={followingPending} onClick={() => void handleFollow()} className="shrink-0 rounded-lg border border-white/90 px-3 py-1.5 text-xs font-semibold md:border-transparent md:bg-[#25292e]">{post.followingAuthor ? "Подписки" : "Подписаться"}</button>}
         <details className="relative ml-auto shrink-0">
           <summary aria-label="Post options" className="grid size-10 cursor-pointer list-none place-items-center [&::-webkit-details-marker]:hidden">
             <span aria-hidden="true" className="grid w-5 gap-1.5 md:hidden"><span className="h-0.5 rounded bg-current" /><span className="h-0.5 w-3 rounded bg-current" /></span>
@@ -107,13 +123,15 @@ export default function FeedCard({ post, viewerId, onChange, onDelete }: FeedCar
       </header>
 
       <div className="relative">
-        <Image src={post.imageUrl} alt={post.caption || `Photo by ${post.author.username}`} width={470} height={588} unoptimized className={styles.media} />
-        <button type="button" disabled aria-label="Отмеченные пользователи" className="absolute bottom-3 left-4 grid size-8 place-items-center rounded-full bg-black/65 md:hidden"><UserRound size={16} fill="currentColor" /></button>
-        <button type="button" disabled aria-label="Звук" className="absolute right-4 bottom-3 grid size-8 place-items-center rounded-full bg-black/65 md:hidden"><VolumeX size={17} /></button>
+        {post.videoUrl ? (
+          <video src={post.videoUrl} poster={post.imageUrl} controls playsInline preload="metadata" className={styles.media} />
+        ) : (
+          <Image src={post.imageUrl} alt={post.caption || `Photo by ${post.author.username}`} width={470} height={588} unoptimized className={styles.media} />
+        )}
       </div>
 
       <div className="px-3 md:px-0">
-        <div className="grid min-h-12 grid-cols-[1.15fr_1fr_.9fr_.9fr_auto] items-center gap-1 md:flex md:gap-3">
+        <div className="flex min-h-12 items-center gap-3">
           <div className="flex items-center gap-1">
             <div className={styles.like}>
               <LikeButton
@@ -127,7 +145,6 @@ export default function FeedCard({ post, viewerId, onChange, onDelete }: FeedCar
             <MessageCircle size={24} strokeWidth={1.8} />
             <span className="text-sm font-semibold md:hidden">{post.commentsCount.toLocaleString("en-US")}</span>
           </Link>
-          <button type="button" disabled aria-label="Репост" className="grid size-9 shrink-0 place-items-center md:hidden"><Repeat2 size={23} strokeWidth={1.8} /></button>
           <button type="button" aria-label="Share post" onClick={handleShare} className="grid size-10 cursor-pointer place-items-center hover:opacity-65">
             <Send size={23} strokeWidth={1.8} />
           </button>

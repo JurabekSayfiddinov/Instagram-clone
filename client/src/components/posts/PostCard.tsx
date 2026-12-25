@@ -55,14 +55,14 @@ export default function PostCard({
       </header>
       <article className="mx-auto grid w-full max-w-[1160px] bg-[#0c1014] md:max-h-[calc(100dvh-6rem)] md:min-h-[480px] md:grid-cols-[minmax(0,1.4fr)_minmax(280px,1fr)] md:grid-rows-[auto_minmax(0,1fr)] md:overflow-hidden md:rounded-lg md:border md:border-white/10">
         <div className="flex min-h-0 items-center justify-center bg-black md:row-span-2">
-          <Image
+          {post.videoUrl ? <video src={post.videoUrl} poster={post.imageUrl} className="h-full w-full object-contain" controls playsInline preload="metadata" /> : <Image
             src={post.imageUrl}
             alt={post.caption || `Фото автора ${author.username}`}
             width={680}
             height={680}
             unoptimized
             className="h-auto max-h-[68dvh] w-full object-contain md:max-h-[calc(100dvh-6rem)]"
-          />
+          />}
         </div>
 
         <header className="order-first flex min-h-14 items-center gap-3 border-b border-white/10 px-4 md:order-none md:col-start-2 md:row-start-1">

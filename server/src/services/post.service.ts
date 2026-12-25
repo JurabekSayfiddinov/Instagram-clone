@@ -15,11 +15,12 @@ export const getPostSelect = (userId: string) => {
   return {
     id: true,
     imageUrl: true,
+    videoUrl: true,
     caption: true,
     createdAt: true,
     updatedAt: true,
     user: {
-      select: { id: true, username: true, fullName: true, avatarUrl: true },
+      select: { id: true, username: true, fullName: true, avatarUrl: true, followers: { where: { followerId: userId }, select: { followerId: true } } },
     },
     likes: { where: { userId }, select: { userId: true } },
     savedBy: { where: { userId }, select: { userId: true } },
@@ -34,13 +35,16 @@ type PostData = Prisma.PostGetPayload<{
 }>;
 
 export const formatPost = (post: PostData) => {
+  const { followers, ...author } = post.user;
   return {
     id: post.id,
     imageUrl: post.imageUrl,
+    videoUrl: post.videoUrl,
     caption: post.caption,
     createdAt: post.createdAt,
     updatedAt: post.updatedAt,
-    author: post.user,
+    author,
+    followingAuthor: followers.length > 0,
     likesCount: post._count.likes,
     commentsCount: post._count.comments,
     likedByMe: post.likes.length > 0,
@@ -65,9 +69,10 @@ const getOwnPost = async (postId: string, userId: string) => {
 export const createPost = async (
   userId: string,
   image: Buffer,
-  caption?: string
+  caption?: string,
+  isVideo = false
 ) => {
-  const media = await uploadMedia(image);
+  const media = await uploadMedia(image, isVideo ? "instagram-clone/reels" : undefined, isVideo);
 
   try {
     const post = await prisma.post.create({
@@ -77,11 +82,11 @@ export const createPost = async (
 
     return formatPost(post);
   } catch (error) {
-    const isRemoved = await removeMedia(media.imagePublicId);
+    const isRemoved = await removeMedia(media.imagePublicId, isVideo);
 
     if (!isRemoved) {
       await prisma.mediaCleanup.create({
-        data: { publicId: media.imagePublicId },
+        data: { publicId: media.imagePublicId, isVideo },
       });
     }
 
@@ -121,13 +126,14 @@ export const updatePost = async (
 export const deletePost = async (postId: string, userId: string) => {
   const post = await getOwnPost(postId, userId);
   const publicId = post.imagePublicId;
+  const isVideo = Boolean(post.videoUrl);
 
   await prisma.$transaction([
-    prisma.mediaCleanup.create({ data: { publicId } }),
+    prisma.mediaCleanup.create({ data: { publicId, isVideo } }),
     prisma.post.delete({ where: { id: postId } }),
   ]);
 
-  const isRemoved = await removeMedia(publicId);
+  const isRemoved = await removeMedia(publicId, isVideo);
 
   if (isRemoved) {
     await prisma.mediaCleanup.delete({ where: { publicId } });

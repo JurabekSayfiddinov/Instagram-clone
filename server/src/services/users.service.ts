@@ -69,6 +69,36 @@ export async function getMutualFollowers(username: string, viewerId: string, pag
   return listMutualFollowersByProfile(profile.id, viewerId, page, limit)
 }
 
+export async function listRecommendations(viewerId: string, limit: number) {
+  return prisma.user.findMany({
+    where: { id: { not: viewerId }, followers: { none: { followerId: viewerId } } },
+    select: { id: true, username: true, fullName: true, avatarUrl: true },
+    orderBy: [{ posts: { _count: "desc" } }, { username: "asc" }],
+    take: limit,
+  })
+}
+
+export async function getConnections(username: string, direction: "followers" | "following", page: number, limit: number) {
+  const owner = await prisma.user.findUnique({ where: { username }, select: { id: true } })
+  if (!owner) throw new AppError(404, "User not found")
+
+  const where: Prisma.UserWhereInput = direction === "followers"
+    ? { following: { some: { followingId: owner.id } } }
+    : { followers: { some: { followerId: owner.id } } }
+  const skip = (page - 1) * limit
+  const [total, data] = await prisma.$transaction([
+    prisma.user.count({ where }),
+    prisma.user.findMany({
+      where,
+      orderBy: { username: "asc" },
+      skip,
+      take: limit,
+      select: { id: true, username: true, fullName: true, avatarUrl: true },
+    }),
+  ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
+  return { data, pagination: { page, limit, total, hasMore: skip + limit < total } }
+}
+
 async function listMutualFollowersByProfile(profileId: string, viewerId: string, page: number, limit: number) {
   const skip = (page - 1) * limit
   if (profileId === viewerId) {
@@ -102,30 +132,30 @@ export async function getProfilePosts(
   username: string,
   viewerId: string,
   page: number,
-  limit: number
+  limit: number,
+  reelsOnly = false
 ) {
   const user = await prisma.user.findUnique({
     where: { username },
-    select: { id: true, _count: { select: { posts: true } } },
+    select: { id: true },
   })
 
   if (!user) throw new AppError(404, "User not found")
 
-  const total = user._count.posts
   const skip = (page - 1) * limit
-  const pagination = { page, limit, total, hasMore: skip + limit < total }
-
-  if (skip >= total) return { data: [], pagination }
-
-  const posts = await prisma.post.findMany({
-    where: { userId: user.id },
+  const where: Prisma.PostWhereInput = reelsOnly ? { userId: user.id, videoUrl: { not: null } } : { userId: user.id }
+  const [total, posts] = await prisma.$transaction([
+    prisma.post.count({ where }),
+    prisma.post.findMany({
+    where,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     skip,
     take: limit,
     select: getPostSelect(viewerId),
-  })
+  }),
+  ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
 
-  return { data: posts.map(formatPost), pagination }
+  return { data: posts.map(formatPost), pagination: { page, limit, total, hasMore: skip + limit < total } }
 }
 
 const profileEditSelect = { id: true, username: true, fullName: true, bio: true, avatarUrl: true }

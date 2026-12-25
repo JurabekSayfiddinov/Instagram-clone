@@ -1,19 +1,20 @@
 import { Router } from "express";
 import {
   createPost,
+  createReel,
   getPost,
   updatePost,
   deletePost,
 } from "../controllers/post.controller.js";
 import { likePost, unlikePost } from "../controllers/like.controller.js";
-import { getFeed } from "../controllers/feed.controller.js";
+import { getDiscover, getFeed, getReels } from "../controllers/feed.controller.js";
 import { getSavedPosts, savePost, unsavePost } from "../controllers/saved-post.controller.js";
 import {
   getComments,
   createComment,
 } from "../controllers/comment.controller.js";
 import { authMiddleware } from "../middlewares/auth.middleware.js";
-import { uploadImage } from "../middlewares/upload.middleware.js";
+import { uploadImage, uploadReel } from "../middlewares/upload.middleware.js";
 import {
   validateCreatePost,
   validateUpdatePost,
@@ -29,6 +30,9 @@ const router = Router();
 router.use(authMiddleware);
 
 router.get("/", validatePagination, getFeed);
+router.get("/discover", validatePagination, getDiscover);
+router.get("/reels", validatePagination, getReels);
+router.post("/reels", uploadReel, validateCreatePost, createReel);
 router.get("/saved", validatePagination, getSavedPosts);
 router.post("/", uploadImage, validateCreatePost, createPost);
 router.get("/:postId", validatePostId, getPost);
