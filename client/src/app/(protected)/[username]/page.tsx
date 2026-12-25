@@ -15,6 +15,7 @@ import ProfileActions from "./ProfileActions"
 
 type Profile = Author & {
   bio: string | null
+  joinedMonth?: string | null
   postsCount: number
   followersCount: number
   followingCount: number
@@ -142,7 +143,7 @@ function ProfileDetails({ username }: { username: string }) {
                 <button type="button" disabled={saving} onClick={handleFollow} className={`min-h-9 flex-1 rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-60 md:flex-none ${profile.isFollowing ? "bg-[#25282d] md:bg-[#efefef]" : "bg-[#4a5df9] text-white"}`}>
                   {profile.isFollowing ? "Подписки" : "Подписаться"}
                 </button>
-                <ProfileActions username={profile.username} />
+                <ProfileActions username={profile.username} joinedMonth={profile.joinedMonth} />
               </div>
             )}
             {followError && <p role="alert" className="col-span-full text-sm md:col-start-2">{followError}</p>}

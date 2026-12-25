@@ -22,6 +22,10 @@ beforeEach(async () => {
 after(stop);
 
 test("[R-011][R-017] returns public profile counts and follow state", async () => {
+  await prisma.user.update({
+    where: { id: profileId },
+    data: { createdAt: new Date("2024-02-01T00:15:00.000Z") },
+  });
   await createPost(profileId);
   await prisma.follow.create({ data: { followerId: viewerId, followingId: profileId } });
 
@@ -33,6 +37,7 @@ test("[R-011][R-017] returns public profile counts and follow state", async () =
     fullName: null,
     bio: null,
     avatarUrl: null,
+    joinedMonth: "2024-02",
     postsCount: 1,
     followersCount: 1,
     followingCount: 0,
@@ -43,6 +48,7 @@ test("[R-011][R-017] returns public profile counts and follow state", async () =
 
   const own = await send("GET", "/users/profile_owner", profileId);
   assert.equal(own.body.data.isFollowing, false);
+  assert.equal(own.body.data.joinedMonth, null);
 });
 
 test("returns and paginates only followers of the profile whom the viewer follows", async () => {
