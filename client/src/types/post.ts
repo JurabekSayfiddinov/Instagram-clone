@@ -15,6 +15,7 @@ export type Post = {
   likesCount: number;
   commentsCount: number;
   likedByMe: boolean;
+  savedByMe: boolean;
 };
 
 export type Comment = {

@@ -2,11 +2,12 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { Bookmark, Ellipsis, MessageCircle, Repeat2, Send, UserRound, VolumeX } from "lucide-react"
+import { Ellipsis, MessageCircle, Repeat2, Send, UserRound, VolumeX } from "lucide-react"
 import { useState, type FormEvent } from "react"
 import Avatar from "@/components/posts/Avatar"
 import LikeButton from "@/components/posts/LikeButton"
 import PostActions from "@/components/posts/PostActions"
+import SavePostButton from "@/components/posts/SavePostButton"
 import { createComment, getErrorMessage } from "@/lib/post-api"
 import type { Post } from "@/types/post"
 import styles from "./Feed.module.css"
@@ -130,7 +131,7 @@ export default function FeedCard({ post, viewerId, onChange, onDelete }: FeedCar
           <button type="button" aria-label="Share post" onClick={handleShare} className="grid size-10 cursor-pointer place-items-center hover:opacity-65">
             <Send size={23} strokeWidth={1.8} />
           </button>
-          <button type="button" disabled aria-label="Сохранить" className="ml-auto grid size-9 shrink-0 place-items-center"><Bookmark size={24} strokeWidth={1.8} /></button>
+          <SavePostButton postId={post.id} saved={post.savedByMe} onChange={(savedByMe) => onChange((current) => ({ ...current, savedByMe }))} />
         </div>
         <p className="hidden text-sm font-semibold md:block">{post.likesCount.toLocaleString("en-US")} likes</p>
         {shareMessage && <p role="status" className="my-1 text-sm">{shareMessage}</p>}

@@ -33,6 +33,11 @@ export type Post = Prisma.PostModel
  */
 export type Like = Prisma.LikeModel
 /**
+ * Model SavedPost
+ *
+ */
+export type SavedPost = Prisma.SavedPostModel
+/**
  * Model Comment
  * 
  */

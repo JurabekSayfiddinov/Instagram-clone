@@ -2,19 +2,20 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Bookmark, Ellipsis, MessageCircle, Plus, Repeat2, Send } from "lucide-react";
+import { ArrowLeft, Ellipsis, MessageCircle, Plus, Repeat2, Send } from "lucide-react";
 import { useState } from "react";
 import Avatar from "./Avatar";
 import CommentSection from "./CommentSection";
 import LikeButton from "./LikeButton";
 import PostActions from "./PostActions";
+import SavePostButton from "./SavePostButton";
 import feedStyles from "@/components/feed/Feed.module.css";
 import type { Post } from "@/types/post";
 
 type Props = {
   post: Post;
   currentUserId: string;
-  onChange: (post: Post) => void;
+  onChange: (update: (post: Post) => Post) => void;
   onCountChange: (amount: number) => void;
   onDelete: (postId: string) => void;
 };
@@ -71,7 +72,13 @@ export default function PostCard({
             <summary aria-label="Действия с публикацией" className="grid size-10 cursor-pointer list-none place-items-center [&::-webkit-details-marker]:hidden"><Ellipsis size={23} /></summary>
             <div className="absolute top-full right-0 z-10 grid w-48 gap-2 rounded-xl border border-white/10 bg-[#212328] p-2 text-sm">
               <button type="button" onClick={handleShare} className="rounded px-2 py-2 text-left hover:bg-white/5">Поделиться публикацией</button>
-              {author.id === currentUserId && <PostActions post={post} onChange={onChange} onDelete={onDelete} />}
+              {author.id === currentUserId && (
+                <PostActions
+                  post={post}
+                  onChange={(changed) => onChange((current) => ({ ...current, caption: changed.caption, updatedAt: changed.updatedAt }))}
+                  onDelete={onDelete}
+                />
+              )}
             </div>
           </details>
         </header>
@@ -85,11 +92,13 @@ export default function PostCard({
           actions={(
             <>
               <div className="flex min-h-11 items-center gap-3">
-                <div className={feedStyles.like}><LikeButton post={post} onChange={onChange} /></div>
+                <div className={feedStyles.like}>
+                  <LikeButton post={post} onChange={(changed) => onChange((current) => ({ ...current, likedByMe: changed.likedByMe, likesCount: changed.likesCount }))} />
+                </div>
                 <a href="#post-comment" aria-label="Комментировать" className="grid size-9 place-items-center"><MessageCircle size={23} /></a>
                 <button type="button" disabled aria-label="Репост" className="grid size-9 place-items-center"><Repeat2 size={23} /></button>
                 <button type="button" aria-label="Поделиться" onClick={handleShare} className="grid size-9 place-items-center"><Send size={22} /></button>
-                <button type="button" disabled aria-label="Сохранить" className="ml-auto grid size-9 place-items-center"><Bookmark size={23} /></button>
+                <SavePostButton postId={post.id} saved={post.savedByMe} onChange={(savedByMe) => onChange((current) => ({ ...current, savedByMe }))} />
               </div>
               <p className="text-sm font-semibold">Отметки «Нравится» · {post.likesCount.toLocaleString("ru-RU")}</p>
               <time dateTime={post.createdAt} className="text-xs text-[#a8afb8]">{new Date(post.createdAt).toLocaleDateString("ru-RU")}</time>

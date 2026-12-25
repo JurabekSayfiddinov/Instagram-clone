@@ -7,6 +7,7 @@ import {
 } from "../controllers/post.controller.js";
 import { likePost, unlikePost } from "../controllers/like.controller.js";
 import { getFeed } from "../controllers/feed.controller.js";
+import { getSavedPosts, savePost, unsavePost } from "../controllers/saved-post.controller.js";
 import {
   getComments,
   createComment,
@@ -28,10 +29,14 @@ const router = Router();
 router.use(authMiddleware);
 
 router.get("/", validatePagination, getFeed);
+router.get("/saved", validatePagination, getSavedPosts);
 router.post("/", uploadImage, validateCreatePost, createPost);
 router.get("/:postId", validatePostId, getPost);
 router.patch("/:postId", validatePostId, validateUpdatePost, updatePost);
 router.delete("/:postId", validatePostId, deletePost);
+
+router.put("/:postId/saved", validatePostId, savePost);
+router.delete("/:postId/saved", validatePostId, unsavePost);
 
 router.post("/:postId/likes", validatePostId, likePost);
 router.delete("/:postId/likes", validatePostId, unlikePost);

@@ -46,7 +46,7 @@ export default function PostDetails() {
     <PostCard
       post={post}
       currentUserId={user.id}
-      onChange={setPost}
+      onChange={(update) => setPost((current) => current && update(current))}
       onCountChange={handleCountChange}
       onDelete={() => router.replace("/")}
     />

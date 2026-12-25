@@ -22,6 +22,7 @@ export const getPostSelect = (userId: string) => {
       select: { id: true, username: true, fullName: true, avatarUrl: true },
     },
     likes: { where: { userId }, select: { userId: true } },
+    savedBy: { where: { userId }, select: { userId: true } },
     _count: {
       select: { likes: true, comments: { where: visibleCommentWhere(userId) } },
     },
@@ -43,6 +44,7 @@ export const formatPost = (post: PostData) => {
     likesCount: post._count.likes,
     commentsCount: post._count.comments,
     likedByMe: post.likes.length > 0,
+    savedByMe: post.savedBy.length > 0,
   };
 };
 

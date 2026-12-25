@@ -46,6 +46,14 @@ export const unlikePost = async (postId: string) => {
   await api.delete(`/posts/${postId}/likes`);
 };
 
+export const savePost = async (postId: string) => {
+  await api.put(`/posts/${postId}/saved`);
+};
+
+export const unsavePost = async (postId: string) => {
+  await api.delete(`/posts/${postId}/saved`);
+};
+
 export const getComments = async (postId: string, page: number) => {
   const response = await api.get<CommentsPage>(`/posts/${postId}/comments`, {
     params: { page, limit: 20 },

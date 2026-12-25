@@ -5,7 +5,7 @@ import { isAxiosError } from "axios"
 import Image from "next/image"
 import Link from "next/link"
 import { ArrowLeft, AtSign, Bell, Bookmark, Camera, ContactRound, Grid3X3, Menu, Plus, Repeat2, Settings, SquarePlay, UserRoundPlus } from "lucide-react"
-import { useParams } from "next/navigation"
+import { useParams, useSearchParams } from "next/navigation"
 import { useAuth } from "@/context/AuthProvider"
 import { api } from "@/lib/api"
 import type { Author, Post } from "@/types/post"
@@ -60,6 +60,7 @@ function ProfileRoute() {
 
 function ProfileDetails({ username }: { username: string }) {
   const { user } = useAuth()
+  const searchParams = useSearchParams()
   const [profile, setProfile] = useState<Profile | null>(null)
   const [error, setError] = useState("")
   const [followError, setFollowError] = useState("")
@@ -67,7 +68,10 @@ function ProfileDetails({ username }: { username: string }) {
   const [shareLink, setShareLink] = useState("")
   const [shareMessage, setShareMessage] = useState("")
   const path = `/users/${encodeURIComponent(username)}`
+  const profileHref = `/${encodeURIComponent(username)}`
   const ownsProfile = Boolean(user && profile && user.id === profile.id)
+  const savedView = ownsProfile && searchParams.get("tab") === "saved"
+  const gridPath = savedView ? "/posts/saved" : `${path}/posts`
 
   useEffect(() => {
     const controller = new AbortController()
@@ -226,7 +230,7 @@ function ProfileDetails({ username }: { username: string }) {
               </button>
             </div>
           )}
-          <ProfileGrid path={path} ownsProfile={ownsProfile} />
+          <ProfileGrid key={gridPath} path={gridPath} profileHref={profileHref} ownsProfile={ownsProfile} savedView={savedView} />
         </>
       )}
     </div>
@@ -242,7 +246,7 @@ function ProfileStat({ label, count }: { label: string; count: number }) {
   )
 }
 
-function ProfileGrid({ path, ownsProfile }: { path: string; ownsProfile: boolean }) {
+function ProfileGrid({ path, profileHref, ownsProfile, savedView }: { path: string; profileHref: string; ownsProfile: boolean; savedView: boolean }) {
   const [grid, setGrid] = useState<GridResponse | null>(null)
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
@@ -251,7 +255,7 @@ function ProfileGrid({ path, ownsProfile }: { path: string; ownsProfile: boolean
     const controller = new AbortController()
     async function loadPosts() {
       try {
-        const { data } = await api.get<GridResponse>(`${path}/posts`, { signal: controller.signal })
+        const { data } = await api.get<GridResponse>(path, { signal: controller.signal })
         if (!controller.signal.aborted) setGrid(data)
       } catch {
         if (!controller.signal.aborted) setError("Не удалось загрузить публикации.")
@@ -268,7 +272,7 @@ function ProfileGrid({ path, ownsProfile }: { path: string; ownsProfile: boolean
     setError("")
 
     try {
-      const { data } = await api.get<GridResponse>(`${path}/posts`, { params: { page: grid.pagination.page + 1 } })
+      const { data } = await api.get<GridResponse>(path, { params: { page: grid.pagination.page + 1 } })
       setGrid({ ...data, data: [...grid.data, ...data.data.filter((el) => !grid.data.some((post) => post.id === el.id))] })
     } catch {
       setError("Не удалось загрузить публикации.")
@@ -278,21 +282,31 @@ function ProfileGrid({ path, ownsProfile }: { path: string; ownsProfile: boolean
   }
 
   return (
-    <section aria-label="Публикации">
+    <section aria-label={savedView ? "Сохранённое" : "Публикации"}>
       <div aria-label="Разделы профиля" className="mx-auto flex h-12 max-w-[780px] justify-around">
-        <span aria-label="Публикации" className="grid w-14 place-items-center border-b-2 border-current">
+        <Link href={profileHref} scroll={false} aria-label="Публикации" aria-current={savedView ? undefined : "page"} className="grid w-14 place-items-center text-[#a8afb8] aria-[current=page]:border-b-2 aria-[current=page]:border-current aria-[current=page]:text-white">
           <Grid3X3 size={23} aria-hidden="true" />
-        </span>
-        <button type="button" disabled aria-label={ownsProfile ? "Сохранённое" : "Reels"} className="grid w-14 place-items-center text-[#a8afb8]">
-          {ownsProfile ? <Bookmark size={22} /> : <SquarePlay size={22} />}
-        </button>
+        </Link>
+        {ownsProfile ? (
+          <Link href={`${profileHref}?tab=saved`} scroll={false} aria-label="Сохранённое" aria-current={savedView ? "page" : undefined} className="grid w-14 place-items-center text-[#a8afb8] aria-[current=page]:border-b-2 aria-[current=page]:border-current aria-[current=page]:text-white">
+            <Bookmark size={22} />
+          </Link>
+        ) : (
+          <button type="button" disabled aria-label="Reels" className="grid w-14 place-items-center text-[#a8afb8]"><SquarePlay size={22} /></button>
+        )}
         <button type="button" disabled aria-label="Репосты" className="grid w-14 place-items-center text-[#a8afb8]"><Repeat2 size={23} /></button>
         <button type="button" disabled aria-label="Отметки" className="grid w-14 place-items-center text-[#a8afb8]"><ContactRound size={23} /></button>
       </div>
       <div className="border-t border-[#25282d]" />
       {error && <p role="alert" className="p-4">{error}</p>}
       {!grid && !error && <p role="status" className="p-4">Загрузка публикаций…</p>}
-      {grid?.data.length === 0 && (
+      {grid?.data.length === 0 && savedView && (
+        <div className="grid justify-items-center gap-4 px-4 py-20">
+          <div className="grid size-16 place-items-center rounded-full border"><Bookmark size={30} aria-hidden="true" /></div>
+          <h2 className="text-center text-2xl font-bold">Пока нет сохранённых публикаций</h2>
+        </div>
+      )}
+      {grid?.data.length === 0 && !savedView && (
         <div className="grid justify-items-center gap-4 px-4 py-20">
           <div className="grid size-16 place-items-center rounded-full border"><Camera size={32} aria-hidden="true" /></div>
           <h2 className="text-center text-2xl font-bold">{ownsProfile ? "Поделиться фото" : "Пока нет публикаций"}</h2>
