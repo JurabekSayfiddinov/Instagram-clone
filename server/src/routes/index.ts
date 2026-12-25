@@ -5,6 +5,7 @@ import usersRoutes from "./users.routes.js";
 import postRoutes from "./post.routes.js";
 import commentRoutes from "./comment.routes.js";
 import notificationRoutes from "./notifications.routes.js";
+import liveRoutes from "./live.routes.js";
 
 const router = Router();
 
@@ -14,5 +15,6 @@ router.use("/users", usersRoutes);
 router.use("/posts", postRoutes);
 router.use("/comments", commentRoutes);
 router.use("/notifications", notificationRoutes);
+router.use("/live", liveRoutes);
 
 export default router;

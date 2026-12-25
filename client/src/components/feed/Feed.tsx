@@ -33,10 +33,13 @@ export default function Feed({ view = "feed" }: { view?: "feed" | "search" | "ba
   return (
     <div className="min-h-dvh bg-[#0c1014] text-[#f5f5f5]">
       {isFeed && (
-          <header className="sticky top-0 z-10 grid h-15 grid-cols-[44px_1fr_44px] items-center bg-[#0c1014] px-2 md:hidden">
-            <Link href="/posts/new" aria-label="Создать публикацию" className={navLink}><Plus size={28} /></Link>
+          <header className="sticky top-0 z-10 grid h-15 grid-cols-[88px_1fr_88px] items-center bg-[#0c1014] px-2 md:hidden">
+            <div className="flex">
+              <Link href="/posts/new" aria-label="Создать публикацию" className={navLink}><Plus size={28} /></Link>
+              <Link href="/live" aria-label="Прямой эфир" className={navLink}><Radio size={22} /></Link>
+            </div>
             <Link href="/" className={`${styles.wordmark} justify-self-center text-[29px]`}>Moments</Link>
-            <Link href="/notifications" aria-label="Уведомления" className={navLink}><Heart size={25} /></Link>
+            <Link href="/notifications" aria-label="Уведомления" className={navLink + " justify-self-end"}><Heart size={25} /></Link>
           </header>
       )}
       <FeedNavigation user={user} active={view === "background" ? undefined : view} />
@@ -56,7 +59,7 @@ export default function Feed({ view = "feed" }: { view?: "feed" | "search" | "ba
   )
 }
 
-export function FeedNavigation({ user, active, showMobile = true }: { user: Author; active?: "feed" | "search" | "profile" | "reels" | "insights" | "notifications"; showMobile?: boolean }) {
+export function FeedNavigation({ user, active, showMobile = true }: { user: Author; active?: "feed" | "search" | "profile" | "reels" | "insights" | "notifications" | "live"; showMobile?: boolean }) {
   const profileHref = `/${encodeURIComponent(user.username)}`
 
   return (
@@ -86,7 +89,9 @@ export function FeedNavigation({ user, active, showMobile = true }: { user: Auth
           <span className={`${styles.accountAvatar} grid size-7 place-items-center overflow-hidden rounded-full [&>*]:size-7 [&>*]:text-xs`}><Avatar author={user} /></span>
         <span data-rail-label>Профиль</span></Link>
         <Link href="/posts/new" aria-label="Публикация" className={navLink + " mt-auto hidden md:grid"}><Images size={24} /><span data-rail-label>Публикация</span></Link>
-        <UnavailableIcon label="Прямой эфир" className="hidden md:grid"><Radio size={24} /></UnavailableIcon>
+        <Link href="/live" aria-label="Прямой эфир" aria-current={active === "live" ? "page" : undefined} className={navLink + " hidden md:grid aria-[current=page]:bg-white/10"}>
+          <Radio size={24} /><span data-rail-label>Прямой эфир</span>
+        </Link>
         <AccountMenu />
       </nav>
       <button type="button" disabled aria-label="Сообщения" className="fixed right-5 bottom-5 z-10 hidden h-14 items-center gap-3 rounded-full border border-[#323438] bg-[#212328] px-4 text-base font-bold md:flex">
