@@ -22,6 +22,7 @@ export type Comment = {
   content: string;
   createdAt: string;
   author: Author;
+  pendingApproval?: boolean;
 };
 
 export type CommentsPage = {

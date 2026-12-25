@@ -64,3 +64,7 @@ export const createComment = async (postId: string, content: string) => {
 export const deleteComment = async (commentId: string) => {
   await api.delete(`/comments/${commentId}`);
 };
+
+export const approveComment = async (commentId: string) => {
+  await api.patch(`/comments/${commentId}/approve`);
+};

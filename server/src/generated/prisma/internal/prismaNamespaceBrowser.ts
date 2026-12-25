@@ -56,6 +56,7 @@ export const ModelName = {
   Like: 'Like',
   Comment: 'Comment',
   Follow: 'Follow',
+  ProfileRestriction: 'ProfileRestriction',
   MediaCleanup: 'MediaCleanup'
 } as const
 
@@ -118,6 +119,7 @@ export const CommentScalarFieldEnum = {
   content: 'content',
   userId: 'userId',
   postId: 'postId',
+  pendingApproval: 'pendingApproval',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -132,6 +134,14 @@ export const FollowScalarFieldEnum = {
 } as const
 
 export type FollowScalarFieldEnum = (typeof FollowScalarFieldEnum)[keyof typeof FollowScalarFieldEnum]
+
+
+export const ProfileRestrictionScalarFieldEnum = {
+  ownerId: 'ownerId',
+  restrictedId: 'restrictedId'
+} as const
+
+export type ProfileRestrictionScalarFieldEnum = (typeof ProfileRestrictionScalarFieldEnum)[keyof typeof ProfileRestrictionScalarFieldEnum]
 
 
 export const MediaCleanupScalarFieldEnum = {

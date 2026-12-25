@@ -20,6 +20,7 @@ type Profile = Author & {
   followersCount: number
   followingCount: number
   isFollowing: boolean
+  isRestricted?: boolean
   mutualFollowersCount?: number
   mutualFollowers?: Author[]
 }
@@ -143,7 +144,12 @@ function ProfileDetails({ username }: { username: string }) {
                 <button type="button" disabled={saving} onClick={handleFollow} className={`min-h-9 flex-1 rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-60 md:flex-none ${profile.isFollowing ? "bg-[#25282d] md:bg-[#efefef]" : "bg-[#4a5df9] text-white"}`}>
                   {profile.isFollowing ? "Подписки" : "Подписаться"}
                 </button>
-                <ProfileActions username={profile.username} joinedMonth={profile.joinedMonth} />
+                <ProfileActions
+                  userId={profile.id}
+                  username={profile.username}
+                  joinedMonth={profile.joinedMonth}
+                  isRestricted={profile.isRestricted}
+                />
               </div>
             )}
             {followError && <p role="alert" className="col-span-full text-sm md:col-start-2">{followError}</p>}

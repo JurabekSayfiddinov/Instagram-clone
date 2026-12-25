@@ -402,6 +402,7 @@ export const ModelName = {
   Like: 'Like',
   Comment: 'Comment',
   Follow: 'Follow',
+  ProfileRestriction: 'ProfileRestriction',
   MediaCleanup: 'MediaCleanup'
 } as const
 
@@ -418,7 +419,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "post" | "like" | "comment" | "follow" | "mediaCleanup"
+    modelProps: "user" | "post" | "like" | "comment" | "follow" | "profileRestriction" | "mediaCleanup"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -792,6 +793,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ProfileRestriction: {
+      payload: Prisma.$ProfileRestrictionPayload<ExtArgs>
+      fields: Prisma.ProfileRestrictionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProfileRestrictionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileRestrictionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProfileRestrictionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileRestrictionPayload>
+        }
+        findFirst: {
+          args: Prisma.ProfileRestrictionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileRestrictionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProfileRestrictionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileRestrictionPayload>
+        }
+        findMany: {
+          args: Prisma.ProfileRestrictionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileRestrictionPayload>[]
+        }
+        create: {
+          args: Prisma.ProfileRestrictionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileRestrictionPayload>
+        }
+        createMany: {
+          args: Prisma.ProfileRestrictionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProfileRestrictionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileRestrictionPayload>[]
+        }
+        delete: {
+          args: Prisma.ProfileRestrictionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileRestrictionPayload>
+        }
+        update: {
+          args: Prisma.ProfileRestrictionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileRestrictionPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProfileRestrictionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProfileRestrictionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProfileRestrictionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileRestrictionPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProfileRestrictionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileRestrictionPayload>
+        }
+        aggregate: {
+          args: Prisma.ProfileRestrictionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProfileRestriction>
+        }
+        groupBy: {
+          args: Prisma.ProfileRestrictionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProfileRestrictionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProfileRestrictionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProfileRestrictionCountAggregateOutputType> | number
+        }
+      }
+    }
     MediaCleanup: {
       payload: Prisma.$MediaCleanupPayload<ExtArgs>
       fields: Prisma.MediaCleanupFieldRefs
@@ -948,6 +1023,7 @@ export const CommentScalarFieldEnum = {
   content: 'content',
   userId: 'userId',
   postId: 'postId',
+  pendingApproval: 'pendingApproval',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -962,6 +1038,14 @@ export const FollowScalarFieldEnum = {
 } as const
 
 export type FollowScalarFieldEnum = (typeof FollowScalarFieldEnum)[keyof typeof FollowScalarFieldEnum]
+
+
+export const ProfileRestrictionScalarFieldEnum = {
+  ownerId: 'ownerId',
+  restrictedId: 'restrictedId'
+} as const
+
+export type ProfileRestrictionScalarFieldEnum = (typeof ProfileRestrictionScalarFieldEnum)[keyof typeof ProfileRestrictionScalarFieldEnum]
 
 
 export const MediaCleanupScalarFieldEnum = {
@@ -1028,6 +1112,13 @@ export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
  */
 export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
     
+
+
+/**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+
 
 
 /**
@@ -1199,6 +1290,7 @@ export type GlobalOmitConfig = {
   like?: Prisma.LikeOmit
   comment?: Prisma.CommentOmit
   follow?: Prisma.FollowOmit
+  profileRestriction?: Prisma.ProfileRestrictionOmit
   mediaCleanup?: Prisma.MediaCleanupOmit
 }
 

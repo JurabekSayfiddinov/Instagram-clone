@@ -52,3 +52,16 @@ export const deleteComment = async (
     next(error);
   }
 };
+
+export const approveComment = async (
+  req: Request<{ commentId: string }>,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    await commentService.approveComment(req.params.commentId, req.userId!);
+    res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+};

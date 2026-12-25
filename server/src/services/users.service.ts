@@ -34,6 +34,7 @@ export async function getUserProfile(username: string, viewerId: string) {
       avatarUrl: true,
       createdAt: true,
       followers: { where: { followerId: viewerId }, select: { followerId: true } },
+      restrictedBy: { where: { ownerId: viewerId }, select: { ownerId: true } },
       _count: { select: { posts: true, followers: true, following: true } },
     },
   })
@@ -55,6 +56,7 @@ export async function getUserProfile(username: string, viewerId: string) {
     followersCount: user._count.followers,
     followingCount: user._count.following,
     isFollowing: user.followers.length > 0,
+    isRestricted: user.restrictedBy.length > 0,
     mutualFollowersCount: mutualFollowers.pagination.total,
     mutualFollowers: mutualFollowers.data,
   }
@@ -212,4 +214,21 @@ export async function unfollowUser(followerId: string, followingId: string) {
   }
 
   await prisma.follow.deleteMany({ where: { followerId, followingId } })
+}
+
+export async function setRestriction(ownerId: string, restrictedId: string, restricted: boolean) {
+  if (ownerId === restrictedId) {
+    throw new AppError(400, "You cannot restrict yourself")
+  }
+
+  const target = await prisma.user.findUnique({ where: { id: restrictedId }, select: { id: true } })
+  if (!target) throw new AppError(404, "User not found")
+
+  if (restricted) {
+    await prisma.profileRestriction.createMany({ data: [{ ownerId, restrictedId }], skipDuplicates: true })
+  } else {
+    await prisma.profileRestriction.deleteMany({ where: { ownerId, restrictedId } })
+  }
+
+  return { restricted }
 }
