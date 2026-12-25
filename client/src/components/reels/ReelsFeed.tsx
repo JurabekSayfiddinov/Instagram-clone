@@ -3,8 +3,12 @@
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-import { ChevronDown, ChevronUp, Ellipsis, MessageCircle, Plus, Send, Volume2, VolumeX } from "lucide-react"
+import { isAxiosError } from "axios"
+import { ChevronDown, ChevronUp, Ellipsis, Plus } from "lucide-react"
 import { FeedNavigation } from "@/components/feed/Feed"
+import PostComments from "@/components/posts/PostComments"
+import PostVideo from "@/components/posts/PostVideo"
+import SharePost from "@/components/posts/SharePost"
 import Avatar from "@/components/posts/Avatar"
 import LikeButton from "@/components/posts/LikeButton"
 import RepostButton from "@/components/posts/RepostButton"
@@ -41,12 +45,29 @@ function ReelsList({ tab, viewerId }: { tab: string; viewerId: string }) {
 
   useEffect(() => {
     const request = new AbortController()
-    api.get<ReelsPage>("/posts/reels", { params: { tab, limit: 10 }, signal: request.signal }).then(({ data }) => {
-      if (!request.signal.aborted) setPage(data)
-    }).catch(() => {
-      if (!request.signal.aborted) setError("Не удалось загрузить Reels.")
-    })
-    return () => request.abort()
+    let retry: ReturnType<typeof setTimeout> | undefined
+    const load = async (canRetry: boolean) => {
+      try {
+        const { data } = await api.get<ReelsPage>("/posts/reels", {
+          params: { tab, limit: 10 },
+          signal: request.signal,
+        })
+        if (!request.signal.aborted) setPage(data)
+      } catch (reason) {
+        if (request.signal.aborted) return
+        const status = isAxiosError(reason) ? reason.response?.status : undefined
+        if (canRetry && (status === undefined || status >= 500)) {
+          retry = setTimeout(() => void load(false), 700)
+          return
+        }
+        setError(status === 401 ? "Войдите снова, чтобы посмотреть Reels." : "Не удалось загрузить Reels.")
+      }
+    }
+    void load(true)
+    return () => {
+      request.abort()
+      clearTimeout(retry)
+    }
   }, [tab, attempt])
 
   const handleMore = async () => {
@@ -98,29 +119,12 @@ function ReelsList({ tab, viewerId }: { tab: string; viewerId: string }) {
 }
 
 function Reel({ post, onChange, viewerId }: { post: Post; onChange: (change: Partial<Post>) => void; viewerId: string }) {
-  const media = useRef<HTMLVideoElement>(null)
-  const [muted, setMuted] = useState(true)
-  const [playing, setPlaying] = useState(false)
+  const [commentsOpen, setCommentsOpen] = useState(false)
   const [following, setFollowing] = useState(post.followingAuthor ?? false)
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState("")
   const profile = `/${encodeURIComponent(post.author.username)}`
   const postHref = `/posts/${post.id}`
-
-  useEffect(() => {
-    const video = media.current
-    if (!video) return
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
-        void video.play().catch(() => {})
-      } else video.pause()
-    }, { threshold: [0.6] })
-    observer.observe(video)
-    return () => {
-      observer.disconnect()
-      video.pause()
-    }
-  }, [])
 
   const handleFollow = async () => {
     setPending(true)
@@ -136,27 +140,9 @@ function Reel({ post, onChange, viewerId }: { post: Post; onChange: (change: Par
     }
   }
 
-  const handleShare = async () => {
-    const url = new URL(postHref, window.location.origin).href
-    setMessage("")
-    try {
-      if (navigator.share) await navigator.share({ url })
-      else {
-        await navigator.clipboard.writeText(url)
-        setMessage("Ссылка скопирована.")
-      }
-    } catch (error) {
-      if (!(error instanceof DOMException && error.name === "AbortError")) setMessage(url)
-    }
-  }
-
   return (
     <article className="relative h-full w-full min-w-0 bg-[#080a0c] md:aspect-[9/16] md:w-auto md:max-w-[calc(100vw-250px)] md:rounded-xl">
-      <video ref={media} className="h-full w-full object-cover md:rounded-xl" src={post.videoUrl ?? undefined} poster={post.imageUrl} muted={muted} playsInline loop preload="metadata" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
-      <button type="button" aria-label={playing ? "Пауза" : "Воспроизвести"} className="absolute inset-0" onClick={() => { if (media.current?.paused) void media.current.play().catch(() => setMessage("Не удалось воспроизвести видео.")); else media.current?.pause() }} />
-      <button type="button" aria-label={muted ? "Включить звук" : "Выключить звук"} onClick={() => setMuted(!muted)} className="absolute top-16 right-3 rounded-full bg-black/50 p-2 md:top-3">
-        {muted ? <VolumeX size={19} /> : <Volume2 size={19} />}
-      </button>
+      {post.videoUrl && <PostVideo src={post.videoUrl} poster={post.imageUrl} active={!commentsOpen} className="block h-full w-full object-cover md:rounded-xl" />}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 to-transparent px-4 pt-16 pb-5 pr-16 text-sm md:rounded-b-xl">
         <div className="flex flex-wrap items-center gap-2">
           <Link href={profile} className="pointer-events-auto flex items-center gap-2 font-bold"><Avatar author={post.author} />{post.author.username}</Link>
@@ -167,9 +153,9 @@ function Reel({ post, onChange, viewerId }: { post: Post; onChange: (change: Par
       </div>
       <div className="absolute right-2 bottom-5 flex w-11 flex-col items-center gap-2 text-xs md:-right-14">
         <div className={`${styles.like} text-center`}><LikeButton post={post} onChange={(changed) => onChange({ likedByMe: changed.likedByMe, likesCount: changed.likesCount })} />{post.likesCount.toLocaleString("ru-RU")}</div>
-        <Link href={postHref} aria-label="Комментарии" className="grid justify-items-center gap-1 py-2"><MessageCircle size={25} />{post.commentsCount.toLocaleString("ru-RU")}</Link>
-        <button type="button" aria-label="Поделиться Reel" onClick={() => void handleShare()} className="grid size-10 place-items-center"><Send size={24} /></button>
+        <PostComments post={post} viewerId={viewerId} vertical onOpenChange={setCommentsOpen} onCountChange={(change) => onChange({ commentsCount: post.commentsCount + change })} />
         <RepostButton post={post} onChange={onChange} />
+        <SharePost href={postHref} label="Поделиться Reel" />
         <SavePostButton postId={post.id} saved={post.savedByMe} onChange={(savedByMe) => onChange({ savedByMe })} />
         <Link href={postHref} aria-label="Открыть публикацию" className="grid size-10 place-items-center"><Ellipsis size={24} /></Link>
       </div>

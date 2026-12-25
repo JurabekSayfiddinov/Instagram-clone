@@ -45,7 +45,7 @@ export default function Feed({ view = "feed" }: { view?: "feed" | "search" | "ba
           <div className="min-w-0">
             {isFeed && <div className="mb-5 px-4 pt-5 lg:hidden"><Recommendations viewerId={user.id} onFollow={reload} /></div>}
             <section aria-label="Лента" className="mx-auto w-full min-w-0 md:max-w-[470px]">
-              <FeedPosts key={`${user.id}:${version}`} viewerId={user.id} onReload={reload} />
+              <FeedPosts key={`${user.id}:${version}`} viewerId={user.id} active={isFeed} onReload={reload} />
               {isFeed && <div className="p-4 md:hidden"><LogoutButton /></div>}
             </section>
           </div>
@@ -56,7 +56,7 @@ export default function Feed({ view = "feed" }: { view?: "feed" | "search" | "ba
   )
 }
 
-export function FeedNavigation({ user, active, showMobile = true }: { user: Author; active?: "feed" | "search" | "profile" | "reels"; showMobile?: boolean }) {
+export function FeedNavigation({ user, active, showMobile = true }: { user: Author; active?: "feed" | "search" | "profile" | "reels" | "insights"; showMobile?: boolean }) {
   const profileHref = `/${encodeURIComponent(user.username)}`
 
   return (
@@ -76,9 +76,10 @@ export function FeedNavigation({ user, active, showMobile = true }: { user: Auth
         <UnavailableIcon label="Сообщения"><Send size={24} /></UnavailableIcon>
         <Link href="/search" aria-label="Поиск" aria-current={active === "search" ? "page" : undefined} className={`${navLink} aria-[current=page]:bg-white/10`}><Search size={25} /><span data-rail-label>Поиск</span></Link>
         <UnavailableIcon label="Уведомления" className="hidden md:grid"><Heart size={24} /></UnavailableIcon>
-        <UnavailableIcon label="Статистика" className="hidden md:grid">
+        <Link href="/insights" aria-label="Статистика" aria-current={active === "insights" ? "page" : undefined} className={navLink + " hidden md:grid"}>
           <span className="grid size-6 place-items-center rounded-md border-2 border-current"><ChartNoAxesColumnIncreasing size={15} /></span>
-        </UnavailableIcon>
+          <span data-rail-label>Статистика</span>
+        </Link>
         <Link href={profileHref} aria-label="Профиль" aria-current={active === "profile" ? "page" : undefined} className={`${navLink} aria-[current=page]:[&>span]:ring-1 aria-[current=page]:[&>span]:ring-white`}>
           <span className={`${styles.accountAvatar} grid size-7 place-items-center overflow-hidden rounded-full [&>*]:size-7 [&>*]:text-xs`}><Avatar author={user} /></span>
         <span data-rail-label>Профиль</span></Link>
@@ -86,7 +87,7 @@ export function FeedNavigation({ user, active, showMobile = true }: { user: Auth
         <UnavailableIcon label="Прямой эфир" className="hidden md:grid"><Radio size={24} /></UnavailableIcon>
         <AccountMenu />
       </nav>
-      <button type="button" disabled aria-label="Сообщения" className="fixed right-8 bottom-8 z-10 hidden h-14 items-center gap-3 rounded-full border border-[#323438] bg-[#212328] px-4 text-base font-bold lg:flex">
+      <button type="button" disabled aria-label="Сообщения" className="fixed right-5 bottom-5 z-10 hidden h-14 items-center gap-3 rounded-full border border-[#323438] bg-[#212328] px-4 text-base font-bold md:flex">
         <Send size={23} />
         Сообщения
         <span aria-hidden="true" className="ml-3 flex -space-x-1">
@@ -134,7 +135,7 @@ function AccountMenu() {
   )
 }
 
-function FeedPosts({ viewerId, onReload }: { viewerId: string; onReload: () => void }) {
+function FeedPosts({ viewerId, active, onReload }: { viewerId: string; active: boolean; onReload: () => void }) {
   const [feed, setFeed] = useState<FeedPage | null>(null)
   const [error, setError] = useState("")
   const [loadingMore, setLoadingMore] = useState(false)
@@ -205,7 +206,7 @@ function FeedPosts({ viewerId, onReload }: { viewerId: string; onReload: () => v
         <ul className="grid gap-3 md:gap-5">
           {feed.data.map((post) => (
             <li key={post.id} className="min-w-0">
-              <FeedCard post={post} viewerId={viewerId} onChange={(update) => handlePostChange(post.id, update)} onDelete={onReload} />
+              <FeedCard post={post} viewerId={viewerId} active={active} onChange={(update) => handlePostChange(post.id, update)} onDelete={onReload} />
             </li>
           ))}
         </ul>

@@ -21,7 +21,7 @@ type Props = {
   onCountChange: (change: number) => void;
   caption: string | null;
   author: Author;
-  actions: ReactNode;
+  actions?: ReactNode;
 };
 
 export default function CommentSection({
@@ -107,8 +107,8 @@ export default function CommentSection({
   };
 
   return (
-    <section aria-label="Комментарии" className="flex min-h-0 min-w-0 flex-col md:col-start-2 md:row-start-2">
-      <div className="min-h-0 flex-1 space-y-4 px-4 py-4 md:overflow-y-auto">
+    <section aria-label="Комментарии" className={actions ? "flex min-h-0 min-w-0 flex-col md:col-start-2 md:row-start-2" : "flex h-[min(60dvh,460px)] min-h-0 flex-col"}>
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
         <h2 className="sr-only">Комментарии</h2>
 
         {caption && (
@@ -127,9 +127,9 @@ export default function CommentSection({
               <Avatar author={comment.author} />
               <div className="min-w-0 flex-1 pt-1 text-sm">
                 <div className="flex flex-wrap gap-x-3 text-sm">
-                  <span className="font-semibold">{comment.author.username}</span>
+                  <Link href={`/${encodeURIComponent(comment.author.username)}`} className="font-semibold hover:underline">{comment.author.username}</Link>
                   <time dateTime={comment.createdAt} className="text-[#a8afb8]">
-                    {new Date(comment.createdAt).toLocaleDateString("en-GB")}
+                    {new Date(comment.createdAt).toLocaleDateString("ru-RU")}
                   </time>
 
                   {comment.author.id === currentUserId && (
@@ -137,7 +137,7 @@ export default function CommentSection({
                       type="button"
                       onClick={() => setDeleteId(comment.id)}
                       disabled={isLoading}
-                      aria-label="Delete comment"
+                      aria-label="Удалить комментарий"
                       className="ml-auto rounded-lg p-1 text-red-400 transition hover:bg-red-500/10 disabled:opacity-50"
                     >
                       <Trash2 size={18} />
@@ -173,9 +173,9 @@ export default function CommentSection({
           />
         )}
 
-        {isLoading && <p className="text-slate-400">Loading...</p>}
+        {isLoading && <p role="status" className="text-sm text-slate-400">Загрузка…</p>}
         {!isLoading && !error && comments.length === 0 && (
-          <p className="text-slate-400">No comments yet</p>
+          <p className="py-8 text-center text-sm text-slate-400">Пока нет комментариев.</p>
         )}
 
         {hasMore && (
@@ -185,7 +185,7 @@ export default function CommentSection({
             disabled={isLoading}
             className="rounded-xl px-4 py-2 font-semibold text-violet-400 transition hover:bg-violet-500/10 disabled:opacity-50"
           >
-            Load more
+            Загрузить ещё
           </button>
         )}
 
@@ -199,9 +199,9 @@ export default function CommentSection({
         )}
 
       </div>
-      <div className="border-t border-white/10 px-4 pt-1 pb-3">{actions}</div>
-      <form onSubmit={handleSubmit} className="flex items-center gap-3 border-t border-white/10 px-4 py-2">
-        <button type="button" disabled aria-label="Эмодзи" className="grid size-8 shrink-0 place-items-center"><Smile size={22} /></button>
+      {actions && <div className="border-t border-white/10 px-4 pt-1 pb-3">{actions}</div>}
+      <form onSubmit={handleSubmit} className="flex items-center gap-3 border-t border-white/10 px-4 py-3">
+        <label htmlFor="post-comment" className="grid size-9 shrink-0 place-items-center rounded-full bg-white/5"><Smile size={21} aria-hidden="true" /></label>
         <input
           id="post-comment"
           aria-label="Добавить комментарий"
@@ -209,7 +209,7 @@ export default function CommentSection({
           value={content}
           onChange={(event) => setContent(event.target.value)}
           maxLength={500}
-          className="min-h-9 min-w-0 flex-1 text-sm outline-offset-2 placeholder:text-[#a8afb8]"
+          className="min-h-10 min-w-0 flex-1 rounded-full border border-white/15 px-3 text-sm outline-offset-2 placeholder:text-[#a8afb8]"
         />
         <button
           type="submit"

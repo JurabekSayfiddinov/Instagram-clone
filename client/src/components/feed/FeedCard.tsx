@@ -2,10 +2,13 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { Ellipsis, MessageCircle, Send } from "lucide-react"
+import { Ellipsis } from "lucide-react"
 import { useState, type FormEvent } from "react"
 import Avatar from "@/components/posts/Avatar"
 import LikeButton from "@/components/posts/LikeButton"
+import PostVideo from "@/components/posts/PostVideo"
+import PostComments from "@/components/posts/PostComments"
+import SharePost from "@/components/posts/SharePost"
 import PostActions from "@/components/posts/PostActions"
 import RepostButton from "@/components/posts/RepostButton"
 import SavePostButton from "@/components/posts/SavePostButton"
@@ -17,6 +20,7 @@ import styles from "./Feed.module.css"
 interface FeedCardProps {
   post: Post
   viewerId: string
+  active: boolean
   onChange: (update: (post: Post) => Post) => void
   onDelete: () => void
 }
@@ -30,12 +34,13 @@ function formatPostAge(date: string) {
   return `${Math.floor(minutes / 10_080)} нед.`
 }
 
-export default function FeedCard({ post, viewerId, onChange, onDelete }: FeedCardProps) {
+export default function FeedCard({ post, viewerId, active, onChange, onDelete }: FeedCardProps) {
   const [content, setContent] = useState("")
   const [saving, setSaving] = useState(false)
   const [commentError, setCommentError] = useState("")
   const [shareMessage, setShareMessage] = useState("")
   const [followingPending, setFollowingPending] = useState(false)
+  const [commentsOpen, setCommentsOpen] = useState(false)
   const postHref = `/posts/${post.id}`
   const authorHref = `/${encodeURIComponent(post.author.username)}`
   const ownsPost = post.author.id === viewerId
@@ -51,23 +56,6 @@ export default function FeedCard({ post, viewerId, onChange, onDelete }: FeedCar
       setShareMessage("Не удалось обновить подписку.")
     } finally {
       setFollowingPending(false)
-    }
-  }
-
-  const handleShare = async () => {
-    setShareMessage("")
-    const url = new URL(postHref, window.location.origin).href
-
-    try {
-      if (navigator.share) {
-        await navigator.share({ url })
-      } else {
-        await navigator.clipboard.writeText(url)
-        setShareMessage("Link copied")
-      }
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return
-      setShareMessage("Could not share this post")
     }
   }
 
@@ -111,7 +99,7 @@ export default function FeedCard({ post, viewerId, onChange, onDelete }: FeedCar
           </summary>
           <div className="absolute top-full right-0 grid w-48 gap-1 rounded-lg border border-[#303239] bg-[#212328] p-2 text-sm shadow-md">
             <Link href={postHref} className="rounded px-2 py-2 hover:bg-current/5">Open post</Link>
-            <button type="button" onClick={handleShare} className="cursor-pointer rounded px-2 py-2 text-left hover:bg-current/5">Share post</button>
+            <SharePost href={postHref} label="Поделиться публикацией" menu />
             {ownsPost && (
               <PostActions
                 post={post}
@@ -125,14 +113,14 @@ export default function FeedCard({ post, viewerId, onChange, onDelete }: FeedCar
 
       <div className="relative">
         {post.videoUrl ? (
-          <video src={post.videoUrl} poster={post.imageUrl} controls playsInline preload="metadata" className={styles.media} />
+          <PostVideo src={post.videoUrl} poster={post.imageUrl} active={active && !commentsOpen} className={styles.media} />
         ) : (
           <Image src={post.imageUrl} alt={post.caption || `Photo by ${post.author.username}`} width={470} height={588} unoptimized className={styles.media} />
         )}
       </div>
 
       <div className="px-3 md:px-0">
-        <div className="flex min-h-12 items-center gap-3">
+        <div className="flex min-h-12 items-center gap-1 sm:gap-2">
           <div className="flex items-center gap-1">
             <div className={styles.like}>
               <LikeButton
@@ -142,14 +130,9 @@ export default function FeedCard({ post, viewerId, onChange, onDelete }: FeedCar
             </div>
             <span className="text-sm font-semibold md:hidden">{post.likesCount.toLocaleString("en-US")}</span>
           </div>
-          <Link href={postHref} aria-label={`Comments · ${post.commentsCount}`} className="flex min-h-10 items-center gap-1 hover:opacity-65">
-            <MessageCircle size={24} strokeWidth={1.8} />
-            <span className="text-sm font-semibold md:hidden">{post.commentsCount.toLocaleString("en-US")}</span>
-          </Link>
-          <button type="button" aria-label="Share post" onClick={handleShare} className="grid size-10 cursor-pointer place-items-center hover:opacity-65">
-            <Send size={23} strokeWidth={1.8} />
-          </button>
-          <RepostButton post={post} onChange={(changed) => onChange((current) => ({ ...current, ...changed }))} />
+          <PostComments post={post} viewerId={viewerId} onOpenChange={setCommentsOpen} onCountChange={(change) => onChange((current) => ({ ...current, commentsCount: current.commentsCount + change }))} />
+          <RepostButton post={post} inline onChange={(changed) => onChange((current) => ({ ...current, ...changed }))} />
+          <SharePost href={postHref} />
           <SavePostButton postId={post.id} saved={post.savedByMe} onChange={(savedByMe) => onChange((current) => ({ ...current, savedByMe }))} />
         </div>
         <p className="hidden text-sm font-semibold md:block">{post.likesCount.toLocaleString("en-US")} likes</p>

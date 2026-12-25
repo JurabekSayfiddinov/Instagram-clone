@@ -5,7 +5,7 @@ import { useState } from "react"
 import { api } from "@/lib/api"
 import type { Post } from "@/types/post"
 
-export default function RepostButton({ post, onChange }: { post: Post; onChange: (changed: Partial<Post>) => void }) {
+export default function RepostButton({ post, onChange, inline = false }: { post: Post; inline?: boolean; onChange: (changed: Partial<Post>) => void }) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState(false)
 
@@ -27,7 +27,7 @@ export default function RepostButton({ post, onChange }: { post: Post; onChange:
 
   return (
     <div className="relative">
-      <button type="button" aria-label={post.repostedByMe ? "Убрать репост" : "Репост"} aria-pressed={Boolean(post.repostedByMe)} onClick={changeRepost} disabled={pending} className="grid min-h-9 min-w-9 place-items-center px-1 aria-pressed:text-emerald-400">
+      <button type="button" aria-label={post.repostedByMe ? "Убрать репост" : "Репост"} aria-pressed={Boolean(post.repostedByMe)} onClick={changeRepost} disabled={pending} className={inline ? "flex h-10 min-w-10 items-center justify-center gap-1 px-1 aria-pressed:text-emerald-400" : "grid min-h-10 min-w-10 place-items-center px-1 aria-pressed:text-emerald-400"}>
         <Repeat2 size={23} />
         {Boolean(post.repostsCount) && <span className="text-xs">{post.repostsCount}</span>}
       </button>

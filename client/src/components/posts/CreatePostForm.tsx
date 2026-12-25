@@ -76,8 +76,8 @@ export default function CreatePostForm({ onCreated }: Props) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mx-auto w-full max-w-[540px] overflow-hidden bg-[#181c20] text-white md:rounded-2xl">
-      <header className="relative grid min-h-14 place-items-center border-b border-white/10 px-24 md:min-h-12">
+    <form onSubmit={handleSubmit} className="mx-auto w-full md:max-w-[760px] overflow-hidden bg-[#181c20] text-white md:rounded-2xl">
+      <header className="relative grid min-h-14 place-items-center border-b border-white/10 px-24 md:min-h-14">
         <Link href="/" aria-label="Назад" className="absolute left-2 grid size-10 place-items-center md:hidden"><ArrowLeft size={24} /></Link>
         <h1 className="text-center text-base font-semibold">Создание публикации</h1>
         {image && (
@@ -87,7 +87,7 @@ export default function CreatePostForm({ onCreated }: Props) {
         )}
       </header>
 
-      <label onDragOver={(event) => event.preventDefault()} onDrop={handleDrop} className={`grid cursor-pointer justify-items-center gap-4 text-center focus-within:outline focus-within:outline-1 focus-within:outline-[#8da4ff] ${preview ? "px-4 pt-4 pb-3" : "min-h-[380px] content-center px-4 py-10"}`}>
+      <label onDragOver={(event) => event.preventDefault()} onDrop={handleDrop} className={`grid cursor-pointer justify-items-center gap-4 text-center focus-within:outline focus-within:outline-1 focus-within:outline-[#8da4ff] ${preview ? "px-4 pt-4 pb-3" : "min-h-[380px] content-center px-4 py-10 md:min-h-[min(620px,calc(100dvh-12rem))]"}`}>
         {preview ? image?.type === "video/mp4" ? (
           <video src={preview} muted controls playsInline className="max-h-80 w-full rounded-lg bg-black object-contain" />
         ) : (
@@ -112,7 +112,7 @@ export default function CreatePostForm({ onCreated }: Props) {
         </label>
       )}
 
-      {error && <p role="alert" className="px-4 pb-4 text-sm text-red-400">{error}</p>}
+      {error && <p role="alert" className="border-t border-white/10 px-4 py-3 text-sm text-red-400">{error}</p>}
     </form>
   );
 }
