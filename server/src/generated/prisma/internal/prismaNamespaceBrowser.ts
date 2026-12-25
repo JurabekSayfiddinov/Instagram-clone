@@ -58,7 +58,11 @@ export const ModelName = {
   Comment: 'Comment',
   Follow: 'Follow',
   ProfileRestriction: 'ProfileRestriction',
-  MediaCleanup: 'MediaCleanup'
+  MediaCleanup: 'MediaCleanup',
+  ProfileBlock: 'ProfileBlock',
+  ProfileReport: 'ProfileReport',
+  Repost: 'Repost',
+  PostTag: 'PostTag'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -162,6 +166,41 @@ export const MediaCleanupScalarFieldEnum = {
 } as const
 
 export type MediaCleanupScalarFieldEnum = (typeof MediaCleanupScalarFieldEnum)[keyof typeof MediaCleanupScalarFieldEnum]
+
+
+export const ProfileBlockScalarFieldEnum = {
+  ownerId: 'ownerId',
+  blockedId: 'blockedId'
+} as const
+
+export type ProfileBlockScalarFieldEnum = (typeof ProfileBlockScalarFieldEnum)[keyof typeof ProfileBlockScalarFieldEnum]
+
+
+export const ProfileReportScalarFieldEnum = {
+  reporterId: 'reporterId',
+  reportedId: 'reportedId',
+  reason: 'reason',
+  createdAt: 'createdAt'
+} as const
+
+export type ProfileReportScalarFieldEnum = (typeof ProfileReportScalarFieldEnum)[keyof typeof ProfileReportScalarFieldEnum]
+
+
+export const RepostScalarFieldEnum = {
+  userId: 'userId',
+  postId: 'postId',
+  createdAt: 'createdAt'
+} as const
+
+export type RepostScalarFieldEnum = (typeof RepostScalarFieldEnum)[keyof typeof RepostScalarFieldEnum]
+
+
+export const PostTagScalarFieldEnum = {
+  postId: 'postId',
+  userId: 'userId'
+} as const
+
+export type PostTagScalarFieldEnum = (typeof PostTagScalarFieldEnum)[keyof typeof PostTagScalarFieldEnum]
 
 
 export const SortOrder = {

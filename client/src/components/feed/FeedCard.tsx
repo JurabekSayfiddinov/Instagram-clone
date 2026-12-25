@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react"
 import Avatar from "@/components/posts/Avatar"
 import LikeButton from "@/components/posts/LikeButton"
 import PostActions from "@/components/posts/PostActions"
+import RepostButton from "@/components/posts/RepostButton"
 import SavePostButton from "@/components/posts/SavePostButton"
 import { createComment, getErrorMessage } from "@/lib/post-api"
 import { api } from "@/lib/api"
@@ -114,7 +115,7 @@ export default function FeedCard({ post, viewerId, onChange, onDelete }: FeedCar
             {ownsPost && (
               <PostActions
                 post={post}
-                onChange={(changed) => onChange((current) => ({ ...current, caption: changed.caption, updatedAt: changed.updatedAt }))}
+                onChange={(changed) => onChange((current) => ({ ...current, caption: changed.caption, updatedAt: changed.updatedAt, taggedUsernames: changed.taggedUsernames }))}
                 onDelete={onDelete}
               />
             )}
@@ -148,6 +149,7 @@ export default function FeedCard({ post, viewerId, onChange, onDelete }: FeedCar
           <button type="button" aria-label="Share post" onClick={handleShare} className="grid size-10 cursor-pointer place-items-center hover:opacity-65">
             <Send size={23} strokeWidth={1.8} />
           </button>
+          <RepostButton post={post} onChange={(changed) => onChange((current) => ({ ...current, ...changed }))} />
           <SavePostButton postId={post.id} saved={post.savedByMe} onChange={(savedByMe) => onChange((current) => ({ ...current, savedByMe }))} />
         </div>
         <p className="hidden text-sm font-semibold md:block">{post.likesCount.toLocaleString("en-US")} likes</p>

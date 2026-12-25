@@ -1,11 +1,12 @@
 import { prisma } from "../config/prisma.js"
 import { Prisma } from "../generated/prisma/client.js"
 import { AppError } from "../utils/app-error.js"
-import { formatPost, getPostSelect } from "./post.service.js"
+import { unblockedBy } from "./profile-social.service.js"
+import { formatPost, getPostSelect, getPost } from "./post.service.js"
 
 export async function listSavedPosts(userId: string, page: number, limit: number) {
   const skip = (page - 1) * limit
-  const where = { userId }
+  const where = { userId, post: { user: unblockedBy(userId) } }
   const [total, rows] = await prisma.$transaction([
     prisma.savedPost.count({ where }),
     prisma.savedPost.findMany({
@@ -24,6 +25,7 @@ export async function listSavedPosts(userId: string, page: number, limit: number
 }
 
 export async function savePost(userId: string, postId: string) {
+  await getPost(postId, userId)
   try {
     await prisma.savedPost.createMany({ data: { userId, postId }, skipDuplicates: true })
   } catch (error) {

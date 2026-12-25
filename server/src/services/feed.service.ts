@@ -1,5 +1,6 @@
 import { prisma } from "../config/prisma.js"
 import type { Prisma } from "../generated/prisma/client.js"
+import { unblockedBy } from "./profile-social.service.js"
 import { formatPost, getPostSelect } from "./post.service.js"
 
 export async function listFeed(viewerId: string, page: number, limit: number, scope = "following") {
@@ -13,6 +14,7 @@ export async function listFeed(viewerId: string, page: number, limit: number, sc
   if (scope === "discover") where = { NOT: following }
   if (scope === "reels") where = { videoUrl: { not: null } }
   if (scope === "friends-reels") where = { ...following, videoUrl: { not: null } }
+  where.user = unblockedBy(viewerId)
   const skip = (page - 1) * limit
 
   return prisma.$transaction(async (transaction) => {

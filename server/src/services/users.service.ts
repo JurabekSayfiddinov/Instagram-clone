@@ -2,11 +2,13 @@ import { prisma } from "../config/prisma.js"
 import { AppError } from "../utils/app-error.js"
 import { formatPost, getPostSelect } from "./post.service.js"
 import { Prisma } from "../generated/prisma/client.js"
+import { unblockedBy } from "./profile-social.service.js"
 import { uploadMedia } from "./media.service.js"
 
-export async function searchUsers(query: string, limit: number) {
+export async function searchUsers(query: string, limit: number, viewerId: string) {
   return prisma.user.findMany({
     where: {
+      ...unblockedBy(viewerId),
       OR: [
         { username: { contains: query, mode: "insensitive" } },
         { fullName: { contains: query, mode: "insensitive" } },
@@ -34,13 +36,16 @@ export async function getUserProfile(username: string, viewerId: string) {
       avatarUrl: true,
       createdAt: true,
       followers: { where: { followerId: viewerId }, select: { followerId: true } },
+      blocks: { where: { blockedId: viewerId }, select: { blockedId: true } },
+      blockedBy: { where: { ownerId: viewerId }, select: { ownerId: true } },
       restrictedBy: { where: { ownerId: viewerId }, select: { ownerId: true } },
       _count: { select: { posts: true, followers: true, following: true } },
     },
   })
 
-  if (!user) {
-    throw new AppError(404, "User not found")
+  if (!user || user.blocks.length) throw new AppError(404, "User not found")
+  if (user.blockedBy.length) {
+    return { id: user.id, username: user.username, fullName: null, avatarUrl: null, bio: null, postsCount: 0, followersCount: 0, followingCount: 0, isFollowing: false, isBlocked: true }
   }
 
   const mutualFollowers = await listMutualFollowersByProfile(user.id, viewerId, 1, 2)
@@ -63,7 +68,7 @@ export async function getUserProfile(username: string, viewerId: string) {
 }
 
 export async function getMutualFollowers(username: string, viewerId: string, page: number, limit: number) {
-  const profile = await prisma.user.findUnique({ where: { username }, select: { id: true } })
+  const profile = await prisma.user.findUnique({ where: { username, ...unblockedBy(viewerId) }, select: { id: true } })
   if (!profile) throw new AppError(404, "User not found")
 
   return listMutualFollowersByProfile(profile.id, viewerId, page, limit)
@@ -71,20 +76,20 @@ export async function getMutualFollowers(username: string, viewerId: string, pag
 
 export async function listRecommendations(viewerId: string, limit: number) {
   return prisma.user.findMany({
-    where: { id: { not: viewerId }, followers: { none: { followerId: viewerId } } },
+    where: { ...unblockedBy(viewerId), id: { not: viewerId }, followers: { none: { followerId: viewerId } } },
     select: { id: true, username: true, fullName: true, avatarUrl: true },
     orderBy: [{ posts: { _count: "desc" } }, { username: "asc" }],
     take: limit,
   })
 }
 
-export async function getConnections(username: string, direction: "followers" | "following", page: number, limit: number) {
-  const owner = await prisma.user.findUnique({ where: { username }, select: { id: true } })
+export async function getConnections(username: string, direction: "followers" | "following", viewerId: string, page: number, limit: number) {
+  const owner = await prisma.user.findUnique({ where: { username, ...unblockedBy(viewerId) }, select: { id: true } })
   if (!owner) throw new AppError(404, "User not found")
 
   const where: Prisma.UserWhereInput = direction === "followers"
-    ? { following: { some: { followingId: owner.id } } }
-    : { followers: { some: { followerId: owner.id } } }
+    ? { ...unblockedBy(viewerId), following: { some: { followingId: owner.id } } }
+    : { ...unblockedBy(viewerId), followers: { some: { followerId: owner.id } } }
   const skip = (page - 1) * limit
   const [total, data] = await prisma.$transaction([
     prisma.user.count({ where }),
@@ -107,7 +112,7 @@ async function listMutualFollowersByProfile(profileId: string, viewerId: string,
 
   const where = {
     followingId: profileId,
-    follower: { followers: { some: { followerId: viewerId } } },
+    follower: { ...unblockedBy(viewerId), followers: { some: { followerId: viewerId } } },
   }
   const [total, rows] = await prisma.$transaction([
     prisma.follow.count({ where }),
@@ -133,17 +138,23 @@ export async function getProfilePosts(
   viewerId: string,
   page: number,
   limit: number,
-  reelsOnly = false
+  media?: string
 ) {
   const user = await prisma.user.findUnique({
-    where: { username },
+    where: { username, ...unblockedBy(viewerId) },
     select: { id: true },
   })
 
   if (!user) throw new AppError(404, "User not found")
 
   const skip = (page - 1) * limit
-  const where: Prisma.PostWhereInput = reelsOnly ? { userId: user.id, videoUrl: { not: null } } : { userId: user.id }
+  const where: Prisma.PostWhereInput = { user: unblockedBy(viewerId) }
+  if (media === "reposts") where.reposts = { some: { userId: user.id } }
+  else if (media === "tagged") where.tags = { some: { userId: user.id } }
+  else {
+    where.userId = user.id
+    if (media === "reels") where.videoUrl = { not: null }
+  }
   const [total, posts] = await prisma.$transaction([
     prisma.post.count({ where }),
     prisma.post.findMany({
@@ -217,7 +228,7 @@ export async function followUser(followerId: string, followingId: string) {
   }
 
   const user = await prisma.user.findUnique({
-    where: { id: followingId },
+    where: { id: followingId, ...unblockedBy(followerId) },
     select: { id: true },
   })
 

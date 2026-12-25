@@ -98,13 +98,17 @@ export function AuthProvider({
     }
   }, []);
 
-  useEffect(() => {
-    void refreshUser();
+  const invalidateRequest = useCallback(() => {
+    requestId.current++;
+  }, []);
 
+  useEffect(() => {
+    const timer = window.setTimeout(() => void refreshUser(), 0);
     return () => {
-      requestId.current++;
+      window.clearTimeout(timer);
+      invalidateRequest();
     };
-  }, [refreshUser]);
+  }, [invalidateRequest, refreshUser]);
 
   const logout = async () => {
     try {

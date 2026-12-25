@@ -18,6 +18,9 @@ export type Post = {
   commentsCount: number;
   likedByMe: boolean;
   savedByMe: boolean;
+  repostedByMe?: boolean;
+  repostsCount?: number;
+  taggedUsernames?: string[];
 };
 
 export type Comment = {

@@ -7,6 +7,7 @@ import { ChevronDown, ChevronUp, Ellipsis, MessageCircle, Plus, Send, Volume2, V
 import { FeedNavigation } from "@/components/feed/Feed"
 import Avatar from "@/components/posts/Avatar"
 import LikeButton from "@/components/posts/LikeButton"
+import RepostButton from "@/components/posts/RepostButton"
 import SavePostButton from "@/components/posts/SavePostButton"
 import { useAuth } from "@/context/AuthProvider"
 import { api } from "@/lib/api"
@@ -168,6 +169,7 @@ function Reel({ post, onChange, viewerId }: { post: Post; onChange: (change: Par
         <div className={`${styles.like} text-center`}><LikeButton post={post} onChange={(changed) => onChange({ likedByMe: changed.likedByMe, likesCount: changed.likesCount })} />{post.likesCount.toLocaleString("ru-RU")}</div>
         <Link href={postHref} aria-label="Комментарии" className="grid justify-items-center gap-1 py-2"><MessageCircle size={25} />{post.commentsCount.toLocaleString("ru-RU")}</Link>
         <button type="button" aria-label="Поделиться Reel" onClick={() => void handleShare()} className="grid size-10 place-items-center"><Send size={24} /></button>
+        <RepostButton post={post} onChange={onChange} />
         <SavePostButton postId={post.id} saved={post.savedByMe} onChange={(savedByMe) => onChange({ savedByMe })} />
         <Link href={postHref} aria-label="Открыть публикацию" className="grid size-10 place-items-center"><Ellipsis size={24} /></Link>
       </div>

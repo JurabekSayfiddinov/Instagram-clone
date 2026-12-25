@@ -23,6 +23,7 @@ type Profile = Author & {
   followingCount: number
   isFollowing: boolean
   isRestricted?: boolean
+  isBlocked?: boolean
   mutualFollowersCount?: number
   mutualFollowers?: Author[]
 }
@@ -74,8 +75,9 @@ function ProfileDetails({ username }: { username: string }) {
   const profileHref = `/${encodeURIComponent(username)}`
   const ownsProfile = Boolean(user && profile && user.id === profile.id)
   const savedView = ownsProfile && searchParams.get("tab") === "saved"
-  const reelsView = searchParams.get("tab") === "reels"
-  const gridPath = savedView ? "/posts/saved" : `${path}/posts${reelsView ? "?media=reels" : ""}`
+  const tab = searchParams.get("tab")
+  const media = tab === "reels" || tab === "reposts" || tab === "tagged" ? tab : null
+  const gridPath = savedView ? "/posts/saved" : `${path}/posts${media ? "?media=" + media : ""}`
 
   useEffect(() => {
     const controller = new AbortController()
@@ -93,6 +95,20 @@ function ProfileDetails({ username }: { username: string }) {
     void loadProfile()
     return () => controller.abort()
   }, [path, loadAttempt])
+
+  async function handleUnblock() {
+    if (!profile || saving) return
+    setSaving(true)
+    setFollowError("")
+    try {
+      await api.delete("/users/" + profile.id + "/block")
+      setLoadAttempt((current) => current + 1)
+    } catch {
+      setFollowError("Не удалось разблокировать аккаунт.")
+    } finally {
+      setSaving(false)
+    }
+  }
 
   async function handleFollow() {
     if (!profile || saving) return
@@ -157,7 +173,8 @@ function ProfileDetails({ username }: { username: string }) {
       </header>
       {error && <div className="p-5"><p role="alert">{error}</p><button type="button" className="mt-3 rounded-lg border border-white/30 px-4 py-2" onClick={() => { setError(""); setLoadAttempt((current) => current + 1) }}>Повторить</button></div>}
       {!profile && !error && <p role="status" className="p-5">Загрузка…</p>}
-      {profile && (
+      {profile?.isBlocked && <div className="grid justify-items-center gap-4 p-8"><p>Вы заблокировали этот аккаунт.</p><button type="button" disabled={saving} onClick={handleUnblock} className="rounded-lg bg-white/10 px-4 py-2">Разблокировать</button>{followError && <p role="alert">{followError}</p>}</div>}
+      {profile && !profile.isBlocked && (
         <>
           <section className="grid grid-cols-[72px_minmax(0,1fr)] items-center gap-x-5 gap-y-2 px-4 pt-3 pb-4 min-[380px]:grid-cols-[86px_minmax(0,1fr)] md:mx-auto md:max-w-[680px] md:grid-cols-[150px_minmax(0,1fr)] md:gap-x-7 md:gap-y-3 md:px-0 md:pt-[60px] md:pb-10">
             <div className="relative col-start-1 row-span-2 row-start-1 md:row-span-3 md:row-start-1 md:w-[150px] md:self-start">
@@ -221,6 +238,7 @@ function ProfileDetails({ username }: { username: string }) {
                   username={profile.username}
                   joinedMonth={profile.joinedMonth}
                   isRestricted={profile.isRestricted}
+                  onBlock={() => setLoadAttempt((current) => current + 1)}
                 />
               </div>
             )}
@@ -235,7 +253,7 @@ function ProfileDetails({ username }: { username: string }) {
             </div>
           )}
           {showSuggestions && user && <div className="mx-auto mb-6 max-w-[680px] px-4"><Recommendations viewerId={user.id} /></div>}
-          <ProfileGrid key={gridPath} path={gridPath} profileHref={profileHref} ownsProfile={ownsProfile} savedView={savedView} reelsView={reelsView} />
+          <ProfileGrid key={gridPath} path={gridPath} profileHref={profileHref} ownsProfile={ownsProfile} savedView={savedView} media={media} />
         </>
       )}
     </div>
@@ -251,7 +269,10 @@ function ProfileStat({ label, count }: { label: string; count: number }) {
   )
 }
 
-function ProfileGrid({ path, profileHref, ownsProfile, savedView, reelsView }: { path: string; profileHref: string; ownsProfile: boolean; savedView: boolean; reelsView: boolean }) {
+function ProfileGrid({ path, profileHref, ownsProfile, savedView, media }: { path: string; profileHref: string; ownsProfile: boolean; savedView: boolean; media: string | null }) {
+  const photoPrompt = ownsProfile && !media
+  const emptyTitles: Record<string, string> = { reels: "Пока нет Reels", reposts: "Пока нет репостов", tagged: "Пока нет отметок" }
+  const emptyTitle = media ? emptyTitles[media] : photoPrompt ? "Поделиться фото" : "Пока нет публикаций"
   const [grid, setGrid] = useState<GridResponse | null>(null)
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
@@ -289,7 +310,7 @@ function ProfileGrid({ path, profileHref, ownsProfile, savedView, reelsView }: {
   return (
     <section aria-label={savedView ? "Сохранённое" : "Публикации"}>
       <div aria-label="Разделы профиля" className="mx-auto flex h-12 max-w-[780px] justify-around">
-        <Link href={profileHref} scroll={false} aria-label="Публикации" aria-current={savedView || reelsView ? undefined : "page"} className="grid w-14 place-items-center text-[#a8afb8] aria-[current=page]:border-b-2 aria-[current=page]:border-current aria-[current=page]:text-white">
+        <Link href={profileHref} scroll={false} aria-label="Публикации" aria-current={savedView || media ? undefined : "page"} className="grid w-14 place-items-center text-[#a8afb8] aria-[current=page]:border-b-2 aria-[current=page]:border-current aria-[current=page]:text-white">
           <Grid3X3 size={23} aria-hidden="true" />
         </Link>
         {ownsProfile ? (
@@ -297,9 +318,9 @@ function ProfileGrid({ path, profileHref, ownsProfile, savedView, reelsView }: {
             <Bookmark size={22} />
           </Link>
         ) : null}
-        <Link href={`${profileHref}?tab=reels`} scroll={false} aria-label="Reels" aria-current={reelsView ? "page" : undefined} className="grid w-14 place-items-center text-[#a8afb8] aria-[current=page]:border-b-2 aria-[current=page]:text-white"><SquarePlay size={22} /></Link>
-        <button type="button" disabled aria-label="Репосты" className="grid w-14 place-items-center text-[#a8afb8]"><Repeat2 size={23} /></button>
-        <button type="button" disabled aria-label="Отметки" className="grid w-14 place-items-center text-[#a8afb8]"><ContactRound size={23} /></button>
+        <Link href={`${profileHref}?tab=reels`} scroll={false} aria-label="Reels" aria-current={media === "reels" ? "page" : undefined} className="grid w-14 place-items-center text-[#a8afb8] aria-[current=page]:border-b-2 aria-[current=page]:text-white"><SquarePlay size={22} /></Link>
+        <Link href={profileHref + "?tab=reposts"} scroll={false} aria-label="Репосты" aria-current={media === "reposts" ? "page" : undefined} className="grid w-14 place-items-center text-[#a8afb8] aria-[current=page]:border-b-2 aria-[current=page]:text-white"><Repeat2 size={23} /></Link>
+        <Link href={profileHref + "?tab=tagged"} scroll={false} aria-label="Отметки" aria-current={media === "tagged" ? "page" : undefined} className="grid w-14 place-items-center text-[#a8afb8] aria-[current=page]:border-b-2 aria-[current=page]:text-white"><ContactRound size={23} /></Link>
       </div>
       <div className="border-t border-[#25282d]" />
       {error && <p role="alert" className="p-4">{error}</p>}
@@ -313,8 +334,8 @@ function ProfileGrid({ path, profileHref, ownsProfile, savedView, reelsView }: {
       {grid?.data.length === 0 && !savedView && (
         <div className="grid justify-items-center gap-4 px-4 py-20">
           <div className="grid size-16 place-items-center rounded-full border"><Camera size={32} aria-hidden="true" /></div>
-          <h2 className="text-center text-2xl font-bold">{ownsProfile ? "Поделиться фото" : "Пока нет публикаций"}</h2>
-          {ownsProfile && (
+          <h2 className="text-center text-2xl font-bold">{emptyTitle}</h2>
+          {photoPrompt && (
             <>
               <p className="max-w-xs text-center text-sm">Фото, которыми вы делитесь, будут показываться в вашем профиле.</p>
               <Link href="/posts/new" className="text-center text-sm font-semibold text-[#8da4ff]">Поделитесь своим первым фото</Link>
@@ -328,6 +349,7 @@ function ProfileGrid({ path, profileHref, ownsProfile, savedView, reelsView }: {
             <li key={el.id}>
               <Link href={`/posts/${el.id}`} className="relative block aspect-[3/4] bg-[#25282d] md:aspect-square">
                 <Image src={el.imageUrl} alt={el.caption ?? "Публикация"} fill unoptimized className="object-cover" />
+                {el.videoUrl && <SquarePlay aria-label="Видео" size={20} className="absolute top-2 right-2 rounded bg-black/60 p-0.5 text-white" />}
               </Link>
             </li>
           ))}

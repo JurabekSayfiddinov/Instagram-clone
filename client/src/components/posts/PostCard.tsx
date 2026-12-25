@@ -2,12 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Ellipsis, MessageCircle, Plus, Repeat2, Send } from "lucide-react";
+import { ArrowLeft, Ellipsis, MessageCircle, Plus, Send } from "lucide-react";
 import { useState } from "react";
 import Avatar from "./Avatar";
 import CommentSection from "./CommentSection";
 import LikeButton from "./LikeButton";
 import PostActions from "./PostActions";
+import RepostButton from "./RepostButton";
 import SavePostButton from "./SavePostButton";
 import feedStyles from "@/components/feed/Feed.module.css";
 import type { Post } from "@/types/post";
@@ -75,7 +76,7 @@ export default function PostCard({
               {author.id === currentUserId && (
                 <PostActions
                   post={post}
-                  onChange={(changed) => onChange((current) => ({ ...current, caption: changed.caption, updatedAt: changed.updatedAt }))}
+                  onChange={(changed) => onChange((current) => ({ ...current, caption: changed.caption, updatedAt: changed.updatedAt, taggedUsernames: changed.taggedUsernames }))}
                   onDelete={onDelete}
                 />
               )}
@@ -96,10 +97,11 @@ export default function PostCard({
                   <LikeButton post={post} onChange={(changed) => onChange((current) => ({ ...current, likedByMe: changed.likedByMe, likesCount: changed.likesCount }))} />
                 </div>
                 <a href="#post-comment" aria-label="Комментировать" className="grid size-9 place-items-center"><MessageCircle size={23} /></a>
-                <button type="button" disabled aria-label="Репост" className="grid size-9 place-items-center"><Repeat2 size={23} /></button>
+                <RepostButton post={post} onChange={(changed) => onChange((current) => ({ ...current, ...changed }))} />
                 <button type="button" aria-label="Поделиться" onClick={handleShare} className="grid size-9 place-items-center"><Send size={22} /></button>
                 <SavePostButton postId={post.id} saved={post.savedByMe} onChange={(savedByMe) => onChange((current) => ({ ...current, savedByMe }))} />
               </div>
+              {!!post.taggedUsernames?.length && <ul aria-label="Отмеченные пользователи" className="flex flex-wrap gap-2 text-sm">{post.taggedUsernames.map((username) => <li key={username}><Link href={"/" + encodeURIComponent(username)} className="hover:underline">@{username}</Link></li>)}</ul>}
               <p className="text-sm font-semibold">Отметки «Нравится» · {post.likesCount.toLocaleString("ru-RU")}</p>
               <time dateTime={post.createdAt} className="text-xs text-[#a8afb8]">{new Date(post.createdAt).toLocaleDateString("ru-RU")}</time>
               {shareStatus && <p role="status" className="text-xs">{shareStatus}</p>}

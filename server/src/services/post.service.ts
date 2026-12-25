@@ -1,9 +1,11 @@
 import { prisma } from "../config/prisma.js";
 import type { Prisma } from "../generated/prisma/client.js";
 import { AppError } from "../utils/app-error.js";
+import { unblockedBy } from "./profile-social.service.js";
 import { removeMedia, uploadMedia } from "./media.service.js";
 
 export const visibleCommentWhere = (viewerId: string): Prisma.CommentWhereInput => ({
+  user: unblockedBy(viewerId),
   OR: [
     { pendingApproval: false },
     { userId: viewerId },
@@ -23,9 +25,11 @@ export const getPostSelect = (userId: string) => {
       select: { id: true, username: true, fullName: true, avatarUrl: true, followers: { where: { followerId: userId }, select: { followerId: true } } },
     },
     likes: { where: { userId }, select: { userId: true } },
+    reposts: { where: { userId }, select: { userId: true } },
+    tags: { where: { user: unblockedBy(userId) }, select: { user: { select: { username: true } } }, orderBy: { user: { username: "asc" } } },
     savedBy: { where: { userId }, select: { userId: true } },
     _count: {
-      select: { likes: true, comments: { where: visibleCommentWhere(userId) } },
+      select: { likes: true, reposts: { where: { user: unblockedBy(userId) } }, comments: { where: visibleCommentWhere(userId) } },
     },
   } satisfies Prisma.PostSelect;
 };
@@ -48,6 +52,9 @@ export const formatPost = (post: PostData) => {
     likesCount: post._count.likes,
     commentsCount: post._count.comments,
     likedByMe: post.likes.length > 0,
+    repostedByMe: post.reposts.length > 0,
+    repostsCount: post._count.reposts,
+    taggedUsernames: post.tags.map(({ user }) => user.username),
     savedByMe: post.savedBy.length > 0,
   };
 };
@@ -96,7 +103,7 @@ export const createPost = async (
 
 export const getPost = async (postId: string, userId: string) => {
   const post = await prisma.post.findUnique({
-    where: { id: postId },
+    where: { id: postId, user: unblockedBy(userId) },
     select: getPostSelect(userId),
   });
 
@@ -139,3 +146,31 @@ export const deletePost = async (postId: string, userId: string) => {
     await prisma.mediaCleanup.delete({ where: { publicId } });
   }
 };
+
+export async function setRepost(postId: string, userId: string, reposted: boolean) {
+  await getPost(postId, userId);
+  if (reposted) {
+    await prisma.repost.createMany({ data: [{ userId, postId }], skipDuplicates: true });
+  } else {
+    await prisma.repost.deleteMany({ where: { userId, postId } });
+  }
+  return getPost(postId, userId);
+}
+
+export async function replaceTags(postId: string, userId: string, usernames: string[]) {
+  await getOwnPost(postId, userId);
+  const users = await prisma.user.findMany({
+    where: { username: { in: usernames }, ...unblockedBy(userId) },
+    select: { id: true },
+  });
+  if (users.length !== usernames.length) throw new AppError(400, "One or more accounts are unavailable");
+
+  return prisma.$transaction(async (transaction) => {
+    const where = { id: postId, userId };
+    await transaction.post.update({ where, data: { updatedAt: new Date() }, select: { id: true } });
+    await transaction.postTag.deleteMany({ where: { postId } });
+    await transaction.postTag.createMany({ data: users.map((user) => ({ postId, userId: user.id })) });
+    const post = await transaction.post.findUniqueOrThrow({ where, select: getPostSelect(userId) });
+    return formatPost(post);
+  });
+}

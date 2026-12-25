@@ -5,6 +5,8 @@ import {
   getPost,
   updatePost,
   deletePost,
+  changeRepost,
+  updateTags,
 } from "../controllers/post.controller.js";
 import { likePost, unlikePost } from "../controllers/like.controller.js";
 import { getDiscover, getFeed, getReels } from "../controllers/feed.controller.js";
@@ -38,6 +40,10 @@ router.post("/", uploadImage, validateCreatePost, createPost);
 router.get("/:postId", validatePostId, getPost);
 router.patch("/:postId", validatePostId, validateUpdatePost, updatePost);
 router.delete("/:postId", validatePostId, deletePost);
+
+router.put("/:postId/repost", validatePostId, changeRepost);
+router.delete("/:postId/repost", validatePostId, changeRepost);
+router.put("/:postId/tags", validatePostId, updateTags);
 
 router.put("/:postId/saved", validatePostId, savePost);
 router.delete("/:postId/saved", validatePostId, unsavePost);

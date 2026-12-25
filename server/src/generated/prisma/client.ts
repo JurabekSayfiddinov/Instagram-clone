@@ -81,3 +81,23 @@ export type ProfileRestriction = Prisma.ProfileRestrictionModel
  *
  */
 export type MediaCleanup = Prisma.MediaCleanupModel
+/**
+ * Model ProfileBlock
+ *
+ */
+export type ProfileBlock = Prisma.ProfileBlockModel
+/**
+ * Model ProfileReport
+ *
+ */
+export type ProfileReport = Prisma.ProfileReportModel
+/**
+ * Model Repost
+ *
+ */
+export type Repost = Prisma.RepostModel
+/**
+ * Model PostTag
+ *
+ */
+export type PostTag = Prisma.PostTagModel

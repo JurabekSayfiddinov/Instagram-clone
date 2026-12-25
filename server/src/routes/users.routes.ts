@@ -1,5 +1,5 @@
 import { Router } from "express"
-import { getUsersSearch, follow, unfollow, getProfile, listProfilePosts, patchOwnProfile, listMutualFollowers, changeRestriction, getRecommendations, listConnections } from "../controllers/users.controller.js"
+import { getUsersSearch, follow, unfollow, getProfile, listProfilePosts, patchOwnProfile, listMutualFollowers, changeRestriction, getRecommendations, listConnections, changeBlock, createProfileReport } from "../controllers/users.controller.js"
 import { authMiddleware } from "../middlewares/auth.middleware.js"
 import { validateUserId } from "../validators/users.validator.js"
 import { validatePagination } from "../validators/comment.validator.js"
@@ -22,6 +22,9 @@ router.patch("/me", authMiddleware, (req, res, next) => {
 }, patchOwnProfile)
 router.post("/:id/follow", authMiddleware, validateUserId, follow)
 router.delete("/:id/follow", authMiddleware, validateUserId, unfollow)
+router.put("/:id/block", authMiddleware, validateUserId, changeBlock)
+router.delete("/:id/block", authMiddleware, validateUserId, changeBlock)
+router.post("/:id/reports", authMiddleware, validateUserId, createProfileReport)
 router.put("/:id/restriction", authMiddleware, validateUserId, changeRestriction)
 router.delete("/:id/restriction", authMiddleware, validateUserId, changeRestriction)
 router.get("/:username/posts", authMiddleware, validatePagination, listProfilePosts)
