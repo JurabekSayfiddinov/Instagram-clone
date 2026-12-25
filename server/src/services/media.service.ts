@@ -1,11 +1,11 @@
 import { cloudinary } from "../config/cloudinary.js";
 import { AppError } from "../utils/app-error.js";
 
-export const uploadMedia = (buffer: Buffer) => {
+export const uploadMedia = (buffer: Buffer, folder = "instagram-clone/posts") => {
   return new Promise<{ imageUrl: string; imagePublicId: string }>(
     (resolve, reject) => {
       const stream = cloudinary.uploader.upload_stream(
-        { folder: "instagram-clone/posts", resource_type: "image" },
+        { folder, resource_type: "image" },
         (error, result) => {
           if (error || !result) {
             reject(new AppError(502, "Image upload failed"));

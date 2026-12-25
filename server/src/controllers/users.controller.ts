@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express"
-import { searchUsers } from "../services/users.service.js"
-import { searchUsersSchema } from "../validators/users.validator.js"
+import { searchUsers, followUser, unfollowUser, getUserProfile, getProfilePosts, updateOwnProfile, getMutualFollowers } from "../services/users.service.js"
+import { searchUsersSchema, updateOwnProfileSchema } from "../validators/users.validator.js"
+import { sendErrors } from "../validators/post.validator.js"
 
 export async function getUsersSearch(
   req: Request,
@@ -24,6 +25,98 @@ export async function getUsersSearch(
 
     const users = await searchUsers(result.data.q, result.data.limit)
     res.status(200).json({ data: users })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function getProfile(
+  req: Request<{ username: string }>,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const user = await getUserProfile(req.params.username, req.userId!)
+    res.status(200).json({ data: user })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function listProfilePosts(
+  req: Request<{ username: string }>,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const { page, limit } = res.locals.pagination
+    const result = await getProfilePosts(req.params.username, req.userId!, page, limit)
+    res.status(200).json(result)
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function listMutualFollowers(
+  req: Request<{ username: string }>,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const { page, limit } = res.locals.pagination
+    const result = await getMutualFollowers(req.params.username, req.userId!, page, limit)
+    res.status(200).json(result)
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function patchOwnProfile(req: Request, res: Response, next: NextFunction) {
+  try {
+    if (!req.is("application/json") && !req.is("multipart/form-data")) {
+      res.status(415).json({ status: "error", message: "Expected JSON or multipart form data" })
+      return
+    }
+
+    const result = updateOwnProfileSchema.safeParse(req.body ?? {})
+    if (!result.success) {
+      sendErrors(res, result.error)
+      return
+    }
+
+    if (!req.file && result.data.fullName === undefined && result.data.bio === undefined) {
+      res.status(400).json({ status: "error", message: "Provide fullName, bio or avatar" })
+      return
+    }
+
+    const user = await updateOwnProfile(req.userId!, result.data, req.file?.buffer)
+    res.status(200).json({ data: user })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function follow(
+  req: Request<{ id: string }>,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const isNew = await followUser(req.userId!, req.params.id)
+    res.status(isNew ? 201 : 200).json({ data: { following: true } })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function unfollow(
+  req: Request<{ id: string }>,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    await unfollowUser(req.userId!, req.params.id)
+    res.status(204).end()
   } catch (error) {
     next(error)
   }
