@@ -6,6 +6,7 @@ import {
   deletePost,
 } from "../controllers/post.controller.js";
 import { likePost, unlikePost } from "../controllers/like.controller.js";
+import { getFeed } from "../controllers/feed.controller.js";
 import {
   getComments,
   createComment,
@@ -26,6 +27,7 @@ const router = Router();
 
 router.use(authMiddleware);
 
+router.get("/", validatePagination, getFeed);
 router.post("/", uploadImage, validateCreatePost, createPost);
 router.get("/:postId", validatePostId, getPost);
 router.patch("/:postId", validatePostId, validateUpdatePost, updatePost);

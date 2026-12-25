@@ -1,4 +1,8 @@
 import { prisma } from "../config/prisma.js"
+import { AppError } from "../utils/app-error.js"
+import { formatPost, getPostSelect } from "./post.service.js"
+import { Prisma } from "../generated/prisma/client.js"
+import { uploadMedia } from "./media.service.js"
 
 export async function searchUsers(query: string, limit: number) {
   return prisma.user.findMany({
@@ -17,4 +21,195 @@ export async function searchUsers(query: string, limit: number) {
     take: limit,
     orderBy: { username: "asc" },
   })
+}
+
+export async function getUserProfile(username: string, viewerId: string) {
+  const user = await prisma.user.findUnique({
+    where: { username },
+    select: {
+      id: true,
+      username: true,
+      fullName: true,
+      bio: true,
+      avatarUrl: true,
+      createdAt: true,
+      followers: { where: { followerId: viewerId }, select: { followerId: true } },
+      _count: { select: { posts: true, followers: true, following: true } },
+    },
+  })
+
+  if (!user) {
+    throw new AppError(404, "User not found")
+  }
+
+  const mutualFollowers = await listMutualFollowersByProfile(user.id, viewerId, 1, 2)
+
+  return {
+    id: user.id,
+    username: user.username,
+    fullName: user.fullName,
+    bio: user.bio,
+    avatarUrl: user.avatarUrl,
+    joinedMonth: user.id === viewerId ? null : user.createdAt.toISOString().slice(0, 7),
+    postsCount: user._count.posts,
+    followersCount: user._count.followers,
+    followingCount: user._count.following,
+    isFollowing: user.followers.length > 0,
+    mutualFollowersCount: mutualFollowers.pagination.total,
+    mutualFollowers: mutualFollowers.data,
+  }
+}
+
+export async function getMutualFollowers(username: string, viewerId: string, page: number, limit: number) {
+  const profile = await prisma.user.findUnique({ where: { username }, select: { id: true } })
+  if (!profile) throw new AppError(404, "User not found")
+
+  return listMutualFollowersByProfile(profile.id, viewerId, page, limit)
+}
+
+async function listMutualFollowersByProfile(profileId: string, viewerId: string, page: number, limit: number) {
+  const skip = (page - 1) * limit
+  if (profileId === viewerId) {
+    return { data: [], pagination: { page, limit, total: 0, hasMore: false } }
+  }
+
+  const where = {
+    followingId: profileId,
+    follower: { followers: { some: { followerId: viewerId } } },
+  }
+  const [total, rows] = await prisma.$transaction([
+    prisma.follow.count({ where }),
+    prisma.follow.findMany({
+      where,
+      orderBy: { follower: { username: "asc" } },
+      skip,
+      take: limit,
+      select: {
+        follower: { select: { id: true, username: true, fullName: true, avatarUrl: true } },
+      },
+    }),
+  ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
+
+  return {
+    data: rows.map(({ follower }) => follower),
+    pagination: { page, limit, total, hasMore: skip + limit < total },
+  }
+}
+
+export async function getProfilePosts(
+  username: string,
+  viewerId: string,
+  page: number,
+  limit: number
+) {
+  const user = await prisma.user.findUnique({
+    where: { username },
+    select: { id: true, _count: { select: { posts: true } } },
+  })
+
+  if (!user) throw new AppError(404, "User not found")
+
+  const total = user._count.posts
+  const skip = (page - 1) * limit
+  const pagination = { page, limit, total, hasMore: skip + limit < total }
+
+  if (skip >= total) return { data: [], pagination }
+
+  const posts = await prisma.post.findMany({
+    where: { userId: user.id },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    skip,
+    take: limit,
+    select: getPostSelect(viewerId),
+  })
+
+  return { data: posts.map(formatPost), pagination }
+}
+
+const profileEditSelect = { id: true, username: true, fullName: true, bio: true, avatarUrl: true }
+
+export async function updateOwnProfile(userId: string, fields: { fullName?: string; bio?: string }, avatar?: Buffer) {
+  const data = {
+    ...(fields.fullName !== undefined && { fullName: fields.fullName || null }),
+    ...(fields.bio !== undefined && { bio: fields.bio || null }),
+  }
+
+  if (avatar) return replaceProfileAvatar(userId, data, avatar)
+
+  try {
+    return await prisma.user.update({ where: { id: userId }, data, select: profileEditSelect })
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+      throw new AppError(404, "User not found")
+    }
+    throw error
+  }
+}
+
+async function replaceProfileAvatar(userId: string, fields: { fullName?: string | null; bio?: string | null }, avatar: Buffer) {
+  const previous = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { avatarPublicId: true },
+  })
+  if (!previous) throw new AppError(404, "User not found")
+
+  const media = await uploadMedia(avatar, "instagram-clone/avatars")
+  try {
+    return await prisma.$transaction(async (transaction) => {
+      const profile = await transaction.user.update({
+        where: { id: userId, avatarPublicId: previous.avatarPublicId },
+        data: { ...fields, avatarUrl: media.imageUrl, avatarPublicId: media.imagePublicId },
+        select: profileEditSelect,
+      })
+      if (previous.avatarPublicId) {
+        await transaction.mediaCleanup.create({ data: { publicId: previous.avatarPublicId } })
+      }
+      return profile
+    })
+  } catch (error) {
+    await prisma.mediaCleanup.upsert({
+      where: { publicId: media.imagePublicId },
+      update: {},
+      create: { publicId: media.imagePublicId },
+    })
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+      throw new AppError(409, "Avatar changed. Try again")
+    }
+    throw error
+  }
+}
+
+export async function followUser(followerId: string, followingId: string) {
+  if (followerId === followingId) {
+    throw new AppError(400, "You cannot follow yourself")
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: followingId },
+    select: { id: true },
+  })
+
+  if (!user) {
+    throw new AppError(404, "User not found")
+  }
+
+  const result = await prisma.follow.createMany({
+    data: [{ followerId, followingId }],
+    skipDuplicates: true,
+  })
+
+  return result.count === 1
+}
+
+export async function unfollowUser(followerId: string, followingId: string) {
+  const user = await prisma.user.findUnique({
+    where: { id: followingId },
+    select: { id: true },
+  })
+
+  if (!user) {
+    throw new AppError(404, "User not found")
+  }
+
+  await prisma.follow.deleteMany({ where: { followerId, followingId } })
 }

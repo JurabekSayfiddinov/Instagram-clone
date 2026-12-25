@@ -1,0 +1,182 @@
+.wordmark {
+  font-family: "Segoe Script", "Brush Script MT", cursive;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.accountAvatar > span,
+.post > article > header > span {
+  background: #e9edf0;
+  color: #343d48;
+}
+
+.post {
+  min-width: 0;
+}
+
+.post > article {
+  position: relative;
+  max-width: none;
+  border-radius: 0;
+  border-bottom: 1px solid #26292e;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+}
+
+.post > article > header {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  min-height: 56px;
+  gap: 8px;
+  padding: 8px 12px 12px;
+  background: linear-gradient(#000a, transparent);
+  color: #fff;
+  font-size: 14px;
+}
+
+.post > article > header > a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.post > article > header > :is(img, span) {
+  width: 32px;
+  height: 32px;
+}
+
+.post time {
+  margin-left: 0;
+  color: #e3e5e8;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.post time::before {
+  content: "· " / "";
+}
+
+.post > article > img {
+  display: block;
+  width: 100%;
+  height: min(168vw, calc(100svh - 168px));
+  min-height: 280px;
+  max-height: none;
+  object-fit: cover;
+  background: black;
+}
+
+.post > article > div {
+  gap: 8px;
+  padding: 8px 12px;
+}
+
+.post > article > div > :first-child {
+  column-gap: 16px;
+  row-gap: 0;
+  align-items: center;
+}
+
+.post > article > div > :first-child :is(button, a) {
+  display: inline-flex;
+  min-height: 38px;
+  min-width: 30px;
+  align-items: center;
+  background: transparent;
+  padding: 0;
+  font-size: 0;
+}
+
+.post > article > div > :first-child :is(button, a)::before {
+  content: "";
+  display: block;
+  width: 25px;
+  height: 25px;
+  background: currentColor;
+  mask: var(--feed-action-icon) center / contain no-repeat;
+}
+
+.post > article > div > :first-child button {
+  --feed-action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1 7.8 7.8 7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z'/%3E%3C/svg%3E");
+}
+
+.post > article > div > :first-child button[aria-pressed="true"] {
+  --feed-action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1 7.8 7.8 7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z'/%3E%3C/svg%3E");
+  color: #ed4956;
+}
+
+.post > article > div > :first-child a {
+  --feed-action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 16.5a9 9 0 1 0-4 4l4.8 1.3z'/%3E%3C/svg%3E");
+}
+
+.post > article > div > :first-child :is(button, a)::after {
+  margin-left: 5px;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.post > article > div > :first-child button::after {
+  content: var(--feed-likes) / "";
+}
+
+.post > article > div > :first-child a::after {
+  content: var(--feed-comments) / "";
+}
+
+.post > article > div > p::before {
+  content: var(--feed-author) " " / "";
+  font-weight: 600;
+}
+
+.post textarea {
+  color: white;
+}
+
+@media (min-width: 768px) {
+  .post > article {
+    border-color: #dbdbdb;
+  }
+
+  .post > article > :is(header, div) {
+    padding-inline: 0;
+  }
+
+  .post > article > header {
+    position: static;
+    min-height: 48px;
+    background: none;
+    color: inherit;
+  }
+
+  .post > article > img {
+    border-radius: 4px;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 4 / 5;
+    background: #fafafa;
+  }
+
+  .post time {
+    color: #737373;
+  }
+
+  .post > article > div > :first-child :is(button, a)::after {
+    content: none;
+  }
+
+  .post > article > div > :first-child::after {
+    content: var(--feed-likes) " likes" / "";
+    flex-basis: 100%;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .post > article > div > :first-child a::after {
+    content: var(--feed-comments) / "";
+    color: #737373;
+    font-size: 13px;
+  }
+}

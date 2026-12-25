@@ -48,6 +48,7 @@ export const send = async (
   body?: object
 ) => {
   const headers: Record<string, string> = {};
+  headers.origin = process.env.CLIENT_URL || "http://localhost:3000";
   const isForm = body instanceof FormData;
 
   if (userId) {
