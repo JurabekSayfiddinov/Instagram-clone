@@ -1,8 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { ChangeEvent, FormEvent } from "react";
+import type { DragEvent, FormEvent } from "react";
+import { ArrowLeft, Images, SquarePlay } from "lucide-react";
 import { createPost, getErrorMessage } from "@/lib/post-api";
 import type { Post } from "@/types/post";
 
@@ -24,9 +26,7 @@ export default function CreatePostForm({ onCreated }: Props) {
     return () => URL.revokeObjectURL(preview);
   }, [preview]);
 
-  const handleImage = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-
+  const selectImage = (file: File | undefined) => {
     setImage(null);
     setPreview("");
     setError("");
@@ -47,6 +47,11 @@ export default function CreatePostForm({ onCreated }: Props) {
 
     setImage(file);
     setPreview(URL.createObjectURL(file));
+  };
+
+  const handleDrop = (event: DragEvent<HTMLLabelElement>) => {
+    event.preventDefault();
+    if (!isLoading) selectImage(event.dataTransfer.files[0]);
   };
 
   const handleSubmit = async (event: FormEvent) => {
@@ -71,67 +76,41 @@ export default function CreatePostForm({ onCreated }: Props) {
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="mx-auto flex w-full max-w-xl flex-col gap-5 rounded-2xl bg-[#1a1d29] p-5 text-white ring-1 ring-slate-700"
-    >
-      <h2 className="text-xl font-bold">New post</h2>
+    <form onSubmit={handleSubmit} className="mx-auto w-full max-w-[540px] overflow-hidden bg-[#181c20] text-white md:rounded-2xl">
+      <header className="relative grid min-h-14 place-items-center border-b border-white/10 px-24 md:min-h-12">
+        <Link href="/" aria-label="Назад" className="absolute left-2 grid size-10 place-items-center md:hidden"><ArrowLeft size={24} /></Link>
+        <h1 className="text-center text-base font-semibold">Создание публикации</h1>
+        {image && (
+          <button type="submit" disabled={isLoading} className="absolute inset-y-0 right-2 px-2 text-sm font-semibold text-[#8da4ff] disabled:opacity-50">
+            {isLoading ? "Загрузка…" : "Поделиться"}
+          </button>
+        )}
+      </header>
 
-      <label className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed border-slate-700 bg-[#11131b] p-6 text-center transition focus-within:border-violet-500 hover:border-violet-500">
-        <span className="font-semibold text-violet-400">
-          {image ? "Change photo" : "Choose a photo"}
-        </span>
-        <span className="text-sm break-all text-slate-400">
-          {image ? image.name : "JPEG, PNG or WEBP, up to 5 MiB"}
-        </span>
-        <input
-          type="file"
-          accept={allowedTypes.join(",")}
-          onChange={handleImage}
-          disabled={isLoading}
-          className="sr-only"
-        />
+      <label onDragOver={(event) => event.preventDefault()} onDrop={handleDrop} className={`grid cursor-pointer justify-items-center gap-4 text-center focus-within:outline focus-within:outline-1 focus-within:outline-[#8da4ff] ${preview ? "px-4 pt-4 pb-3" : "min-h-[380px] content-center px-4 py-10"}`}>
+        {preview ? (
+          <Image src={preview} alt="Предпросмотр публикации" width={600} height={600} unoptimized className="h-auto max-h-80 w-full rounded-lg bg-black object-contain" />
+        ) : (
+          <>
+            <span aria-hidden="true" className="relative mb-1 block h-16 w-20">
+              <Images size={52} strokeWidth={1.35} />
+              <SquarePlay size={42} strokeWidth={1.35} className="absolute right-0 bottom-0 bg-[#181c20]" />
+            </span>
+            <span className="text-lg">Перетащите фото сюда</span>
+          </>
+        )}
+        <span className="rounded-lg bg-[#4a5df9] px-4 py-2 text-sm font-semibold">{image ? "Выбрать другое фото" : "Выбрать на компьютере"}</span>
+        <input type="file" accept={allowedTypes.join(",")} onChange={(event) => selectImage(event.target.files?.[0])} disabled={isLoading} className="sr-only" />
       </label>
 
-      {preview && (
-        <Image
-          src={preview}
-          alt="Preview"
-          width={600}
-          height={600}
-          unoptimized
-          className="h-auto max-h-96 w-full rounded-xl bg-slate-800 object-contain"
-        />
+      {image && (
+        <label className="flex flex-col gap-2 border-t border-white/10 px-4 py-3 text-sm font-medium">
+          Подпись
+          <textarea value={caption} onChange={(event) => setCaption(event.target.value)} maxLength={1000} rows={3} disabled={isLoading} className="rounded-lg border border-white/15 bg-transparent p-3 text-base outline-offset-2" />
+        </label>
       )}
 
-      <label className="flex flex-col gap-2 text-sm font-medium">
-        Caption
-        <textarea
-          value={caption}
-          onChange={(event) => setCaption(event.target.value)}
-          maxLength={1000}
-          rows={3}
-          disabled={isLoading}
-          className="rounded-xl border border-slate-700 bg-[#11131b] p-3 text-base font-normal outline-none focus:border-violet-500"
-        />
-      </label>
-
-      {error && (
-        <p
-          role="alert"
-          className="rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-400"
-        >
-          {error}
-        </p>
-      )}
-
-      <button
-        type="submit"
-        disabled={isLoading}
-        className="rounded-xl bg-violet-600 px-4 py-3 font-semibold text-white transition hover:bg-violet-500 disabled:opacity-50"
-      >
-        {isLoading ? "Uploading..." : "Share"}
-      </button>
+      {error && <p role="alert" className="px-4 pb-4 text-sm text-red-400">{error}</p>}
     </form>
   );
 }

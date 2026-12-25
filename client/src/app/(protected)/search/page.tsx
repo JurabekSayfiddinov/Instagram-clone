@@ -8,7 +8,7 @@ export default function SearchPage() {
   return (
     <div className={styles.shell}>
       <div className={styles.feedPreview}>
-        <Feed searchPreview />
+        <Feed view="search" />
       </div>
       <main className={styles.panel}>
         <h1 className={styles.heading}>Search</h1>

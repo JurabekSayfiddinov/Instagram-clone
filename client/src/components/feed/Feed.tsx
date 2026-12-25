@@ -19,32 +19,33 @@ type FeedPage = {
 const navLink = "grid size-11 shrink-0 place-items-center rounded-lg hover:bg-white/10"
 const placeholders = ["first", "second", "third", "fourth", "fifth", "sixth"]
 
-export default function Feed({ searchPreview = false }: { searchPreview?: boolean }) {
+export default function Feed({ view = "feed" }: { view?: "feed" | "search" | "background" }) {
   const { user } = useAuth()
   const [version, setVersion] = useState(0)
   if (!user) return null
 
   const profileHref = `/${encodeURIComponent(user.username)}`
   const reload = () => setVersion((current) => current + 1)
-  const Content = searchPreview ? "div" : "main"
+  const isFeed = view === "feed"
+  const Content = isFeed ? "main" : "div"
 
   return (
     <div className="min-h-dvh bg-[#0c1014] text-[#f5f5f5]">
-      {!searchPreview && (
+      {isFeed && (
           <header className="sticky top-0 z-10 grid h-15 grid-cols-[44px_1fr_44px] items-center bg-[#0c1014] px-2 md:hidden">
             <Link href="/posts/new" aria-label="Создать публикацию" className={navLink}><Plus size={28} /></Link>
             <Link href="/" className={`${styles.wordmark} justify-self-center text-[29px]`}>Moments</Link>
             <UnavailableIcon label="Уведомления"><Heart size={25} /></UnavailableIcon>
           </header>
       )}
-      <FeedNavigation user={user} active={searchPreview ? "search" : "feed"} />
-      <Content inert={searchPreview} className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:ml-[72px] md:px-6 md:pt-5 md:pb-10">
+      <FeedNavigation user={user} active={view === "background" ? undefined : view} />
+      <Content inert={!isFeed} className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:ml-[72px] md:px-6 md:pt-5 md:pb-10">
         <div className={styles.layout}>
           <div className="min-w-0">
             <StoryPreview user={user} />
             <section aria-label="Лента" className="mx-auto w-full min-w-0 md:max-w-[470px]">
               <FeedPosts key={`${user.id}:${version}`} viewerId={user.id} onReload={reload} />
-              {!searchPreview && <div className="p-4 md:hidden"><LogoutButton /></div>}
+              {isFeed && <div className="p-4 md:hidden"><LogoutButton /></div>}
             </section>
           </div>
           <AccountAside user={user} profileHref={profileHref} />

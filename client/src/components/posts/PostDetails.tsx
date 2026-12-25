@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthProvider";
 import { getErrorMessage, getPost } from "@/lib/post-api";
 import type { Post } from "@/types/post";
-import CommentSection from "./CommentSection";
 import PostCard from "./PostCard";
 
 export default function PostDetails() {
@@ -44,18 +43,12 @@ export default function PostDetails() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <PostCard
-        post={post}
-        currentUserId={user.id}
-        onChange={setPost}
-        onDelete={() => router.replace("/")}
-      />
-      <CommentSection
-        postId={post.id}
-        currentUserId={user.id}
-        onCountChange={handleCountChange}
-      />
-    </div>
+    <PostCard
+      post={post}
+      currentUserId={user.id}
+      onChange={setPost}
+      onCountChange={handleCountChange}
+      onDelete={() => router.replace("/")}
+    />
   );
 }
