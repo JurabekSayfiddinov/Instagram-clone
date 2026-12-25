@@ -10,6 +10,7 @@ import LogoutButton from "@/components/LogoutButton"
 import Avatar from "@/components/posts/Avatar"
 import FeedCard from "./FeedCard"
 import Recommendations from "./Recommendations"
+import MomentStrip from "./MomentStrip"
 import SwipeToCreate from "./SwipeToCreate"
 import styles from "./Feed.module.css"
 
@@ -49,6 +50,7 @@ export default function Feed({ view = "feed" }: { view?: "feed" | "search" | "ba
       <Content inert={!isFeed} className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:ml-[72px] md:px-6 md:pt-5 md:pb-10">
         <div className={styles.layout}>
           <div className="min-w-0">
+            {isFeed && <MomentStrip key={user.id} viewerId={user.id} />}
             {isFeed && <div className="mb-5 px-4 pt-5 lg:hidden"><Recommendations viewerId={user.id} onFollow={reload} /></div>}
             <section aria-label="Лента" className="mx-auto w-full min-w-0 md:max-w-[470px]">
               <FeedPosts key={`${user.id}:${version}`} viewerId={user.id} active={isFeed} onReload={reload} />

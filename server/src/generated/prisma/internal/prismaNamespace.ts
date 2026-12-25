@@ -398,6 +398,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   User: 'User',
+  Moment: 'Moment',
   Post: 'Post',
   Like: 'Like',
   SavedPost: 'SavedPost',
@@ -424,7 +425,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "post" | "like" | "savedPost" | "comment" | "follow" | "profileRestriction" | "mediaCleanup" | "profileBlock" | "profileReport" | "repost" | "postTag"
+    modelProps: "user" | "moment" | "post" | "like" | "savedPost" | "comment" | "follow" | "profileRestriction" | "mediaCleanup" | "profileBlock" | "profileReport" | "repost" | "postTag"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -499,6 +500,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UserCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UserCountAggregateOutputType> | number
+        }
+      }
+    }
+    Moment: {
+      payload: Prisma.$MomentPayload<ExtArgs>
+      fields: Prisma.MomentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MomentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MomentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MomentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MomentPayload>
+        }
+        findFirst: {
+          args: Prisma.MomentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MomentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MomentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MomentPayload>
+        }
+        findMany: {
+          args: Prisma.MomentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MomentPayload>[]
+        }
+        create: {
+          args: Prisma.MomentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MomentPayload>
+        }
+        createMany: {
+          args: Prisma.MomentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MomentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MomentPayload>[]
+        }
+        delete: {
+          args: Prisma.MomentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MomentPayload>
+        }
+        update: {
+          args: Prisma.MomentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MomentPayload>
+        }
+        deleteMany: {
+          args: Prisma.MomentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MomentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MomentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MomentPayload>[]
+        }
+        upsert: {
+          args: Prisma.MomentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MomentPayload>
+        }
+        aggregate: {
+          args: Prisma.MomentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMoment>
+        }
+        groupBy: {
+          args: Prisma.MomentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MomentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MomentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MomentCountAggregateOutputType> | number
         }
       }
     }
@@ -1371,6 +1446,19 @@ export const UserScalarFieldEnum = {
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
 
+export const MomentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  kind: 'kind',
+  mimeType: 'mimeType',
+  media: 'media',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type MomentScalarFieldEnum = (typeof MomentScalarFieldEnum)[keyof typeof MomentScalarFieldEnum]
+
+
 export const PostScalarFieldEnum = {
   id: 'id',
   imageUrl: 'imageUrl',
@@ -1532,6 +1620,20 @@ export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
  * Reference to a field of type 'DateTime[]'
  */
 export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
+
+
+
+/**
+ * Reference to a field of type 'Bytes'
+ */
+export type BytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes'>
+
+
+
+/**
+ * Reference to a field of type 'Bytes[]'
+ */
+export type ListBytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes[]'>
 
 
 
@@ -1707,6 +1809,7 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
+  moment?: Prisma.MomentOmit
   post?: Prisma.PostOmit
   like?: Prisma.LikeOmit
   savedPost?: Prisma.SavedPostOmit

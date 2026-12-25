@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState, type FormEvent } from "react"
-import { Camera, Columns2, Images, Radio, RefreshCcw, Settings, Type, Users, X, Zap, ZapOff } from "lucide-react"
+import { Camera, Columns2, Images, Infinity as InfinityIcon, Radio, RefreshCcw, Settings, Type, Users, WandSparkles, X, Zap, ZapOff } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
@@ -9,6 +9,7 @@ import LiveHost from "@/components/live/LiveHost"
 import { releaseCamera } from "@/components/live/live-connection"
 import { api } from "@/lib/api"
 import { createPost, getErrorMessage } from "@/lib/post-api"
+import { recordBoomerang } from "./boomerang"
 
 const modes = [
   { id: "post", label: "Публикация" },
@@ -20,6 +21,12 @@ const modes = [
 
 type Mode = (typeof modes)[number]["id"]
 type Broadcast = { id: string; stream: MediaStream }
+const filters = [
+  { label: "Оригинал", value: "none" },
+  { label: "Моно", value: "grayscale(1)" },
+  { label: "Тёплый", value: "sepia(.4) saturate(1.25)" },
+  { label: "Холодный", value: "saturate(.85) hue-rotate(18deg) contrast(1.12)" },
+]
 
 function CameraScreen({ initialMode }: { initialMode: Mode }) {
   const router = useRouter()
@@ -30,10 +37,12 @@ function CameraScreen({ initialMode }: { initialMode: Mode }) {
   const [busy, setBusy] = useState(false)
   const [recording, setRecording] = useState(false)
   const [settings, setSettings] = useState(false)
-  const [storyTool, setStoryTool] = useState<"text" | "collage" | null>(null)
+  const [storyTool, setStoryTool] = useState<"text" | "collage" | "boomerang" | null>(null)
   const [storyText, setStoryText] = useState("")
   const [collageFirst, setCollageFirst] = useState<string | null>(null)
   const [torch, setTorch] = useState(false)
+  const [filter, setFilter] = useState(filters[0].value)
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState("")
   const [compose, setCompose] = useState(false)
@@ -46,17 +55,19 @@ function CameraScreen({ initialMode }: { initialMode: Mode }) {
   const broadcast = useRef<Broadcast | null>(null)
   const recorder = useRef<MediaRecorder | null>(null)
   const recordingAudio = useRef<MediaStream | null>(null)
+  const boomerang = useRef<AbortController | null>(null)
   const mounted = useRef(false)
   const recordingTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
 
   const openCamera = !file && !live
   const compact = mode === "instant" || mode === "post"
-  const canPublish = mode === "post" || mode === "reel"
+  const isMoment = mode === "story" || mode === "instant"
 
   useEffect(() => {
     mounted.current = true
     return () => {
       mounted.current = false
+      boomerang.current?.abort()
       clearTimeout(recordingTimer.current)
       if (recorder.current?.state === "recording") recorder.current.stop()
       if (recordingAudio.current) releaseCamera(recordingAudio.current)
@@ -111,7 +122,8 @@ function CameraScreen({ initialMode }: { initialMode: Mode }) {
 
   const selectFile = (next: File) => {
     const isVideo = next.type === "video/mp4"
-    const allowed = mode === "reel" ? isVideo : ["image/jpeg", "image/png", "image/webp", "video/mp4"].includes(next.type)
+    const image = ["image/jpeg", "image/png", "image/webp"].includes(next.type)
+    const allowed = mode === "reel" ? isVideo : image || (isVideo && mode !== "instant")
     const limit = isVideo ? 20 : 5
     if (!allowed || next.size > limit * 1024 * 1024) {
       setError(allowed ? `Максимальный размер — ${limit} МиБ.` : mode === "reel" ? "Для Reels выберите MP4." : "Выберите JPEG, PNG, WEBP или MP4.")
@@ -135,6 +147,8 @@ function CameraScreen({ initialMode }: { initialMode: Mode }) {
     if (busy || recording || mode === next) return
     if (file) resetPreview()
     setSettings(false)
+    setFiltersOpen(false)
+    setFilter("none")
     setStoryTool(null)
     setStoryText("")
     setCollageFirst(null)
@@ -178,6 +192,7 @@ function CameraScreen({ initialMode }: { initialMode: Mode }) {
     const context = canvas.getContext("2d")
     if (!context) return
     context.save()
+    context.filter = filter
     if (facing === "user") {
       context.translate(canvas.width, 0)
       context.scale(-1, 1)
@@ -220,6 +235,23 @@ function CameraScreen({ initialMode }: { initialMode: Mode }) {
 
   const stopRecording = () => {
     if (recorder.current?.state === "recording") recorder.current.stop()
+  }
+
+  const captureBoomerang = async () => {
+    const frame = camera.current
+    if (!frame?.videoWidth) return
+    const request = new AbortController()
+    boomerang.current = request
+    setBusy(true)
+    setError("")
+    try {
+      const video = await recordBoomerang(frame, filter, facing === "user", request.signal)
+      if (!request.signal.aborted) selectFile(video)
+    } catch (reason) {
+      if (!request.signal.aborted) setError(reason instanceof Error ? reason.message : "Не удалось записать бумеранг.")
+    } finally {
+      if (!request.signal.aborted) setBusy(false)
+    }
   }
 
   const recordReel = async () => {
@@ -305,6 +337,14 @@ function CameraScreen({ initialMode }: { initialMode: Mode }) {
     setBusy(true)
     setError("")
     try {
+      if (isMoment) {
+        const video = file.type.startsWith("video/")
+        const payload = new FormData()
+        payload.append(video ? "video" : "image", file)
+        await api.post("/moments/" + mode + "/" + (video ? "video" : "photo"), payload, { timeout: 60_000 })
+        router.replace("/")
+        return
+      }
       const post = await createPost(file, caption)
       router.replace("/posts/" + post.id)
     } catch (reason) {
@@ -321,7 +361,7 @@ function CameraScreen({ initialMode }: { initialMode: Mode }) {
       <header className="z-10 flex min-h-14 shrink-0 items-center justify-between px-4">
         <Link href="/" aria-label="Закрыть камеру" className="grid size-10 place-items-center"><X size={28} /></Link>
         <h1 className="truncate text-base font-semibold">{mode === "instant" ? "Новый моментальный снимок" : mode === "post" ? "Новая публикация" : modes.find(({ id }) => id === mode)?.label}</h1>
-        {file && canPublish && !compose ? (
+        {file && !isMoment && !compose ? (
           <button type="button" onClick={() => setCompose(true)} className="px-1 font-semibold text-[#8da4ff]">Далее</button>
         ) : (
           <button type="button" aria-label="Настройки камеры" aria-expanded={settings} onClick={() => setSettings(!settings)} className="grid size-10 place-items-center"><Settings size={23} /></button>
@@ -330,13 +370,14 @@ function CameraScreen({ initialMode }: { initialMode: Mode }) {
 
       <div className={compact ? "relative mx-4 my-auto aspect-square max-h-[52dvh] overflow-hidden rounded-[20%] bg-[#181a1d]" : "relative mx-1 min-h-0 flex-1 overflow-hidden rounded-[24px] bg-[#181a1d]"}>
         {file && preview ? (
-          file.type === "video/mp4" ? <video src={preview} controls playsInline className="h-full w-full object-contain" />
+          file.type.startsWith("video/") ? <video src={preview} controls playsInline className="h-full w-full object-contain" />
             : <Image src={preview} alt="Предпросмотр снимка" fill unoptimized className="object-cover" />
-        ) : <video ref={camera} autoPlay muted playsInline aria-label="Предпросмотр камеры" className={`absolute inset-0 h-full w-full object-cover ${facing === "user" ? "-scale-x-100" : ""}`} />}
+        ) : <video ref={camera} autoPlay muted playsInline aria-label="Предпросмотр камеры" style={{ filter }} className={`absolute inset-0 h-full w-full object-cover ${facing === "user" ? "-scale-x-100" : ""}`} />}
         {!ready && !file && <div className="pointer-events-none absolute inset-0 grid place-items-center text-white/55"><Camera size={36} /></div>}
         {mode === "story" && !file && (
           <div className="absolute top-1/2 left-3 z-1 grid -translate-y-1/2 gap-2">
             <button type="button" aria-pressed={storyTool === "text"} onClick={() => { setStoryTool(storyTool === "text" ? null : "text"); setCollageFirst(null) }} className="flex items-center gap-2 rounded-lg bg-black/35 px-2 py-2 text-sm aria-pressed:bg-black/75"><Type size={22} />Создать</button>
+            <button type="button" aria-pressed={storyTool === "boomerang"} onClick={() => { setStoryTool(storyTool === "boomerang" ? null : "boomerang"); setCollageFirst(null) }} className="flex items-center gap-2 rounded-lg bg-black/35 px-2 py-2 text-sm aria-pressed:bg-black/75"><InfinityIcon size={22} />Бумеранг</button>
             <button type="button" aria-pressed={storyTool === "collage"} onClick={() => { setStoryTool(storyTool === "collage" ? null : "collage"); setCollageFirst(null) }} className="flex items-center gap-2 rounded-lg bg-black/35 px-2 py-2 text-sm aria-pressed:bg-black/75"><Columns2 size={22} />Коллаж</button>
           </div>
         )}
@@ -352,10 +393,19 @@ function CameraScreen({ initialMode }: { initialMode: Mode }) {
             <p className="mt-2 text-white/75">{facing === "user" ? "Фронтальная камера" : "Задняя камера"}</p>
           </div>
         )}
+        {!file && (mode === "story" || mode === "instant" || mode === "post") && (
+          <button type="button" aria-label="Фильтры" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)} className="absolute right-3 bottom-4 grid size-10 place-items-center rounded-full bg-black/55"><WandSparkles size={21} /></button>
+        )}
+        {filtersOpen && !file && <div className="absolute inset-x-3 bottom-16 flex flex-wrap gap-1.5 rounded-xl bg-black/70 p-2">{filters.map((item) => <button key={item.label} type="button" aria-pressed={filter === item.value} onClick={() => setFilter(item.value)} className="rounded-lg px-2 py-1 text-xs aria-pressed:bg-white aria-pressed:text-black">{item.label}</button>)}</div>}
       </div>
 
       {error && <p role="alert" className="px-4 pt-2 text-sm text-rose-300">{error}</p>}
-      {file && compose ? (
+      {file && isMoment ? (
+        <form onSubmit={publish} className="grid gap-2 px-4 py-3">
+          <button type="submit" disabled={busy} className="rounded-lg bg-[#4a5df9] px-4 py-2 font-semibold disabled:opacity-50">{busy ? "Загрузка…" : mode === "instant" ? "Отправить друзьям" : "Опубликовать историю"}</button>
+          <button type="button" disabled={busy} onClick={resetPreview} className="rounded-lg bg-white/10 px-4 py-2">Переснять</button>
+        </form>
+      ) : file && compose ? (
         <form onSubmit={publish} className="grid shrink-0 gap-3 px-4 py-3">
           <label className="grid gap-1.5 text-sm">Подпись<textarea rows={2} value={caption} onChange={(event) => setCaption(event.target.value)} maxLength={1000} className="resize-none rounded-xl border border-white/20 p-2" /></label>
           <button type="submit" disabled={busy} className="rounded-lg bg-[#4a5df9] px-4 py-2 font-semibold disabled:opacity-50">{busy ? "Загрузка…" : "Поделиться"}</button>
@@ -363,7 +413,6 @@ function CameraScreen({ initialMode }: { initialMode: Mode }) {
       ) : file ? (
         <div className="flex flex-wrap justify-center gap-3 px-4 py-4">
           <button type="button" onClick={resetPreview} className="rounded-lg bg-white/10 px-4 py-2">Переснять</button>
-          {!canPublish && preview && <a href={preview} download={file.name} className="rounded-lg bg-white/10 px-4 py-2">Скачать снимок</a>}
         </div>
       ) : (
         <>
@@ -374,13 +423,13 @@ function CameraScreen({ initialMode }: { initialMode: Mode }) {
             <button
               type="button" disabled={!ready || busy}
               aria-label={mode === "live" ? "Начать эфир" : mode === "reel" ? recording ? "Остановить запись" : "Записать Reel" : "Сделать снимок"}
-              onClick={mode === "live" ? startLive : mode === "reel" ? recordReel : takePhoto}
+              onClick={mode === "live" ? startLive : mode === "reel" ? recordReel : storyTool === "boomerang" ? captureBoomerang : takePhoto}
               className="col-start-2 grid size-[76px] place-items-center justify-self-center rounded-full border-[3px] border-white p-1 disabled:opacity-50"
             ><span className={`grid h-full w-full place-items-center rounded-full text-black ${recording ? "scale-70 rounded-lg bg-rose-500" : "bg-white"}`}>{mode === "live" && <Radio size={32} />}</span></button>
             <button type="button" aria-label="Переключить камеру" onClick={flip} disabled={busy || recording} className="col-start-3 grid size-11 place-items-center justify-self-end rounded-full bg-white/15 disabled:opacity-50"><RefreshCcw size={24} /></button>
           </div>
           {mode === "instant" && <span className="mx-auto mb-3 flex items-center gap-2 rounded-full bg-white/15 px-3 py-2 text-sm"><Users size={17} />Друзья</span>}
-          <input ref={picker} type="file" accept={mode === "reel" ? "video/mp4" : "image/jpeg,image/png,image/webp,video/mp4"} className="hidden" onChange={(event) => {
+          <input ref={picker} type="file" accept={mode === "reel" ? "video/mp4" : mode === "instant" ? "image/jpeg,image/png,image/webp" : "image/jpeg,image/png,image/webp,video/mp4"} className="hidden" onChange={(event) => {
             const next = event.currentTarget.files?.[0]
             if (next) selectFile(next)
             event.currentTarget.value = ""

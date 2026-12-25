@@ -12,6 +12,8 @@ for (const item of items) {
 }
 
 const left = await prisma.mediaCleanup.count();
+const expired = await prisma.moment.deleteMany({ where: { expiresAt: { lte: new Date() } } });
 
 console.log(`Files left to clean: ${left}`);
+console.log(`Expired moments removed: ${expired.count}`);
 await prisma.$disconnect();

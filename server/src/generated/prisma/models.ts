@@ -9,6 +9,7 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/User.js'
+export type * from './models/Moment.js'
 export type * from './models/Post.js'
 export type * from './models/Like.js'
 export type * from './models/SavedPost.js'

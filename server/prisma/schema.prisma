@@ -33,6 +33,21 @@ model User {
   reportedBy          ProfileReport[] @relation("ReportedAccount")
   reposts             Repost[]
   postTags            PostTag[]
+  moments             Moment[]
+}
+
+model Moment {
+  id        String   @id @default(uuid())
+  userId    String
+  kind      String
+  mimeType  String
+  media     Bytes
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@index([userId, createdAt])
 }
 
 model Post {

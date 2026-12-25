@@ -236,6 +236,7 @@ export type UserWhereInput = {
   reportedBy?: Prisma.ProfileReportListRelationFilter
   reposts?: Prisma.RepostListRelationFilter
   postTags?: Prisma.PostTagListRelationFilter
+  moments?: Prisma.MomentListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -263,6 +264,7 @@ export type UserOrderByWithRelationInput = {
   reportedBy?: Prisma.ProfileReportOrderByRelationAggregateInput
   reposts?: Prisma.RepostOrderByRelationAggregateInput
   postTags?: Prisma.PostTagOrderByRelationAggregateInput
+  moments?: Prisma.MomentOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -293,6 +295,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   reportedBy?: Prisma.ProfileReportListRelationFilter
   reposts?: Prisma.RepostListRelationFilter
   postTags?: Prisma.PostTagListRelationFilter
+  moments?: Prisma.MomentListRelationFilter
 }, "id" | "username" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -352,6 +355,7 @@ export type UserCreateInput = {
   reportedBy?: Prisma.ProfileReportCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -379,6 +383,7 @@ export type UserUncheckedCreateInput = {
   reportedBy?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostUncheckedCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagUncheckedCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -406,6 +411,7 @@ export type UserUpdateInput = {
   reportedBy?: Prisma.ProfileReportUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -433,6 +439,7 @@ export type UserUncheckedUpdateInput = {
   reportedBy?: Prisma.ProfileReportUncheckedUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUncheckedUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUncheckedUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -528,6 +535,20 @@ export type NullableStringFieldUpdateOperationsInput = {
 
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
+}
+
+export type UserCreateNestedOneWithoutMomentsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMomentsInput, Prisma.UserUncheckedCreateWithoutMomentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMomentsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutMomentsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutMomentsInput, Prisma.UserUncheckedCreateWithoutMomentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutMomentsInput
+  upsert?: Prisma.UserUpsertWithoutMomentsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutMomentsInput, Prisma.UserUpdateWithoutMomentsInput>, Prisma.UserUncheckedUpdateWithoutMomentsInput>
 }
 
 export type UserCreateNestedOneWithoutPostsInput = {
@@ -726,6 +747,130 @@ export type UserUpdateOneRequiredWithoutPostTagsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPostTagsInput, Prisma.UserUpdateWithoutPostTagsInput>, Prisma.UserUncheckedUpdateWithoutPostTagsInput>
 }
 
+export type UserCreateWithoutMomentsInput = {
+  id?: string
+  username: string
+  email: string
+  passwordHash: string
+  fullName?: string | null
+  bio?: string | null
+  avatarUrl?: string | null
+  avatarPublicId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  posts?: Prisma.PostCreateNestedManyWithoutUserInput
+  likes?: Prisma.LikeCreateNestedManyWithoutUserInput
+  savedPosts?: Prisma.SavedPostCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  followers?: Prisma.FollowCreateNestedManyWithoutFollowingInput
+  following?: Prisma.FollowCreateNestedManyWithoutFollowerInput
+  restrictions?: Prisma.ProfileRestrictionCreateNestedManyWithoutOwnerInput
+  restrictedBy?: Prisma.ProfileRestrictionCreateNestedManyWithoutRestrictedInput
+  blocks?: Prisma.ProfileBlockCreateNestedManyWithoutOwnerInput
+  blockedBy?: Prisma.ProfileBlockCreateNestedManyWithoutBlockedInput
+  reports?: Prisma.ProfileReportCreateNestedManyWithoutReporterInput
+  reportedBy?: Prisma.ProfileReportCreateNestedManyWithoutReportedInput
+  reposts?: Prisma.RepostCreateNestedManyWithoutUserInput
+  postTags?: Prisma.PostTagCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutMomentsInput = {
+  id?: string
+  username: string
+  email: string
+  passwordHash: string
+  fullName?: string | null
+  bio?: string | null
+  avatarUrl?: string | null
+  avatarPublicId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  posts?: Prisma.PostUncheckedCreateNestedManyWithoutUserInput
+  likes?: Prisma.LikeUncheckedCreateNestedManyWithoutUserInput
+  savedPosts?: Prisma.SavedPostUncheckedCreateNestedManyWithoutUserInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  followers?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowingInput
+  following?: Prisma.FollowUncheckedCreateNestedManyWithoutFollowerInput
+  restrictions?: Prisma.ProfileRestrictionUncheckedCreateNestedManyWithoutOwnerInput
+  restrictedBy?: Prisma.ProfileRestrictionUncheckedCreateNestedManyWithoutRestrictedInput
+  blocks?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutOwnerInput
+  blockedBy?: Prisma.ProfileBlockUncheckedCreateNestedManyWithoutBlockedInput
+  reports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterInput
+  reportedBy?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReportedInput
+  reposts?: Prisma.RepostUncheckedCreateNestedManyWithoutUserInput
+  postTags?: Prisma.PostTagUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutMomentsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutMomentsInput, Prisma.UserUncheckedCreateWithoutMomentsInput>
+}
+
+export type UserUpsertWithoutMomentsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutMomentsInput, Prisma.UserUncheckedUpdateWithoutMomentsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutMomentsInput, Prisma.UserUncheckedCreateWithoutMomentsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutMomentsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutMomentsInput, Prisma.UserUncheckedUpdateWithoutMomentsInput>
+}
+
+export type UserUpdateWithoutMomentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  posts?: Prisma.PostUpdateManyWithoutUserNestedInput
+  likes?: Prisma.LikeUpdateManyWithoutUserNestedInput
+  savedPosts?: Prisma.SavedPostUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  followers?: Prisma.FollowUpdateManyWithoutFollowingNestedInput
+  following?: Prisma.FollowUpdateManyWithoutFollowerNestedInput
+  restrictions?: Prisma.ProfileRestrictionUpdateManyWithoutOwnerNestedInput
+  restrictedBy?: Prisma.ProfileRestrictionUpdateManyWithoutRestrictedNestedInput
+  blocks?: Prisma.ProfileBlockUpdateManyWithoutOwnerNestedInput
+  blockedBy?: Prisma.ProfileBlockUpdateManyWithoutBlockedNestedInput
+  reports?: Prisma.ProfileReportUpdateManyWithoutReporterNestedInput
+  reportedBy?: Prisma.ProfileReportUpdateManyWithoutReportedNestedInput
+  reposts?: Prisma.RepostUpdateManyWithoutUserNestedInput
+  postTags?: Prisma.PostTagUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutMomentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarPublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  posts?: Prisma.PostUncheckedUpdateManyWithoutUserNestedInput
+  likes?: Prisma.LikeUncheckedUpdateManyWithoutUserNestedInput
+  savedPosts?: Prisma.SavedPostUncheckedUpdateManyWithoutUserNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  followers?: Prisma.FollowUncheckedUpdateManyWithoutFollowingNestedInput
+  following?: Prisma.FollowUncheckedUpdateManyWithoutFollowerNestedInput
+  restrictions?: Prisma.ProfileRestrictionUncheckedUpdateManyWithoutOwnerNestedInput
+  restrictedBy?: Prisma.ProfileRestrictionUncheckedUpdateManyWithoutRestrictedNestedInput
+  blocks?: Prisma.ProfileBlockUncheckedUpdateManyWithoutOwnerNestedInput
+  blockedBy?: Prisma.ProfileBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  reports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterNestedInput
+  reportedBy?: Prisma.ProfileReportUncheckedUpdateManyWithoutReportedNestedInput
+  reposts?: Prisma.RepostUncheckedUpdateManyWithoutUserNestedInput
+  postTags?: Prisma.PostTagUncheckedUpdateManyWithoutUserNestedInput
+}
+
 export type UserCreateWithoutPostsInput = {
   id?: string
   username: string
@@ -750,6 +895,7 @@ export type UserCreateWithoutPostsInput = {
   reportedBy?: Prisma.ProfileReportCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPostsInput = {
@@ -776,6 +922,7 @@ export type UserUncheckedCreateWithoutPostsInput = {
   reportedBy?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostUncheckedCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagUncheckedCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPostsInput = {
@@ -818,6 +965,7 @@ export type UserUpdateWithoutPostsInput = {
   reportedBy?: Prisma.ProfileReportUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPostsInput = {
@@ -844,6 +992,7 @@ export type UserUncheckedUpdateWithoutPostsInput = {
   reportedBy?: Prisma.ProfileReportUncheckedUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUncheckedUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUncheckedUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutLikesInput = {
@@ -870,6 +1019,7 @@ export type UserCreateWithoutLikesInput = {
   reportedBy?: Prisma.ProfileReportCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutLikesInput = {
@@ -896,6 +1046,7 @@ export type UserUncheckedCreateWithoutLikesInput = {
   reportedBy?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostUncheckedCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagUncheckedCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutLikesInput = {
@@ -938,6 +1089,7 @@ export type UserUpdateWithoutLikesInput = {
   reportedBy?: Prisma.ProfileReportUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLikesInput = {
@@ -964,6 +1116,7 @@ export type UserUncheckedUpdateWithoutLikesInput = {
   reportedBy?: Prisma.ProfileReportUncheckedUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUncheckedUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUncheckedUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSavedPostsInput = {
@@ -990,6 +1143,7 @@ export type UserCreateWithoutSavedPostsInput = {
   reportedBy?: Prisma.ProfileReportCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSavedPostsInput = {
@@ -1016,6 +1170,7 @@ export type UserUncheckedCreateWithoutSavedPostsInput = {
   reportedBy?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostUncheckedCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagUncheckedCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSavedPostsInput = {
@@ -1058,6 +1213,7 @@ export type UserUpdateWithoutSavedPostsInput = {
   reportedBy?: Prisma.ProfileReportUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSavedPostsInput = {
@@ -1084,6 +1240,7 @@ export type UserUncheckedUpdateWithoutSavedPostsInput = {
   reportedBy?: Prisma.ProfileReportUncheckedUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUncheckedUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUncheckedUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCommentsInput = {
@@ -1110,6 +1267,7 @@ export type UserCreateWithoutCommentsInput = {
   reportedBy?: Prisma.ProfileReportCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCommentsInput = {
@@ -1136,6 +1294,7 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   reportedBy?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostUncheckedCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagUncheckedCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCommentsInput = {
@@ -1178,6 +1337,7 @@ export type UserUpdateWithoutCommentsInput = {
   reportedBy?: Prisma.ProfileReportUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommentsInput = {
@@ -1204,6 +1364,7 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   reportedBy?: Prisma.ProfileReportUncheckedUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUncheckedUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUncheckedUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutFollowingInput = {
@@ -1230,6 +1391,7 @@ export type UserCreateWithoutFollowingInput = {
   reportedBy?: Prisma.ProfileReportCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFollowingInput = {
@@ -1256,6 +1418,7 @@ export type UserUncheckedCreateWithoutFollowingInput = {
   reportedBy?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostUncheckedCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagUncheckedCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFollowingInput = {
@@ -1287,6 +1450,7 @@ export type UserCreateWithoutFollowersInput = {
   reportedBy?: Prisma.ProfileReportCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutFollowersInput = {
@@ -1313,6 +1477,7 @@ export type UserUncheckedCreateWithoutFollowersInput = {
   reportedBy?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostUncheckedCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagUncheckedCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutFollowersInput = {
@@ -1355,6 +1520,7 @@ export type UserUpdateWithoutFollowingInput = {
   reportedBy?: Prisma.ProfileReportUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFollowingInput = {
@@ -1381,6 +1547,7 @@ export type UserUncheckedUpdateWithoutFollowingInput = {
   reportedBy?: Prisma.ProfileReportUncheckedUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUncheckedUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUncheckedUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutFollowersInput = {
@@ -1418,6 +1585,7 @@ export type UserUpdateWithoutFollowersInput = {
   reportedBy?: Prisma.ProfileReportUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFollowersInput = {
@@ -1444,6 +1612,7 @@ export type UserUncheckedUpdateWithoutFollowersInput = {
   reportedBy?: Prisma.ProfileReportUncheckedUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUncheckedUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUncheckedUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRestrictionsInput = {
@@ -1470,6 +1639,7 @@ export type UserCreateWithoutRestrictionsInput = {
   reportedBy?: Prisma.ProfileReportCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRestrictionsInput = {
@@ -1496,6 +1666,7 @@ export type UserUncheckedCreateWithoutRestrictionsInput = {
   reportedBy?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostUncheckedCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagUncheckedCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRestrictionsInput = {
@@ -1527,6 +1698,7 @@ export type UserCreateWithoutRestrictedByInput = {
   reportedBy?: Prisma.ProfileReportCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRestrictedByInput = {
@@ -1553,6 +1725,7 @@ export type UserUncheckedCreateWithoutRestrictedByInput = {
   reportedBy?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostUncheckedCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagUncheckedCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRestrictedByInput = {
@@ -1595,6 +1768,7 @@ export type UserUpdateWithoutRestrictionsInput = {
   reportedBy?: Prisma.ProfileReportUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRestrictionsInput = {
@@ -1621,6 +1795,7 @@ export type UserUncheckedUpdateWithoutRestrictionsInput = {
   reportedBy?: Prisma.ProfileReportUncheckedUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUncheckedUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUncheckedUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutRestrictedByInput = {
@@ -1658,6 +1833,7 @@ export type UserUpdateWithoutRestrictedByInput = {
   reportedBy?: Prisma.ProfileReportUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRestrictedByInput = {
@@ -1684,6 +1860,7 @@ export type UserUncheckedUpdateWithoutRestrictedByInput = {
   reportedBy?: Prisma.ProfileReportUncheckedUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUncheckedUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUncheckedUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutBlocksInput = {
@@ -1710,6 +1887,7 @@ export type UserCreateWithoutBlocksInput = {
   reportedBy?: Prisma.ProfileReportCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBlocksInput = {
@@ -1736,6 +1914,7 @@ export type UserUncheckedCreateWithoutBlocksInput = {
   reportedBy?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostUncheckedCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagUncheckedCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBlocksInput = {
@@ -1767,6 +1946,7 @@ export type UserCreateWithoutBlockedByInput = {
   reportedBy?: Prisma.ProfileReportCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBlockedByInput = {
@@ -1793,6 +1973,7 @@ export type UserUncheckedCreateWithoutBlockedByInput = {
   reportedBy?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostUncheckedCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagUncheckedCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBlockedByInput = {
@@ -1835,6 +2016,7 @@ export type UserUpdateWithoutBlocksInput = {
   reportedBy?: Prisma.ProfileReportUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBlocksInput = {
@@ -1861,6 +2043,7 @@ export type UserUncheckedUpdateWithoutBlocksInput = {
   reportedBy?: Prisma.ProfileReportUncheckedUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUncheckedUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUncheckedUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutBlockedByInput = {
@@ -1898,6 +2081,7 @@ export type UserUpdateWithoutBlockedByInput = {
   reportedBy?: Prisma.ProfileReportUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBlockedByInput = {
@@ -1924,6 +2108,7 @@ export type UserUncheckedUpdateWithoutBlockedByInput = {
   reportedBy?: Prisma.ProfileReportUncheckedUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUncheckedUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUncheckedUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReportsInput = {
@@ -1950,6 +2135,7 @@ export type UserCreateWithoutReportsInput = {
   reportedBy?: Prisma.ProfileReportCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReportsInput = {
@@ -1976,6 +2162,7 @@ export type UserUncheckedCreateWithoutReportsInput = {
   reportedBy?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostUncheckedCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagUncheckedCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReportsInput = {
@@ -2007,6 +2194,7 @@ export type UserCreateWithoutReportedByInput = {
   reports?: Prisma.ProfileReportCreateNestedManyWithoutReporterInput
   reposts?: Prisma.RepostCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReportedByInput = {
@@ -2033,6 +2221,7 @@ export type UserUncheckedCreateWithoutReportedByInput = {
   reports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterInput
   reposts?: Prisma.RepostUncheckedCreateNestedManyWithoutUserInput
   postTags?: Prisma.PostTagUncheckedCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReportedByInput = {
@@ -2075,6 +2264,7 @@ export type UserUpdateWithoutReportsInput = {
   reportedBy?: Prisma.ProfileReportUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReportsInput = {
@@ -2101,6 +2291,7 @@ export type UserUncheckedUpdateWithoutReportsInput = {
   reportedBy?: Prisma.ProfileReportUncheckedUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUncheckedUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUncheckedUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutReportedByInput = {
@@ -2138,6 +2329,7 @@ export type UserUpdateWithoutReportedByInput = {
   reports?: Prisma.ProfileReportUpdateManyWithoutReporterNestedInput
   reposts?: Prisma.RepostUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReportedByInput = {
@@ -2164,6 +2356,7 @@ export type UserUncheckedUpdateWithoutReportedByInput = {
   reports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterNestedInput
   reposts?: Prisma.RepostUncheckedUpdateManyWithoutUserNestedInput
   postTags?: Prisma.PostTagUncheckedUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRepostsInput = {
@@ -2190,6 +2383,7 @@ export type UserCreateWithoutRepostsInput = {
   reports?: Prisma.ProfileReportCreateNestedManyWithoutReporterInput
   reportedBy?: Prisma.ProfileReportCreateNestedManyWithoutReportedInput
   postTags?: Prisma.PostTagCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRepostsInput = {
@@ -2216,6 +2410,7 @@ export type UserUncheckedCreateWithoutRepostsInput = {
   reports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterInput
   reportedBy?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReportedInput
   postTags?: Prisma.PostTagUncheckedCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRepostsInput = {
@@ -2258,6 +2453,7 @@ export type UserUpdateWithoutRepostsInput = {
   reports?: Prisma.ProfileReportUpdateManyWithoutReporterNestedInput
   reportedBy?: Prisma.ProfileReportUpdateManyWithoutReportedNestedInput
   postTags?: Prisma.PostTagUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRepostsInput = {
@@ -2284,6 +2480,7 @@ export type UserUncheckedUpdateWithoutRepostsInput = {
   reports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterNestedInput
   reportedBy?: Prisma.ProfileReportUncheckedUpdateManyWithoutReportedNestedInput
   postTags?: Prisma.PostTagUncheckedUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPostTagsInput = {
@@ -2310,6 +2507,7 @@ export type UserCreateWithoutPostTagsInput = {
   reports?: Prisma.ProfileReportCreateNestedManyWithoutReporterInput
   reportedBy?: Prisma.ProfileReportCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPostTagsInput = {
@@ -2336,6 +2534,7 @@ export type UserUncheckedCreateWithoutPostTagsInput = {
   reports?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReporterInput
   reportedBy?: Prisma.ProfileReportUncheckedCreateNestedManyWithoutReportedInput
   reposts?: Prisma.RepostUncheckedCreateNestedManyWithoutUserInput
+  moments?: Prisma.MomentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPostTagsInput = {
@@ -2378,6 +2577,7 @@ export type UserUpdateWithoutPostTagsInput = {
   reports?: Prisma.ProfileReportUpdateManyWithoutReporterNestedInput
   reportedBy?: Prisma.ProfileReportUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPostTagsInput = {
@@ -2404,6 +2604,7 @@ export type UserUncheckedUpdateWithoutPostTagsInput = {
   reports?: Prisma.ProfileReportUncheckedUpdateManyWithoutReporterNestedInput
   reportedBy?: Prisma.ProfileReportUncheckedUpdateManyWithoutReportedNestedInput
   reposts?: Prisma.RepostUncheckedUpdateManyWithoutUserNestedInput
+  moments?: Prisma.MomentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -2426,6 +2627,7 @@ export type UserCountOutputType = {
   reportedBy: number
   reposts: number
   postTags: number
+  moments: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2443,6 +2645,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   reportedBy?: boolean | UserCountOutputTypeCountReportedByArgs
   reposts?: boolean | UserCountOutputTypeCountRepostsArgs
   postTags?: boolean | UserCountOutputTypeCountPostTagsArgs
+  moments?: boolean | UserCountOutputTypeCountMomentsArgs
 }
 
 /**
@@ -2553,6 +2756,13 @@ export type UserCountOutputTypeCountPostTagsArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.PostTagWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountMomentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MomentWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2579,6 +2789,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   reportedBy?: boolean | Prisma.User$reportedByArgs<ExtArgs>
   reposts?: boolean | Prisma.User$repostsArgs<ExtArgs>
   postTags?: boolean | Prisma.User$postTagsArgs<ExtArgs>
+  moments?: boolean | Prisma.User$momentsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -2637,6 +2848,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   reportedBy?: boolean | Prisma.User$reportedByArgs<ExtArgs>
   reposts?: boolean | Prisma.User$repostsArgs<ExtArgs>
   postTags?: boolean | Prisma.User$postTagsArgs<ExtArgs>
+  moments?: boolean | Prisma.User$momentsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -2659,6 +2871,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     reportedBy: Prisma.$ProfileReportPayload<ExtArgs>[]
     reposts: Prisma.$RepostPayload<ExtArgs>[]
     postTags: Prisma.$PostTagPayload<ExtArgs>[]
+    moments: Prisma.$MomentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3079,6 +3292,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   reportedBy<T extends Prisma.User$reportedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reportedByArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfileReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reposts<T extends Prisma.User$repostsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$repostsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RepostPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   postTags<T extends Prisma.User$postTagsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$postTagsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PostTagPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  moments<T extends Prisma.User$momentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$momentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MomentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3844,6 +4058,30 @@ export type User$postTagsArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.PostTagScalarFieldEnum | Prisma.PostTagScalarFieldEnum[]
+}
+
+/**
+ * User.moments
+ */
+export type User$momentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Moment
+   */
+  select?: Prisma.MomentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Moment
+   */
+  omit?: Prisma.MomentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MomentInclude<ExtArgs> | null
+  where?: Prisma.MomentWhereInput
+  orderBy?: Prisma.MomentOrderByWithRelationInput | Prisma.MomentOrderByWithRelationInput[]
+  cursor?: Prisma.MomentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MomentScalarFieldEnum | Prisma.MomentScalarFieldEnum[]
 }
 
 /**
