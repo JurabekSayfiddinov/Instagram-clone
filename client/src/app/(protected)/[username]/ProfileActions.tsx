@@ -13,7 +13,7 @@ interface ProfileActionsProps {
   isRestricted?: boolean
 }
 
-const actionClass = "min-h-[50px] w-full rounded-lg px-4 text-left text-[17px] hover:bg-white/5 md:rounded-none md:border-b md:border-black/10 md:text-center md:text-sm md:hover:bg-black/5"
+const actionClass = "min-h-[50px] w-full rounded-lg px-4 text-left text-[17px] enabled:hover:bg-white/5 md:rounded-none md:border-b md:border-white/10 md:text-center md:text-sm"
 const joinedMonthFormat = new Intl.DateTimeFormat("ru-RU", {
   month: "long",
   year: "numeric",
@@ -137,7 +137,7 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
         aria-label="Действия профиля"
         aria-haspopup="dialog"
         onClick={handleOpen}
-        className="absolute top-2 right-2 grid size-10 place-items-center rounded-lg hover:bg-white/5 md:static md:shrink-0 md:hover:bg-black/5"
+        className="absolute top-2 right-2 grid size-10 place-items-center rounded-lg hover:bg-white/5 md:static md:shrink-0"
       >
         <Ellipsis size={24} aria-hidden="true" className="rotate-90 md:rotate-0" />
       </button>
@@ -147,7 +147,7 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
         onCancel={(event) => {
           if (savingRestriction) event.preventDefault()
         }}
-        className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-full max-w-none overflow-auto rounded-t-[28px] bg-[#191e21] text-[#f5f5f5] backdrop:bg-black/60 md:inset-0 md:m-auto md:max-w-[400px] md:rounded-xl md:bg-white md:text-black"
+        className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-full max-w-none overflow-auto rounded-t-[28px] bg-[#191e21] text-[#f5f5f5] backdrop:bg-black/60 md:inset-0 md:m-auto md:max-w-[400px] md:rounded-xl"
       >
         <button
           type="button"
@@ -160,7 +160,7 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
         </button>
         {view !== "menu" ? (
           <div className="pb-6 md:pb-4">
-            <header className="relative grid min-h-14 place-items-center border-b border-white/10 px-14 md:border-black/10">
+            <header className="relative grid min-h-14 place-items-center border-b border-white/10 px-14">
               <button
                 ref={backButton}
                 type="button"
@@ -176,11 +176,11 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
             {view === "account" && joinedMonth && (
               <dl className="space-y-4 px-7 py-4 text-sm">
                 <div>
-                  <dt className="text-[#a8afb8] md:text-[#65676b]">Имя пользователя</dt>
+                  <dt className="text-[#a8afb8]">Имя пользователя</dt>
                   <dd className="break-words font-semibold">{username}</dd>
                 </div>
                 <div>
-                  <dt className="text-[#a8afb8] md:text-[#65676b]">Дата регистрации</dt>
+                  <dt className="text-[#a8afb8]">Дата регистрации</dt>
                   <dd className="font-semibold">
                     <time dateTime={joinedMonth}>
                       {joinedMonthFormat.format(new Date(`${joinedMonth}-01T00:00:00.000Z`))}
@@ -197,7 +197,7 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
                   width={240}
                   height={240}
                   unoptimized
-                  className="h-auto max-w-full rounded-lg [image-rendering:pixelated]"
+                  className="h-auto max-w-full rounded-lg bg-white [image-rendering:pixelated]"
                 />
                 <p className="max-w-full break-words text-sm font-semibold">{username}</p>
               </div>
@@ -237,6 +237,8 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
                 {restrictionTitle}
               </button>
             )}
+            <button type="button" disabled className={actionClass}>Заблокировать</button>
+            <button type="button" disabled className={`${actionClass} text-[#f36c82]`}>Пожаловаться</button>
             {joinedMonth && (
               <button
                 ref={accountButton}
@@ -250,6 +252,7 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
                 Об аккаунте
               </button>
             )}
+            <button type="button" disabled className={actionClass}>Скрыть мою историю</button>
             <button type="button" className={actionClass} onClick={handleCopy}>
               Скопировать URL профиля
             </button>
@@ -276,7 +279,7 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
           </div>
         )}
         <form method="dialog" className="hidden md:block">
-          <button disabled={savingRestriction} className="min-h-[50px] w-full text-sm hover:bg-black/5">Отмена</button>
+          <button disabled={savingRestriction} className="min-h-[50px] w-full text-sm hover:bg-white/5">Отмена</button>
         </form>
       </dialog>
     </>

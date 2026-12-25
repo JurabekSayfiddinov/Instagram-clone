@@ -4,11 +4,12 @@ import { Suspense, useEffect, useState } from "react"
 import { isAxiosError } from "axios"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowLeft, Camera, Grid3X3, Home, Search } from "lucide-react"
+import { ArrowLeft, AtSign, Bell, Bookmark, Camera, ContactRound, Grid3X3, Menu, Plus, Repeat2, Settings, SquarePlay, UserRoundPlus } from "lucide-react"
 import { useParams } from "next/navigation"
 import { useAuth } from "@/context/AuthProvider"
 import { api } from "@/lib/api"
 import type { Author, Post } from "@/types/post"
+import { FeedNavigation } from "@/components/feed/Feed"
 import ProfileAvatar from "./ProfileAvatar"
 import MutualFollowers from "./MutualFollowers"
 import ProfileActions from "./ProfileActions"
@@ -32,31 +33,29 @@ type GridResponse = {
 
 export default function ProfilePage() {
   return (
-    <div className="min-h-dvh bg-[#0c0f14] text-[#f5f5f5] md:bg-white md:text-black">
-      <nav aria-label="Main navigation" className="fixed inset-y-0 left-0 hidden w-[73px] flex-col items-center gap-5 border-r border-[#dbdbdb] pt-8 md:flex xl:w-[245px] xl:items-stretch xl:gap-1 xl:px-3 xl:pt-24">
-        <Link href="/" aria-label="Home" className="flex items-center gap-4 xl:min-h-[52px] xl:px-3">
-          <Home size={24} />
-          <span className="hidden text-sm xl:block">Home</span>
-        </Link>
-        <Link href="/search" aria-label="Search" className="flex items-center gap-4 xl:min-h-[52px] xl:px-3">
-          <Search size={24} />
-          <span className="hidden text-sm xl:block">Search</span>
-        </Link>
-      </nav>
-      <main className="md:ml-[73px] xl:ml-[245px]">
-        <div className="mx-auto max-w-[935px]">
-          <Suspense fallback={<p role="status" className="p-5">Загрузка…</p>}>
-            <ProfileRoute />
-          </Suspense>
-        </div>
-      </main>
+    <div className="min-h-dvh bg-[#0c1014] text-[#f5f5f5]">
+      <Suspense fallback={<p role="status" className="p-5">Загрузка…</p>}>
+        <ProfileRoute />
+      </Suspense>
     </div>
   )
 }
 
 function ProfileRoute() {
+  const { user } = useAuth()
   const { username } = useParams<{ username: string }>()
-  return <ProfileDetails key={username} username={username} />
+  const ownsProfile = user?.username === username
+
+  return (
+    <>
+      {user && <FeedNavigation user={user} active={ownsProfile ? "profile" : undefined} showMobile={ownsProfile} />}
+      <main className="pb-16 md:mx-[72px] md:pb-10">
+        <div className="mx-auto max-w-[1126px]">
+          <ProfileDetails key={username} username={username} />
+        </div>
+      </main>
+    </>
+  )
 }
 
 function ProfileDetails({ username }: { username: string }) {
@@ -66,6 +65,7 @@ function ProfileDetails({ username }: { username: string }) {
   const [followError, setFollowError] = useState("")
   const [saving, setSaving] = useState(false)
   const path = `/users/${encodeURIComponent(username)}`
+  const ownsProfile = Boolean(user && profile && user.id === profile.id)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -107,43 +107,70 @@ function ProfileDetails({ username }: { username: string }) {
 
   return (
     <div className="relative">
-      <header className="flex min-h-14 items-center gap-5 px-4 pr-14 md:hidden">
-        <Link href="/search" aria-label="Назад" className="-ml-2 grid size-10 shrink-0 place-items-center"><ArrowLeft size={24} /></Link>
-        <h1 className="min-w-0 truncate text-xl font-bold">{profile?.username ?? username}</h1>
+      <header className="flex min-h-14 items-center gap-3 px-3 md:hidden">
+        {ownsProfile ? (
+          <Link href="/posts/new" aria-label="Создать публикацию" className="grid size-10 shrink-0 place-items-center"><Plus size={25} /></Link>
+        ) : (
+          <Link href="/search" aria-label="Назад" className="grid size-10 shrink-0 place-items-center"><ArrowLeft size={24} /></Link>
+        )}
+        <h1 className={`min-w-0 flex-1 truncate text-xl font-bold ${ownsProfile ? "text-center" : ""}`}>{profile?.username ?? username}</h1>
+        {ownsProfile ? (
+          <>
+            <button type="button" disabled aria-label="Threads" className="grid size-9 place-items-center"><AtSign size={23} /></button>
+            <Link href="/settings/profile" aria-label="Настройки" className="grid size-9 place-items-center"><Menu size={24} /></Link>
+          </>
+        ) : (
+          <button type="button" disabled aria-label="Уведомления о публикациях" className="mr-9 grid size-9 place-items-center"><Bell size={22} /></button>
+        )}
       </header>
       {error && <p role="alert" className="p-5">{error}</p>}
       {!profile && !error && <p role="status" className="p-5">Загрузка…</p>}
       {profile && (
         <>
-          <section className="grid grid-cols-[72px_minmax(0,1fr)] items-center gap-x-5 gap-y-2 px-4 pt-3 pb-4 min-[380px]:grid-cols-[86px_minmax(0,1fr)] md:mx-auto md:max-w-3xl md:grid-cols-[150px_minmax(0,max-content)_minmax(8rem,1fr)] md:gap-x-6 md:gap-y-4 md:pt-10 md:pb-10 xl:max-w-none xl:grid-cols-[220px_minmax(0,max-content)_minmax(8rem,1fr)] xl:px-16">
-            <div className="col-start-1 row-span-2 row-start-1 md:row-span-4 md:row-start-1 md:w-[150px] md:self-start">
+          <section className="grid grid-cols-[72px_minmax(0,1fr)] items-center gap-x-5 gap-y-2 px-4 pt-3 pb-4 min-[380px]:grid-cols-[86px_minmax(0,1fr)] md:mx-auto md:max-w-[680px] md:grid-cols-[150px_minmax(0,1fr)] md:gap-x-7 md:gap-y-3 md:px-0 md:pt-[60px] md:pb-10">
+            <div className="relative col-start-1 row-span-2 row-start-1 md:row-span-3 md:row-start-1 md:w-[150px] md:self-start">
               <ProfileAvatar avatarUrl={profile.avatarUrl} />
+              {ownsProfile && (
+                <>
+                  <button type="button" disabled className="absolute -top-1 left-1/2 hidden -translate-x-1/2 rounded-xl bg-[#25292e] px-3 py-2 text-xs text-[#a8afb8] md:block">Заметка...</button>
+                  {!profile.avatarUrl && <Link href="/settings/profile" aria-label="Изменить аватар" className="absolute inset-0 m-auto hidden size-14 place-items-center rounded-full bg-[#25282d] md:grid"><Camera size={32} /></Link>}
+                </>
+              )}
             </div>
-            <h1 className="hidden min-w-0 truncate text-xl md:col-start-2 md:row-start-1 md:block">{profile.username}</h1>
+            <div className="hidden min-w-0 items-center gap-2 md:col-start-2 md:row-start-1 md:flex">
+              <h1 className="min-w-0 truncate text-2xl font-bold">{profile.username}</h1>
+              {ownsProfile && <Link href="/settings/profile" aria-label="Настройки" className="grid size-9 shrink-0 place-items-center"><Settings size={23} /></Link>}
+            </div>
             {profile.fullName && (
-              <p className="col-start-2 row-start-1 min-w-0 truncate text-sm font-semibold md:col-span-2 md:col-start-2 md:row-start-3 md:text-base">{profile.fullName}</p>
+              <p className="col-start-2 row-start-1 min-w-0 truncate text-sm font-semibold md:col-start-2 md:row-start-3 md:self-start md:text-base">{profile.fullName}</p>
             )}
-            <dl className={`col-start-2 flex flex-wrap justify-between gap-x-2 gap-y-1 leading-tight md:col-span-2 md:col-start-2 md:row-start-2 md:justify-start md:gap-x-8 ${profile.fullName ? "row-start-2" : "row-span-2 row-start-1 md:row-span-1"}`}>
+            <dl className={`col-start-2 flex flex-wrap justify-between gap-x-2 gap-y-1 leading-tight md:col-start-2 md:row-start-2 md:justify-start md:gap-x-4 ${profile.fullName ? "row-start-2" : "row-span-2 row-start-1 md:row-span-1"}`}>
               <ProfileStat label="публикации" count={profile.postsCount} />
               <ProfileStat label="подписчики" count={profile.followersCount} />
               <ProfileStat label="подписки" count={profile.followingCount} />
             </dl>
-            {profile.bio && <p className="col-span-2 mt-1 whitespace-pre-wrap break-words text-sm md:col-start-2 md:row-start-4 md:mt-0 md:text-base">{profile.bio}</p>}
+            {profile.bio && <p className="col-span-2 mt-1 whitespace-pre-wrap break-words text-sm md:col-span-1 md:col-start-2 md:mt-0">{profile.bio}</p>}
             {user && user.id !== profile.id && !!profile.mutualFollowersCount && !!profile.mutualFollowers?.length && (
-              <div className={`col-span-2 md:col-start-2 ${profile.bio ? "md:row-start-5" : "md:row-start-4"}`}>
+              <div className="col-span-2 md:col-span-1 md:col-start-2">
                 <MutualFollowers path={path} preview={profile.mutualFollowers} count={profile.mutualFollowersCount} />
               </div>
             )}
-            {user?.id === profile.id && (
-              <Link href="/settings/profile" className="col-span-2 mt-2 grid min-h-9 place-items-center rounded-lg bg-[#25282d] px-4 py-2 text-sm font-semibold md:col-span-1 md:col-start-3 md:row-start-1 md:mt-0 md:justify-self-start md:bg-[#efefef]">
-                Редактировать профиль
-              </Link>
+            {ownsProfile && (
+              <div className="col-span-2 mt-2 grid grid-cols-2 gap-2 md:mt-3">
+                <Link href="/settings/profile" className="grid min-h-9 place-items-center rounded-lg bg-[#25292e] px-2 text-center text-sm font-semibold md:min-h-11">Редактировать профиль</Link>
+                <button type="button" disabled className="min-h-9 rounded-lg bg-[#25292e] px-2 text-sm font-semibold md:min-h-11">
+                  <span className="md:hidden">Поделиться профилем</span>
+                  <span className="hidden md:inline">Посмотреть архив</span>
+                </button>
+              </div>
             )}
             {user && user.id !== profile.id && (
-              <div className="col-span-2 mt-2 flex items-center gap-2 md:col-span-1 md:col-start-3 md:row-start-1 md:mt-0 md:justify-self-start">
-                <button type="button" disabled={saving} onClick={handleFollow} className={`min-h-9 flex-1 rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-60 md:flex-none ${profile.isFollowing ? "bg-[#25282d] md:bg-[#efefef]" : "bg-[#4a5df9] text-white"}`}>
+              <div className="col-span-2 mt-2 flex items-center gap-2 md:mt-3">
+                <button type="button" disabled={saving} onClick={handleFollow} className={`min-h-9 flex-1 rounded-lg px-2 py-2 text-sm font-semibold disabled:opacity-60 md:min-h-11 ${profile.isFollowing ? "bg-[#25292e]" : "bg-[#4a5df9] text-white"}`}>
                   {profile.isFollowing ? "Подписки" : "Подписаться"}
                 </button>
+                <button type="button" disabled className="min-h-9 flex-1 rounded-lg bg-[#25292e] px-2 text-sm font-semibold md:min-h-11">Сообщение</button>
+                <button type="button" disabled aria-label="Похожие аккаунты" className="grid size-9 place-items-center rounded-lg bg-[#25292e] md:size-11"><UserRoundPlus size={21} /></button>
                 <ProfileActions
                   userId={profile.id}
                   username={profile.username}
@@ -154,7 +181,15 @@ function ProfileDetails({ username }: { username: string }) {
             )}
             {followError && <p role="alert" className="col-span-full text-sm md:col-start-2">{followError}</p>}
           </section>
-          <ProfileGrid path={path} />
+          {ownsProfile && (
+            <div className="mx-auto hidden max-w-[680px] pb-7 md:block">
+              <button type="button" disabled className="grid w-28 justify-items-center gap-2 text-xs font-semibold">
+                <span className="grid size-[84px] place-items-center rounded-full border-[3px] border-[#30353b] bg-[#191e22] text-[#73787e]"><Plus size={42} /></span>
+                Добавить
+              </button>
+            </div>
+          )}
+          <ProfileGrid path={path} ownsProfile={ownsProfile} />
         </>
       )}
     </div>
@@ -164,13 +199,13 @@ function ProfileDetails({ username }: { username: string }) {
 function ProfileStat({ label, count }: { label: string; count: number }) {
   return (
     <div className="flex flex-col md:flex-row md:items-baseline md:gap-1">
-      <dt className="text-[11px] text-[#c4c8ce] min-[380px]:text-xs md:text-sm md:text-[#262626]">{label}</dt>
+      <dt className="text-[11px] text-[#c4c8ce] min-[380px]:text-xs md:text-sm">{label}</dt>
       <dd className="order-first text-base font-semibold">{count.toLocaleString("ru-RU")}</dd>
     </div>
   )
 }
 
-function ProfileGrid({ path }: { path: string }) {
+function ProfileGrid({ path, ownsProfile }: { path: string; ownsProfile: boolean }) {
   const [grid, setGrid] = useState<GridResponse | null>(null)
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
@@ -207,24 +242,36 @@ function ProfileGrid({ path }: { path: string }) {
 
   return (
     <section aria-label="Публикации">
-      <div className="flex h-12 justify-center border-b border-[#25282d] md:border-t md:border-[#dbdbdb]">
-        <span className="grid w-12 place-items-center border-b-2 border-current md:border-b-0">
+      <div aria-label="Разделы профиля" className="mx-auto flex h-12 max-w-[780px] justify-around">
+        <span aria-label="Публикации" className="grid w-14 place-items-center border-b-2 border-current">
           <Grid3X3 size={23} aria-hidden="true" />
         </span>
+        <button type="button" disabled aria-label={ownsProfile ? "Сохранённое" : "Reels"} className="grid w-14 place-items-center text-[#a8afb8]">
+          {ownsProfile ? <Bookmark size={22} /> : <SquarePlay size={22} />}
+        </button>
+        <button type="button" disabled aria-label="Репосты" className="grid w-14 place-items-center text-[#a8afb8]"><Repeat2 size={23} /></button>
+        <button type="button" disabled aria-label="Отметки" className="grid w-14 place-items-center text-[#a8afb8]"><ContactRound size={23} /></button>
       </div>
+      <div className="border-t border-[#25282d]" />
       {error && <p role="alert" className="p-4">{error}</p>}
       {!grid && !error && <p role="status" className="p-4">Загрузка публикаций…</p>}
       {grid?.data.length === 0 && (
         <div className="grid justify-items-center gap-4 px-4 py-20">
           <div className="grid size-16 place-items-center rounded-full border"><Camera size={32} aria-hidden="true" /></div>
-          <h2 className="text-center text-2xl font-bold">Пока нет публикаций</h2>
+          <h2 className="text-center text-2xl font-bold">{ownsProfile ? "Поделиться фото" : "Пока нет публикаций"}</h2>
+          {ownsProfile && (
+            <>
+              <p className="max-w-xs text-center text-sm">Фото, которыми вы делитесь, будут показываться в вашем профиле.</p>
+              <Link href="/posts/new" className="text-center text-sm font-semibold text-[#8da4ff]">Поделитесь своим первым фото</Link>
+            </>
+          )}
         </div>
       )}
       {grid && grid.data.length > 0 && (
         <ul className="grid grid-cols-3 gap-0.5 md:gap-1">
           {grid.data.map((el) => (
             <li key={el.id}>
-              <Link href={`/posts/${el.id}`} className="relative block aspect-[3/4] bg-[#25282d] md:aspect-square md:bg-[#efefef]">
+              <Link href={`/posts/${el.id}`} className="relative block aspect-[3/4] bg-[#25282d] md:aspect-square">
                 <Image src={el.imageUrl} alt={el.caption ?? "Публикация"} fill unoptimized className="object-cover" />
               </Link>
             </li>

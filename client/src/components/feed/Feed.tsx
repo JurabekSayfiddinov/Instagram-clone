@@ -37,38 +37,7 @@ export default function Feed({ searchPreview = false }: { searchPreview?: boolea
             <UnavailableIcon label="Уведомления"><Heart size={25} /></UnavailableIcon>
           </header>
       )}
-      <nav aria-label="Основная навигация" className="fixed inset-x-0 bottom-0 z-10 flex min-h-13 items-center justify-around border-t border-[#26292e] bg-[#0c1014] pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-[72px] md:flex-col md:justify-start md:gap-3 md:border-0 md:pt-7 md:pb-6">
-        <Link href="/" aria-label="Moments" className={`${navLink} hidden md:grid`}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <rect x="2.5" y="2.5" width="19" height="19" rx="5" stroke="currentColor" strokeWidth="2" />
-            <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="2" />
-            <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" />
-          </svg>
-        </Link>
-        <Link href="/" aria-current={searchPreview ? undefined : "page"} aria-label="Главная" className={navLink}>
-          <House size={26} className={searchPreview ? undefined : "fill-current [&>path:first-child]:fill-[#0c1014]"} />
-        </Link>
-        <UnavailableIcon label="Reels"><SquarePlay size={24} /></UnavailableIcon>
-        <UnavailableIcon label="Сообщения"><Send size={24} /></UnavailableIcon>
-        <Link href="/search" aria-label="Поиск" aria-current={searchPreview ? "page" : undefined} className={`${navLink} aria-[current=page]:bg-white/10`}><Search size={25} /></Link>
-        <UnavailableIcon label="Уведомления" className="hidden md:grid"><Heart size={24} /></UnavailableIcon>
-        <UnavailableIcon label="Статистика" className="hidden md:grid">
-          <span className="grid size-6 place-items-center rounded-md border-2 border-current"><ChartNoAxesColumnIncreasing size={15} /></span>
-        </UnavailableIcon>
-        <Link href={profileHref} aria-label="Профиль" className={navLink}>
-          <span className={`${styles.accountAvatar} grid size-7 place-items-center overflow-hidden rounded-full [&>*]:size-7 [&>*]:text-xs`}><Avatar author={user} /></span>
-        </Link>
-        <UnavailableIcon label="Медиа" className="mt-auto hidden md:grid"><Images size={24} /></UnavailableIcon>
-        <UnavailableIcon label="Прямой эфир" className="hidden md:grid"><Radio size={24} /></UnavailableIcon>
-        <AccountMenu />
-      </nav>
-      <button type="button" disabled aria-label="Сообщения" className="fixed right-8 bottom-8 z-10 hidden h-14 items-center gap-3 rounded-full border border-[#323438] bg-[#212328] px-4 text-base font-bold lg:flex">
-        <Send size={23} />
-        Сообщения
-        <span aria-hidden="true" className="ml-3 flex -space-x-1">
-          {placeholders.slice(0, 3).map((item) => <span key={item} className={styles.messageAvatar}><UserRound size={16} /></span>)}
-        </span>
-      </button>
+      <FeedNavigation user={user} active={searchPreview ? "search" : "feed"} />
       <Content inert={searchPreview} className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:ml-[72px] md:px-6 md:pt-5 md:pb-10">
         <div className={styles.layout}>
           <div className="min-w-0">
@@ -82,6 +51,47 @@ export default function Feed({ searchPreview = false }: { searchPreview?: boolea
         </div>
       </Content>
     </div>
+  )
+}
+
+export function FeedNavigation({ user, active, showMobile = true }: { user: Author; active?: "feed" | "search" | "profile"; showMobile?: boolean }) {
+  const profileHref = `/${encodeURIComponent(user.username)}`
+
+  return (
+    <>
+      <nav aria-label="Основная навигация" className={`fixed inset-x-0 bottom-0 z-10 min-h-13 items-center justify-around border-t border-[#26292e] bg-[#0c1014] pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:flex md:w-[72px] md:flex-col md:justify-start md:gap-3 md:border-0 md:pt-7 md:pb-6 ${showMobile ? "flex" : "hidden"}`}>
+        <Link href="/" aria-label="Moments" className={`${navLink} hidden md:grid`}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5" stroke="currentColor" strokeWidth="2" />
+            <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="2" />
+            <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" />
+          </svg>
+        </Link>
+        <Link href="/" aria-current={active === "feed" ? "page" : undefined} aria-label="Главная" className={navLink}>
+          <House size={26} className={active === "feed" ? "fill-current [&>path:first-child]:fill-[#0c1014]" : undefined} />
+        </Link>
+        <UnavailableIcon label="Reels"><SquarePlay size={24} /></UnavailableIcon>
+        <UnavailableIcon label="Сообщения"><Send size={24} /></UnavailableIcon>
+        <Link href="/search" aria-label="Поиск" aria-current={active === "search" ? "page" : undefined} className={`${navLink} aria-[current=page]:bg-white/10`}><Search size={25} /></Link>
+        <UnavailableIcon label="Уведомления" className="hidden md:grid"><Heart size={24} /></UnavailableIcon>
+        <UnavailableIcon label="Статистика" className="hidden md:grid">
+          <span className="grid size-6 place-items-center rounded-md border-2 border-current"><ChartNoAxesColumnIncreasing size={15} /></span>
+        </UnavailableIcon>
+        <Link href={profileHref} aria-label="Профиль" aria-current={active === "profile" ? "page" : undefined} className={`${navLink} aria-[current=page]:[&>span]:ring-1 aria-[current=page]:[&>span]:ring-white`}>
+          <span className={`${styles.accountAvatar} grid size-7 place-items-center overflow-hidden rounded-full [&>*]:size-7 [&>*]:text-xs`}><Avatar author={user} /></span>
+        </Link>
+        <UnavailableIcon label="Медиа" className="mt-auto hidden md:grid"><Images size={24} /></UnavailableIcon>
+        <UnavailableIcon label="Прямой эфир" className="hidden md:grid"><Radio size={24} /></UnavailableIcon>
+        <AccountMenu />
+      </nav>
+      <button type="button" disabled aria-label="Сообщения" className="fixed right-8 bottom-8 z-10 hidden h-14 items-center gap-3 rounded-full border border-[#323438] bg-[#212328] px-4 text-base font-bold lg:flex">
+        <Send size={23} />
+        Сообщения
+        <span aria-hidden="true" className="ml-3 flex -space-x-1">
+          {placeholders.slice(0, 3).map((item) => <span key={item} className={styles.messageAvatar}><UserRound size={16} /></span>)}
+        </span>
+      </button>
+    </>
   )
 }
 

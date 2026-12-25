@@ -81,7 +81,7 @@ export default function MutualFollowers({ path, preview, count }: MutualFollower
       >
         <span aria-hidden="true" className="flex shrink-0 -space-x-2">
           {preview.map((author) => (
-            <span key={author.id} className="w-7 rounded-full ring-2 ring-[#0c0f14] md:ring-white [&_svg]:size-4">
+            <span key={author.id} className="w-7 rounded-full ring-2 ring-[#0c1014] [&_svg]:size-4">
               <ProfileAvatar avatarUrl={author.avatarUrl} />
             </span>
           ))}
@@ -96,10 +96,10 @@ export default function MutualFollowers({ path, preview, count }: MutualFollower
         ref={dialog}
         aria-labelledby="mutual-followers-heading"
         onClose={() => request.current?.abort()}
-        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-[#0c0f14] text-[#f5f5f5] backdrop:bg-black/55 md:m-auto md:h-auto md:max-h-[75vh] md:max-w-md md:rounded-xl md:bg-white md:text-black"
+        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-[#0c1014] text-[#f5f5f5] backdrop:bg-black/55 md:m-auto md:h-auto md:max-h-[75vh] md:max-w-md md:rounded-xl md:bg-[#191e21]"
       >
         <div className="flex h-full min-h-0 flex-col md:max-h-[75vh]">
-          <header className="relative grid min-h-14 shrink-0 place-items-center border-b border-white/10 px-14 md:border-black/10">
+          <header className="relative grid min-h-14 shrink-0 place-items-center border-b border-white/10 px-14">
             <button
               type="button"
               aria-label="Закрыть"
@@ -118,12 +118,12 @@ export default function MutualFollowers({ path, preview, count }: MutualFollower
                   <Link
                     href={`/${encodeURIComponent(author.username)}`}
                     onClick={() => dialog.current?.close()}
-                    className="flex min-h-14 items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-white/5 md:hover:bg-black/5"
+                    className="flex min-h-14 items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-white/5"
                   >
                     <span className="w-10 shrink-0 [&_svg]:size-6"><ProfileAvatar avatarUrl={author.avatarUrl} /></span>
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold">{author.username}</span>
-                      {author.fullName && <span className="block truncate text-sm text-[#a8afb8] md:text-[#65676b]">{author.fullName}</span>}
+                      {author.fullName && <span className="block truncate text-sm text-[#a8afb8]">{author.fullName}</span>}
                     </span>
                   </Link>
                 </li>
