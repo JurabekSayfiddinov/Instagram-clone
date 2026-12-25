@@ -1,7 +1,9 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import Image from "next/image"
 import { ArrowLeft, Ellipsis } from "lucide-react"
+import qrcode from "qrcode-generator"
 
 interface ProfileActionsProps {
   username: string
@@ -14,12 +16,20 @@ const joinedMonthFormat = new Intl.DateTimeFormat("ru-RU", {
   year: "numeric",
   timeZone: "UTC",
 })
+const titles = {
+  menu: "Действия профиля",
+  account: "Об аккаунте",
+  qr: "QR-код",
+}
 
 export default function ProfileActions({ username, joinedMonth }: ProfileActionsProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const accountButton = useRef<HTMLButtonElement>(null)
+  const qrButton = useRef<HTMLButtonElement>(null)
+  const selectedAction = useRef<"account" | "qr" | null>(null)
   const backButton = useRef<HTMLButtonElement>(null)
-  const [showAccount, setShowAccount] = useState(false)
+  const [view, setView] = useState<keyof typeof titles>("menu")
+  const [qrImage, setQrImage] = useState("")
   const [link, setLink] = useState("")
   const [copied, setCopied] = useState(false)
   const [copyError, setCopyError] = useState(false)
@@ -31,12 +41,17 @@ export default function ProfileActions({ username, joinedMonth }: ProfileActions
 
   useEffect(() => {
     if (!dialog.current?.open) return
-    if (showAccount) backButton.current?.focus()
-    else accountButton.current?.focus()
-  }, [showAccount])
+    if (view !== "menu") {
+      backButton.current?.focus()
+      return
+    }
+    if (selectedAction.current === "account") accountButton.current?.focus()
+    if (selectedAction.current === "qr") qrButton.current?.focus()
+  }, [view])
 
   function handleOpen() {
-    setShowAccount(false)
+    selectedAction.current = null
+    setView("menu")
     setLink("")
     setCopied(false)
     setCopyError(false)
@@ -45,6 +60,16 @@ export default function ProfileActions({ username, joinedMonth }: ProfileActions
 
   function profileUrl() {
     return new URL(`/${encodeURIComponent(username)}`, window.location.origin).href
+  }
+
+  function handleShowQr() {
+    const code = qrcode(0, "M")
+    code.addData(profileUrl())
+    code.make()
+
+    selectedAction.current = "qr"
+    setQrImage(code.createDataURL(6, 24))
+    setView("qr")
   }
 
   async function handleCopy() {
@@ -89,7 +114,7 @@ export default function ProfileActions({ username, joinedMonth }: ProfileActions
       </button>
       <dialog
         ref={dialog}
-        aria-label={showAccount ? "Об аккаунте" : "Действия профиля"}
+        aria-label={titles[view]}
         className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-full max-w-none overflow-auto rounded-t-[28px] bg-[#191e21] text-[#f5f5f5] backdrop:bg-black/60 md:inset-0 md:m-auto md:max-w-[400px] md:rounded-xl md:bg-white md:text-black"
       >
         <button
@@ -100,39 +125,62 @@ export default function ProfileActions({ username, joinedMonth }: ProfileActions
         >
           <span aria-hidden="true" className="h-[3px] w-9 rounded-full bg-[#a8afb8]" />
         </button>
-        {showAccount && joinedMonth ? (
+        {view !== "menu" ? (
           <div className="pb-6 md:pb-4">
             <header className="relative grid min-h-14 place-items-center border-b border-white/10 px-14 md:border-black/10">
               <button
                 ref={backButton}
                 type="button"
                 aria-label="Назад"
-                onClick={() => setShowAccount(false)}
+                onClick={() => setView("menu")}
                 className="absolute inset-y-0 left-2 my-auto grid size-10 place-items-center"
               >
                 <ArrowLeft size={22} aria-hidden="true" />
               </button>
-              <h2 className="text-base font-semibold">Об аккаунте</h2>
+              <h2 className="text-base font-semibold">{titles[view]}</h2>
             </header>
-            <dl className="space-y-4 px-7 py-4 text-sm">
-              <div>
-                <dt className="text-[#a8afb8] md:text-[#65676b]">Имя пользователя</dt>
-                <dd className="break-words font-semibold">{username}</dd>
+            {view === "account" && joinedMonth && (
+              <dl className="space-y-4 px-7 py-4 text-sm">
+                <div>
+                  <dt className="text-[#a8afb8] md:text-[#65676b]">Имя пользователя</dt>
+                  <dd className="break-words font-semibold">{username}</dd>
+                </div>
+                <div>
+                  <dt className="text-[#a8afb8] md:text-[#65676b]">Дата регистрации</dt>
+                  <dd className="font-semibold">
+                    <time dateTime={joinedMonth}>
+                      {joinedMonthFormat.format(new Date(`${joinedMonth}-01T00:00:00.000Z`))}
+                    </time>
+                  </dd>
+                </div>
+              </dl>
+            )}
+            {view === "qr" && (
+              <div className="grid justify-items-center gap-2 px-6 pt-5 text-center">
+                <Image
+                  src={qrImage}
+                  alt={`QR-код профиля ${username}`}
+                  width={240}
+                  height={240}
+                  unoptimized
+                  className="h-auto max-w-full rounded-lg [image-rendering:pixelated]"
+                />
+                <p className="max-w-full break-words text-sm font-semibold">{username}</p>
               </div>
-              <div>
-                <dt className="text-[#a8afb8] md:text-[#65676b]">Дата регистрации</dt>
-                <dd className="font-semibold">
-                  <time dateTime={joinedMonth}>
-                    {joinedMonthFormat.format(new Date(`${joinedMonth}-01T00:00:00.000Z`))}
-                  </time>
-                </dd>
-              </div>
-            </dl>
+            )}
           </div>
         ) : (
           <div className="px-5 pb-6 md:p-0">
             {joinedMonth && (
-              <button ref={accountButton} type="button" className={actionClass} onClick={() => setShowAccount(true)}>
+              <button
+                ref={accountButton}
+                type="button"
+                className={actionClass}
+                onClick={() => {
+                  selectedAction.current = "account"
+                  setView("account")
+                }}
+              >
                 Об аккаунте
               </button>
             )}
@@ -141,6 +189,9 @@ export default function ProfileActions({ username, joinedMonth }: ProfileActions
             </button>
             <button type="button" className={actionClass} onClick={handleShare}>
               Поделиться этим профилем
+            </button>
+            <button ref={qrButton} type="button" className={actionClass} onClick={handleShowQr}>
+              QR-код
             </button>
             {link && (
               <div className="px-4 pb-2 pt-3">
