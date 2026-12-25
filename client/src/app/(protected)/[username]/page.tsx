@@ -11,7 +11,7 @@ import type { Author, Post } from "@/types/post"
 import { FeedNavigation } from "@/components/feed/Feed"
 import Recommendations from "@/components/feed/Recommendations"
 import PostThumbnail from "@/components/posts/PostThumbnail"
-import ProfileAvatar from "./ProfileAvatar"
+import ProfileStory from "./ProfileStory"
 import MutualFollowers from "./MutualFollowers"
 import ProfileActions from "./ProfileActions"
 import ProfileHighlights from "./ProfileHighlights"
@@ -179,11 +179,10 @@ function ProfileDetails({ username }: { username: string }) {
         <>
           <section className="grid grid-cols-[72px_minmax(0,1fr)] items-center gap-x-5 gap-y-2 px-4 pt-3 pb-4 min-[380px]:grid-cols-[86px_minmax(0,1fr)] md:mx-auto md:max-w-[680px] md:grid-cols-[150px_minmax(0,1fr)] md:gap-x-7 md:gap-y-3 md:px-0 md:pt-[60px] md:pb-10">
             <div className="relative col-start-1 row-span-2 row-start-1 md:row-span-3 md:row-start-1 md:w-[150px] md:self-start">
-              <ProfileAvatar avatarUrl={profile.avatarUrl} />
+              {user && <ProfileStory username={profile.username} avatarUrl={profile.avatarUrl} viewerId={user.id} ownsProfile={ownsProfile} />}
               {ownsProfile && (
                 <>
                   <button type="button" disabled className="absolute -top-1 left-1/2 hidden -translate-x-1/2 rounded-xl bg-[#25292e] px-3 py-2 text-xs text-[#a8afb8] md:block">Заметка...</button>
-                  {!profile.avatarUrl && <Link href="/settings/profile" aria-label="Изменить аватар" className="absolute inset-0 m-auto hidden size-14 place-items-center rounded-full bg-[#25282d] md:grid"><Camera size={32} /></Link>}
                 </>
               )}
             </div>

@@ -34,6 +34,9 @@ test("moment uploads, audience rules, media authorization and expiry", async () 
   assert.deepEqual((await send("GET", "/moments", follower.id)).body.data.map(({ kind }: { kind: string }) => kind), ["story"])
   assert.equal((await send("GET", "/moments", friend.id)).body.data.length, 2)
   assert.deepEqual((await send("GET", "/moments", stranger.id)).body.data, [])
+  const profileStories = "/moments?username=" + author.username
+  assert.deepEqual((await send("GET", profileStories, friend.id)).body.data.map(({ id }: { id: string }) => id), [story.body.data.id])
+  assert.deepEqual((await send("GET", profileStories, stranger.id)).body.data, [])
   assert.equal((await send("GET", "/moments/" + instant.body.data.id + "/media", follower.id)).status, 404)
   assert.equal((await send("DELETE", "/moments/" + story.body.data.id, stranger.id)).status, 404)
 
@@ -52,6 +55,7 @@ test("moment uploads, audience rules, media authorization and expiry", async () 
   }
 
   await prisma.moment.update({ where: { id: story.body.data.id }, data: { expiresAt: new Date(0) } })
+  assert.deepEqual((await send("GET", profileStories, author.id)).body.data, [])
   assert.equal((await send("GET", "/moments/" + story.body.data.id + "/media", friend.id)).status, 404)
   assert.deepEqual((await send("GET", "/moments", follower.id)).body.data, [])
   await send("PUT", "/users/" + friend.id + "/block", author.id)

@@ -136,5 +136,5 @@ export default function ProfileHighlights({ username, owner }: { username: strin
 
 function StoryMedia({ story, src, viewing = false }: { story: Story; src: string; viewing?: boolean }) {
   const style = viewing ? "size-full object-contain" : "size-full object-cover"
-  return story.mimeType.startsWith("video/") ? <video src={src} className={style} preload="metadata" muted={!viewing} controls={viewing} autoPlay={viewing} playsInline /> : <Image src={src} alt="История" fill unoptimized className={style} />
+  return story.mimeType.startsWith("video/") ? <video src={src} crossOrigin="use-credentials" className={style} preload="metadata" muted={!viewing} controls={viewing} autoPlay={viewing} playsInline /> : <Image src={src} crossOrigin="use-credentials" alt="История" fill unoptimized className={style} />
 }

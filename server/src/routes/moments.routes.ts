@@ -40,8 +40,11 @@ router.use(authMiddleware, (req, res, next) => {
 })
 
 router.get("/", async (req, res) => {
+  const username = typeof req.query.username === "string" ? req.query.username : undefined
   const rows = await prisma.moment.findMany({
-    where: visibleTo(req.userId!),
+    where: username
+      ? { AND: [visibleTo(req.userId!), { kind: "story", user: { username } }] }
+      : visibleTo(req.userId!),
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     select: metadata,
     take: 100,
