@@ -18,6 +18,7 @@ export const getPostSelect = (userId: string) => {
     id: true,
     imageUrl: true,
     videoUrl: true,
+    isReel: true,
     caption: true,
     createdAt: true,
     updatedAt: true,
@@ -44,6 +45,7 @@ export const formatPost = (post: PostData) => {
     id: post.id,
     imageUrl: post.imageUrl,
     videoUrl: post.videoUrl,
+    isReel: post.isReel,
     caption: post.caption,
     createdAt: post.createdAt,
     updatedAt: post.updatedAt,
@@ -77,13 +79,14 @@ export const createPost = async (
   userId: string,
   image: Buffer,
   caption?: string,
-  isVideo = false
+  isVideo = false,
+  isReel = isVideo,
 ) => {
-  const media = await uploadMedia(image, isVideo ? "instagram-clone/reels" : undefined, isVideo);
+  const media = await uploadMedia(image, isReel ? "instagram-clone/reels" : undefined, isVideo);
 
   try {
     const post = await prisma.post.create({
-      data: { ...media, caption: caption || null, userId },
+      data: { ...media, isReel, caption: caption || null, userId },
       select: getPostSelect(userId),
     });
 

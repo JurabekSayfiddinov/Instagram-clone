@@ -5,7 +5,7 @@ import { cleanDatabase, createPost, createUser, send, stop } from "./helpers.js"
 beforeEach(cleanDatabase)
 after(stop)
 
-test("reels use post interactions and only videos appear in the reels feed", async () => {
+test("reels use post interactions and regular video posts stay out of the Reels feed", async () => {
   const author = await createUser("reel_author")
   const viewer = await createUser("reel_viewer")
   await createPost(author.id)
@@ -14,13 +14,21 @@ test("reels use post interactions and only videos appear in the reels feed", asy
   const created = await send("POST", "/posts/reels", author.id, video)
   assert.equal(created.status, 201)
   assert.ok(created.body.data.videoUrl)
+  assert.equal(created.body.data.isReel, true)
   const id = created.body.data.id
+  const regular = await send("POST", "/posts/videos", author.id, video)
+  assert.equal(regular.status, 201)
+  assert.ok(regular.body.data.videoUrl)
+  assert.equal(regular.body.data.isReel, false)
 
   assert.equal((await send("GET", "/posts", viewer.id)).body.data.length, 0)
-  assert.equal((await send("GET", "/posts/discover", viewer.id)).body.data.length, 2)
+  const discovered = (await send("GET", "/posts/discover", viewer.id)).body.data
+  assert.equal(discovered.length, 3)
+  assert.ok(discovered.some((post: { id: string }) => post.id === regular.body.data.id))
   assert.deepEqual((await send("GET", "/posts/reels", viewer.id)).body.data.map((post: { id: string }) => post.id), [id])
   assert.equal((await send("GET", "/posts/reels?tab=friends", viewer.id)).body.data.length, 0)
   assert.equal((await send("GET", "/users/reel_author/posts?media=reels", viewer.id)).body.data.length, 1)
+  assert.equal((await send("GET", "/users/reel_author/posts", viewer.id)).body.data.length, 3)
   await send("POST", `/users/${author.id}/follow`, viewer.id)
   assert.equal((await send("GET", "/posts/reels?tab=friends", viewer.id)).body.data[0].followingAuthor, true)
   assert.equal((await send("PUT", `/posts/${id}/saved`, viewer.id)).status, 204)

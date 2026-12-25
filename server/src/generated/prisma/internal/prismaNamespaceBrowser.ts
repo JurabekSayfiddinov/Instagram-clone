@@ -116,6 +116,7 @@ export const PostScalarFieldEnum = {
   imageUrl: 'imageUrl',
   imagePublicId: 'imagePublicId',
   videoUrl: 'videoUrl',
+  isReel: 'isReel',
   caption: 'caption',
   userId: 'userId',
   createdAt: 'createdAt',

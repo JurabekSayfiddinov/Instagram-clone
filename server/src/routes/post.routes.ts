@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   createPost,
   createReel,
+  createVideoPost,
   getPost,
   updatePost,
   deletePost,
@@ -35,6 +36,7 @@ router.get("/", validatePagination, getFeed);
 router.get("/discover", validatePagination, getDiscover);
 router.get("/reels", validatePagination, getReels);
 router.post("/reels", uploadReel, validateCreatePost, createReel);
+router.post("/videos", uploadReel, validateCreatePost, createVideoPost);
 router.get("/saved", validatePagination, getSavedPosts);
 router.post("/", uploadImage, validateCreatePost, createPost);
 router.get("/:postId", validatePostId, getPost);

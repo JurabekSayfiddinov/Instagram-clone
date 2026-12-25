@@ -55,6 +55,7 @@ model Post {
   imageUrl      String
   imagePublicId String
   videoUrl      String?
+  isReel        Boolean  @default(false)
   caption       String?
   userId        String
   createdAt     DateTime @default(now())

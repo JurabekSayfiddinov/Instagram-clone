@@ -345,7 +345,7 @@ function CameraScreen({ initialMode }: { initialMode: Mode }) {
         router.replace("/")
         return
       }
-      const post = await createPost(file, caption)
+      const post = await createPost(file, caption, mode === "reel")
       router.replace("/posts/" + post.id)
     } catch (reason) {
       setError(getErrorMessage(reason))

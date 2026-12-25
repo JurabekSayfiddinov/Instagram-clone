@@ -10,11 +10,13 @@ import type { Post } from "@/types/post";
 
 type Props = {
   onCreated: (post: Post) => void;
+  reel?: boolean;
 };
 
 const allowedTypes = ["image/jpeg", "image/png", "image/webp", "video/mp4"];
 
-export default function CreatePostForm({ onCreated }: Props) {
+export default function CreatePostForm({ onCreated, reel = false }: Props) {
+  const mediaTypes = reel ? ["video/mp4"] : allowedTypes;
   const [image, setImage] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
   const [caption, setCaption] = useState("");
@@ -34,8 +36,8 @@ export default function CreatePostForm({ onCreated }: Props) {
       return;
     }
 
-    if (!allowedTypes.includes(file.type)) {
-      setError("Выбери JPEG, PNG, WEBP или MP4.");
+    if (!mediaTypes.includes(file.type)) {
+      setError(reel ? "Для Reels выберите MP4." : "Выбери JPEG, PNG, WEBP или MP4.");
       return;
     }
 
@@ -66,7 +68,7 @@ export default function CreatePostForm({ onCreated }: Props) {
     setError("");
 
     try {
-      const post = await createPost(image, caption);
+      const post = await createPost(image, caption, reel);
       onCreated(post);
     } catch (error) {
       setError(getErrorMessage(error));
@@ -79,7 +81,7 @@ export default function CreatePostForm({ onCreated }: Props) {
     <form onSubmit={handleSubmit} className="mx-auto w-full md:max-w-[760px] overflow-hidden bg-[#181c20] text-white md:rounded-2xl">
       <header className="relative grid min-h-14 place-items-center border-b border-white/10 px-24 md:min-h-14">
         <Link href="/" aria-label="Назад" className="absolute left-2 grid size-10 place-items-center md:hidden"><ArrowLeft size={24} /></Link>
-        <h1 className="text-center text-base font-semibold">Создание публикации</h1>
+        <h1 className="text-center text-base font-semibold">{reel ? "Создание Reel" : "Создание публикации"}</h1>
         {image && (
           <button type="submit" disabled={isLoading} className="absolute inset-y-0 right-2 px-2 text-sm font-semibold text-[#8da4ff] disabled:opacity-50">
             {isLoading ? "Загрузка…" : "Поделиться"}
@@ -98,11 +100,11 @@ export default function CreatePostForm({ onCreated }: Props) {
               <Images size={52} strokeWidth={1.35} />
               <SquarePlay size={42} strokeWidth={1.35} className="absolute right-0 bottom-0 bg-[#181c20]" />
             </span>
-            <span className="text-lg">Перетащите фото или видео сюда</span>
+            <span className="text-lg">{reel ? "Перетащите видео сюда" : "Перетащите фото или видео сюда"}</span>
           </>
         )}
         <span className="rounded-lg bg-[#4a5df9] px-4 py-2 text-sm font-semibold">{image ? "Выбрать другой файл" : "Выбрать на компьютере"}</span>
-        <input type="file" accept={allowedTypes.join(",")} onChange={(event) => selectImage(event.target.files?.[0])} disabled={isLoading} className="sr-only" />
+        <input type="file" accept={mediaTypes.join(",")} onChange={(event) => selectImage(event.target.files?.[0])} disabled={isLoading} className="sr-only" />
       </label>
 
       {image && (

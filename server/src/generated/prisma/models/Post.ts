@@ -29,6 +29,7 @@ export type PostMinAggregateOutputType = {
   imageUrl: string | null
   imagePublicId: string | null
   videoUrl: string | null
+  isReel: boolean | null
   caption: string | null
   userId: string | null
   createdAt: Date | null
@@ -40,6 +41,7 @@ export type PostMaxAggregateOutputType = {
   imageUrl: string | null
   imagePublicId: string | null
   videoUrl: string | null
+  isReel: boolean | null
   caption: string | null
   userId: string | null
   createdAt: Date | null
@@ -51,6 +53,7 @@ export type PostCountAggregateOutputType = {
   imageUrl: number
   imagePublicId: number
   videoUrl: number
+  isReel: number
   caption: number
   userId: number
   createdAt: number
@@ -64,6 +67,7 @@ export type PostMinAggregateInputType = {
   imageUrl?: true
   imagePublicId?: true
   videoUrl?: true
+  isReel?: true
   caption?: true
   userId?: true
   createdAt?: true
@@ -75,6 +79,7 @@ export type PostMaxAggregateInputType = {
   imageUrl?: true
   imagePublicId?: true
   videoUrl?: true
+  isReel?: true
   caption?: true
   userId?: true
   createdAt?: true
@@ -86,6 +91,7 @@ export type PostCountAggregateInputType = {
   imageUrl?: true
   imagePublicId?: true
   videoUrl?: true
+  isReel?: true
   caption?: true
   userId?: true
   createdAt?: true
@@ -170,6 +176,7 @@ export type PostGroupByOutputType = {
   imageUrl: string
   imagePublicId: string
   videoUrl: string | null
+  isReel: boolean
   caption: string | null
   userId: string
   createdAt: Date
@@ -202,6 +209,7 @@ export type PostWhereInput = {
   imageUrl?: Prisma.StringFilter<"Post"> | string
   imagePublicId?: Prisma.StringFilter<"Post"> | string
   videoUrl?: Prisma.StringNullableFilter<"Post"> | string | null
+  isReel?: Prisma.BoolFilter<"Post"> | boolean
   caption?: Prisma.StringNullableFilter<"Post"> | string | null
   userId?: Prisma.StringFilter<"Post"> | string
   createdAt?: Prisma.DateTimeFilter<"Post"> | Date | string
@@ -219,6 +227,7 @@ export type PostOrderByWithRelationInput = {
   imageUrl?: Prisma.SortOrder
   imagePublicId?: Prisma.SortOrder
   videoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  isReel?: Prisma.SortOrder
   caption?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -239,6 +248,7 @@ export type PostWhereUniqueInput = Prisma.AtLeast<{
   imageUrl?: Prisma.StringFilter<"Post"> | string
   imagePublicId?: Prisma.StringFilter<"Post"> | string
   videoUrl?: Prisma.StringNullableFilter<"Post"> | string | null
+  isReel?: Prisma.BoolFilter<"Post"> | boolean
   caption?: Prisma.StringNullableFilter<"Post"> | string | null
   userId?: Prisma.StringFilter<"Post"> | string
   createdAt?: Prisma.DateTimeFilter<"Post"> | Date | string
@@ -256,6 +266,7 @@ export type PostOrderByWithAggregationInput = {
   imageUrl?: Prisma.SortOrder
   imagePublicId?: Prisma.SortOrder
   videoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  isReel?: Prisma.SortOrder
   caption?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -273,6 +284,7 @@ export type PostScalarWhereWithAggregatesInput = {
   imageUrl?: Prisma.StringWithAggregatesFilter<"Post"> | string
   imagePublicId?: Prisma.StringWithAggregatesFilter<"Post"> | string
   videoUrl?: Prisma.StringNullableWithAggregatesFilter<"Post"> | string | null
+  isReel?: Prisma.BoolWithAggregatesFilter<"Post"> | boolean
   caption?: Prisma.StringNullableWithAggregatesFilter<"Post"> | string | null
   userId?: Prisma.StringWithAggregatesFilter<"Post"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Post"> | Date | string
@@ -284,6 +296,7 @@ export type PostCreateInput = {
   imageUrl: string
   imagePublicId: string
   videoUrl?: string | null
+  isReel?: boolean
   caption?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -300,6 +313,7 @@ export type PostUncheckedCreateInput = {
   imageUrl: string
   imagePublicId: string
   videoUrl?: string | null
+  isReel?: boolean
   caption?: string | null
   userId: string
   createdAt?: Date | string
@@ -316,6 +330,7 @@ export type PostUpdateInput = {
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
   imagePublicId?: Prisma.StringFieldUpdateOperationsInput | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReel?: Prisma.BoolFieldUpdateOperationsInput | boolean
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -332,6 +347,7 @@ export type PostUncheckedUpdateInput = {
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
   imagePublicId?: Prisma.StringFieldUpdateOperationsInput | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReel?: Prisma.BoolFieldUpdateOperationsInput | boolean
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -348,6 +364,7 @@ export type PostCreateManyInput = {
   imageUrl: string
   imagePublicId: string
   videoUrl?: string | null
+  isReel?: boolean
   caption?: string | null
   userId: string
   createdAt?: Date | string
@@ -359,6 +376,7 @@ export type PostUpdateManyMutationInput = {
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
   imagePublicId?: Prisma.StringFieldUpdateOperationsInput | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReel?: Prisma.BoolFieldUpdateOperationsInput | boolean
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -369,6 +387,7 @@ export type PostUncheckedUpdateManyInput = {
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
   imagePublicId?: Prisma.StringFieldUpdateOperationsInput | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReel?: Prisma.BoolFieldUpdateOperationsInput | boolean
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -390,6 +409,7 @@ export type PostCountOrderByAggregateInput = {
   imageUrl?: Prisma.SortOrder
   imagePublicId?: Prisma.SortOrder
   videoUrl?: Prisma.SortOrder
+  isReel?: Prisma.SortOrder
   caption?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -401,6 +421,7 @@ export type PostMaxOrderByAggregateInput = {
   imageUrl?: Prisma.SortOrder
   imagePublicId?: Prisma.SortOrder
   videoUrl?: Prisma.SortOrder
+  isReel?: Prisma.SortOrder
   caption?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -412,6 +433,7 @@ export type PostMinOrderByAggregateInput = {
   imageUrl?: Prisma.SortOrder
   imagePublicId?: Prisma.SortOrder
   videoUrl?: Prisma.SortOrder
+  isReel?: Prisma.SortOrder
   caption?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -463,6 +485,10 @@ export type PostUncheckedUpdateManyWithoutUserNestedInput = {
   update?: Prisma.PostUpdateWithWhereUniqueWithoutUserInput | Prisma.PostUpdateWithWhereUniqueWithoutUserInput[]
   updateMany?: Prisma.PostUpdateManyWithWhereWithoutUserInput | Prisma.PostUpdateManyWithWhereWithoutUserInput[]
   deleteMany?: Prisma.PostScalarWhereInput | Prisma.PostScalarWhereInput[]
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
 }
 
 export type PostCreateNestedOneWithoutLikesInput = {
@@ -540,6 +566,7 @@ export type PostCreateWithoutUserInput = {
   imageUrl: string
   imagePublicId: string
   videoUrl?: string | null
+  isReel?: boolean
   caption?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -555,6 +582,7 @@ export type PostUncheckedCreateWithoutUserInput = {
   imageUrl: string
   imagePublicId: string
   videoUrl?: string | null
+  isReel?: boolean
   caption?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -599,6 +627,7 @@ export type PostScalarWhereInput = {
   imageUrl?: Prisma.StringFilter<"Post"> | string
   imagePublicId?: Prisma.StringFilter<"Post"> | string
   videoUrl?: Prisma.StringNullableFilter<"Post"> | string | null
+  isReel?: Prisma.BoolFilter<"Post"> | boolean
   caption?: Prisma.StringNullableFilter<"Post"> | string | null
   userId?: Prisma.StringFilter<"Post"> | string
   createdAt?: Prisma.DateTimeFilter<"Post"> | Date | string
@@ -610,6 +639,7 @@ export type PostCreateWithoutLikesInput = {
   imageUrl: string
   imagePublicId: string
   videoUrl?: string | null
+  isReel?: boolean
   caption?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -625,6 +655,7 @@ export type PostUncheckedCreateWithoutLikesInput = {
   imageUrl: string
   imagePublicId: string
   videoUrl?: string | null
+  isReel?: boolean
   caption?: string | null
   userId: string
   createdAt?: Date | string
@@ -656,6 +687,7 @@ export type PostUpdateWithoutLikesInput = {
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
   imagePublicId?: Prisma.StringFieldUpdateOperationsInput | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReel?: Prisma.BoolFieldUpdateOperationsInput | boolean
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -671,6 +703,7 @@ export type PostUncheckedUpdateWithoutLikesInput = {
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
   imagePublicId?: Prisma.StringFieldUpdateOperationsInput | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReel?: Prisma.BoolFieldUpdateOperationsInput | boolean
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -686,6 +719,7 @@ export type PostCreateWithoutSavedByInput = {
   imageUrl: string
   imagePublicId: string
   videoUrl?: string | null
+  isReel?: boolean
   caption?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -701,6 +735,7 @@ export type PostUncheckedCreateWithoutSavedByInput = {
   imageUrl: string
   imagePublicId: string
   videoUrl?: string | null
+  isReel?: boolean
   caption?: string | null
   userId: string
   createdAt?: Date | string
@@ -732,6 +767,7 @@ export type PostUpdateWithoutSavedByInput = {
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
   imagePublicId?: Prisma.StringFieldUpdateOperationsInput | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReel?: Prisma.BoolFieldUpdateOperationsInput | boolean
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -747,6 +783,7 @@ export type PostUncheckedUpdateWithoutSavedByInput = {
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
   imagePublicId?: Prisma.StringFieldUpdateOperationsInput | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReel?: Prisma.BoolFieldUpdateOperationsInput | boolean
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -762,6 +799,7 @@ export type PostCreateWithoutCommentsInput = {
   imageUrl: string
   imagePublicId: string
   videoUrl?: string | null
+  isReel?: boolean
   caption?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -777,6 +815,7 @@ export type PostUncheckedCreateWithoutCommentsInput = {
   imageUrl: string
   imagePublicId: string
   videoUrl?: string | null
+  isReel?: boolean
   caption?: string | null
   userId: string
   createdAt?: Date | string
@@ -808,6 +847,7 @@ export type PostUpdateWithoutCommentsInput = {
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
   imagePublicId?: Prisma.StringFieldUpdateOperationsInput | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReel?: Prisma.BoolFieldUpdateOperationsInput | boolean
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -823,6 +863,7 @@ export type PostUncheckedUpdateWithoutCommentsInput = {
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
   imagePublicId?: Prisma.StringFieldUpdateOperationsInput | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReel?: Prisma.BoolFieldUpdateOperationsInput | boolean
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -838,6 +879,7 @@ export type PostCreateWithoutRepostsInput = {
   imageUrl: string
   imagePublicId: string
   videoUrl?: string | null
+  isReel?: boolean
   caption?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -853,6 +895,7 @@ export type PostUncheckedCreateWithoutRepostsInput = {
   imageUrl: string
   imagePublicId: string
   videoUrl?: string | null
+  isReel?: boolean
   caption?: string | null
   userId: string
   createdAt?: Date | string
@@ -884,6 +927,7 @@ export type PostUpdateWithoutRepostsInput = {
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
   imagePublicId?: Prisma.StringFieldUpdateOperationsInput | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReel?: Prisma.BoolFieldUpdateOperationsInput | boolean
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -899,6 +943,7 @@ export type PostUncheckedUpdateWithoutRepostsInput = {
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
   imagePublicId?: Prisma.StringFieldUpdateOperationsInput | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReel?: Prisma.BoolFieldUpdateOperationsInput | boolean
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -914,6 +959,7 @@ export type PostCreateWithoutTagsInput = {
   imageUrl: string
   imagePublicId: string
   videoUrl?: string | null
+  isReel?: boolean
   caption?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -929,6 +975,7 @@ export type PostUncheckedCreateWithoutTagsInput = {
   imageUrl: string
   imagePublicId: string
   videoUrl?: string | null
+  isReel?: boolean
   caption?: string | null
   userId: string
   createdAt?: Date | string
@@ -960,6 +1007,7 @@ export type PostUpdateWithoutTagsInput = {
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
   imagePublicId?: Prisma.StringFieldUpdateOperationsInput | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReel?: Prisma.BoolFieldUpdateOperationsInput | boolean
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -975,6 +1023,7 @@ export type PostUncheckedUpdateWithoutTagsInput = {
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
   imagePublicId?: Prisma.StringFieldUpdateOperationsInput | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReel?: Prisma.BoolFieldUpdateOperationsInput | boolean
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -990,6 +1039,7 @@ export type PostCreateManyUserInput = {
   imageUrl: string
   imagePublicId: string
   videoUrl?: string | null
+  isReel?: boolean
   caption?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1000,6 +1050,7 @@ export type PostUpdateWithoutUserInput = {
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
   imagePublicId?: Prisma.StringFieldUpdateOperationsInput | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReel?: Prisma.BoolFieldUpdateOperationsInput | boolean
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1015,6 +1066,7 @@ export type PostUncheckedUpdateWithoutUserInput = {
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
   imagePublicId?: Prisma.StringFieldUpdateOperationsInput | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReel?: Prisma.BoolFieldUpdateOperationsInput | boolean
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1030,6 +1082,7 @@ export type PostUncheckedUpdateManyWithoutUserInput = {
   imageUrl?: Prisma.StringFieldUpdateOperationsInput | string
   imagePublicId?: Prisma.StringFieldUpdateOperationsInput | string
   videoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isReel?: Prisma.BoolFieldUpdateOperationsInput | boolean
   caption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1107,6 +1160,7 @@ export type PostSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   imageUrl?: boolean
   imagePublicId?: boolean
   videoUrl?: boolean
+  isReel?: boolean
   caption?: boolean
   userId?: boolean
   createdAt?: boolean
@@ -1125,6 +1179,7 @@ export type PostSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   imageUrl?: boolean
   imagePublicId?: boolean
   videoUrl?: boolean
+  isReel?: boolean
   caption?: boolean
   userId?: boolean
   createdAt?: boolean
@@ -1137,6 +1192,7 @@ export type PostSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   imageUrl?: boolean
   imagePublicId?: boolean
   videoUrl?: boolean
+  isReel?: boolean
   caption?: boolean
   userId?: boolean
   createdAt?: boolean
@@ -1149,13 +1205,14 @@ export type PostSelectScalar = {
   imageUrl?: boolean
   imagePublicId?: boolean
   videoUrl?: boolean
+  isReel?: boolean
   caption?: boolean
   userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PostOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "imageUrl" | "imagePublicId" | "videoUrl" | "caption" | "userId" | "createdAt" | "updatedAt", ExtArgs["result"]["post"]>
+export type PostOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "imageUrl" | "imagePublicId" | "videoUrl" | "isReel" | "caption" | "userId" | "createdAt" | "updatedAt", ExtArgs["result"]["post"]>
 export type PostInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   likes?: boolean | Prisma.Post$likesArgs<ExtArgs>
@@ -1187,6 +1244,7 @@ export type $PostPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     imageUrl: string
     imagePublicId: string
     videoUrl: string | null
+    isReel: boolean
     caption: string | null
     userId: string
     createdAt: Date
@@ -1624,6 +1682,7 @@ export interface PostFieldRefs {
   readonly imageUrl: Prisma.FieldRef<"Post", 'String'>
   readonly imagePublicId: Prisma.FieldRef<"Post", 'String'>
   readonly videoUrl: Prisma.FieldRef<"Post", 'String'>
+  readonly isReel: Prisma.FieldRef<"Post", 'Boolean'>
   readonly caption: Prisma.FieldRef<"Post", 'String'>
   readonly userId: Prisma.FieldRef<"Post", 'String'>
   readonly createdAt: Prisma.FieldRef<"Post", 'DateTime'>

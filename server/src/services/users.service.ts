@@ -153,7 +153,10 @@ export async function getProfilePosts(
   else if (media === "tagged") where.tags = { some: { userId: user.id } }
   else {
     where.userId = user.id
-    if (media === "reels") where.videoUrl = { not: null }
+    if (media === "reels") {
+      where.isReel = true
+      where.videoUrl = { not: null }
+    }
   }
   const [total, posts] = await prisma.$transaction([
     prisma.post.count({ where }),

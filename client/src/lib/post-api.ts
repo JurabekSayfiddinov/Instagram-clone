@@ -11,13 +11,14 @@ export const getErrorMessage = (error: unknown) => {
   return "Server is not available";
 };
 
-export const createPost = async (image: File, caption: string) => {
+export const createPost = async (image: File, caption: string, reel = false) => {
   const form = new FormData();
   const isVideo = image.type === "video/mp4";
   form.append(isVideo ? "video" : "image", image);
   form.append("caption", caption);
 
-  const response = await api.post<{ data: Post }>(isVideo ? "/posts/reels" : "/posts", form, {
+  const endpoint = isVideo ? (reel ? "/posts/reels" : "/posts/videos") : "/posts";
+  const response = await api.post<{ data: Post }>(endpoint, form, {
     timeout: 60000,
   });
   return response.data.data;

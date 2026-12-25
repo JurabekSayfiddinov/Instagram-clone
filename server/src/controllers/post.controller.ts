@@ -30,6 +30,15 @@ export const createReel = async (req: Request, res: Response, next: NextFunction
   }
 };
 
+export const createVideoPost = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const post = await postService.createPost(req.userId!, req.file!.buffer, req.body.caption, true, false);
+    res.status(201).json({ data: post });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const getPost = async (
   req: Request<{ postId: string }>,
   res: Response,

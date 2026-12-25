@@ -12,8 +12,8 @@ export async function listFeed(viewerId: string, page: number, limit: number, sc
   }
   let where = following
   if (scope === "discover") where = { NOT: following }
-  if (scope === "reels") where = { videoUrl: { not: null } }
-  if (scope === "friends-reels") where = { ...following, videoUrl: { not: null } }
+  if (scope === "reels") where = { isReel: true, videoUrl: { not: null } }
+  if (scope === "friends-reels") where = { ...following, isReel: true, videoUrl: { not: null } }
   where.user = unblockedBy(viewerId)
   const skip = (page - 1) * limit
 
