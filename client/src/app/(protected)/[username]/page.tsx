@@ -2,7 +2,6 @@
 
 import { Suspense, useEffect, useState } from "react"
 import { isAxiosError } from "axios"
-import Image from "next/image"
 import Link from "next/link"
 import { ArrowLeft, AtSign, Bell, Bookmark, Camera, ContactRound, Grid3X3, Menu, Plus, Repeat2, Settings, SquarePlay, UserRoundPlus } from "lucide-react"
 import { useParams, useSearchParams } from "next/navigation"
@@ -11,9 +10,11 @@ import { api } from "@/lib/api"
 import type { Author, Post } from "@/types/post"
 import { FeedNavigation } from "@/components/feed/Feed"
 import Recommendations from "@/components/feed/Recommendations"
+import PostThumbnail from "@/components/posts/PostThumbnail"
 import ProfileAvatar from "./ProfileAvatar"
 import MutualFollowers from "./MutualFollowers"
 import ProfileActions from "./ProfileActions"
+import ProfileHighlights from "./ProfileHighlights"
 
 type Profile = Author & {
   bio: string | null
@@ -73,7 +74,7 @@ function ProfileDetails({ username }: { username: string }) {
   const [showSuggestions, setShowSuggestions] = useState(false)
   const path = `/users/${encodeURIComponent(username)}`
   const profileHref = `/${encodeURIComponent(username)}`
-  const ownsProfile = Boolean(user && profile && user.id === profile.id)
+  const ownsProfile = user?.username === username
   const savedView = ownsProfile && searchParams.get("tab") === "saved"
   const tab = searchParams.get("tab")
   const media = tab === "reels" || tab === "reposts" || tab === "tagged" ? tab : null
@@ -244,17 +245,14 @@ function ProfileDetails({ username }: { username: string }) {
             )}
             {followError && <p role="alert" className="col-span-full text-sm md:col-start-2">{followError}</p>}
           </section>
-          {ownsProfile && (
-            <div className="mx-auto hidden max-w-[680px] pb-7 md:block">
-              <button type="button" disabled className="grid w-28 justify-items-center gap-2 text-xs font-semibold">
-                <span className="grid size-[84px] place-items-center rounded-full border-[3px] border-[#30353b] bg-[#191e22] text-[#73787e]"><Plus size={42} /></span>
-                Добавить
-              </button>
-            </div>
-          )}
+          <ProfileHighlights key={profile.id} username={profile.username} owner={ownsProfile} />
           {showSuggestions && user && <div className="mx-auto mb-6 max-w-[680px] px-4"><Recommendations viewerId={user.id} /></div>}
-          <ProfileGrid key={gridPath} path={gridPath} profileHref={profileHref} ownsProfile={ownsProfile} savedView={savedView} media={media} />
         </>
+      )}
+      {!error && !profile?.isBlocked && (
+        <div hidden={!profile}>
+          <ProfileGrid key={gridPath} path={gridPath} profileHref={profileHref} ownsProfile={ownsProfile} savedView={savedView} media={media} />
+        </div>
       )}
     </div>
   )
@@ -271,11 +269,12 @@ function ProfileStat({ label, count }: { label: string; count: number }) {
 
 function ProfileGrid({ path, profileHref, ownsProfile, savedView, media }: { path: string; profileHref: string; ownsProfile: boolean; savedView: boolean; media: string | null }) {
   const photoPrompt = ownsProfile && !media
-  const emptyTitles: Record<string, string> = { reels: "Пока нет Reels", reposts: "Пока нет репостов", tagged: "Пока нет отметок" }
+  const emptyTitles: Record<string, string> = { reels: "Пока нет Reels", reposts: "Пока нет репостов", tagged: ownsProfile ? "Фото с вами" : "Пока нет отметок" }
   const emptyTitle = media ? emptyTitles[media] : photoPrompt ? "Поделиться фото" : "Пока нет публикаций"
   const [grid, setGrid] = useState<GridResponse | null>(null)
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -290,7 +289,7 @@ function ProfileGrid({ path, profileHref, ownsProfile, savedView, media }: { pat
 
     void loadPosts()
     return () => controller.abort()
-  }, [path])
+  }, [path, attempt])
 
   async function handleMore() {
     if (!grid || loading) return
@@ -323,7 +322,10 @@ function ProfileGrid({ path, profileHref, ownsProfile, savedView, media }: { pat
         <Link href={profileHref + "?tab=tagged"} scroll={false} aria-label="Отметки" aria-current={media === "tagged" ? "page" : undefined} className="grid w-14 place-items-center text-[#a8afb8] aria-[current=page]:border-b-2 aria-[current=page]:text-white"><ContactRound size={23} /></Link>
       </div>
       <div className="border-t border-[#25282d]" />
-      {error && <p role="alert" className="p-4">{error}</p>}
+      {error && <div role="alert" className="p-4">{error} <button type="button" className="ml-2 underline" onClick={() => {
+        if (grid) void handleMore()
+        else { setError(""); setAttempt((value) => value + 1) }
+      }}>Повторить</button></div>}
       {!grid && !error && <p role="status" className="p-4">Загрузка публикаций…</p>}
       {grid?.data.length === 0 && savedView && (
         <div className="grid justify-items-center gap-4 px-4 py-20">
@@ -333,8 +335,11 @@ function ProfileGrid({ path, profileHref, ownsProfile, savedView, media }: { pat
       )}
       {grid?.data.length === 0 && !savedView && (
         <div className="grid justify-items-center gap-4 px-4 py-20">
-          <div className="grid size-16 place-items-center rounded-full border"><Camera size={32} aria-hidden="true" /></div>
+          <div className="grid size-16 place-items-center rounded-full border">
+            {media === "tagged" ? <ContactRound size={32} /> : media === "reposts" ? <Repeat2 size={32} /> : media === "reels" ? <SquarePlay size={32} /> : <Camera size={32} />}
+          </div>
           <h2 className="text-center text-2xl font-bold">{emptyTitle}</h2>
+          {ownsProfile && media === "tagged" && <p className="max-w-sm text-center text-sm">Здесь появятся публикации, в которых вас отметили.</p>}
           {photoPrompt && (
             <>
               <p className="max-w-xs text-center text-sm">Фото, которыми вы делитесь, будут показываться в вашем профиле.</p>
@@ -347,9 +352,8 @@ function ProfileGrid({ path, profileHref, ownsProfile, savedView, media }: { pat
         <ul className="grid grid-cols-3 gap-0.5 md:gap-1">
           {grid.data.map((el) => (
             <li key={el.id}>
-              <Link href={`/posts/${el.id}`} className="relative block aspect-[3/4] bg-[#25282d] md:aspect-square">
-                <Image src={el.imageUrl} alt={el.caption ?? "Публикация"} fill unoptimized className="object-cover" />
-                {el.videoUrl && <SquarePlay aria-label="Видео" size={20} className="absolute top-2 right-2 rounded bg-black/60 p-0.5 text-white" />}
+              <Link href={el.videoUrl && media === "reels" ? `/reels?v=${el.id}` : `/posts/${el.id}`} prefetch={false} className="relative block aspect-[3/4] overflow-hidden bg-[#25282d]">
+                <PostThumbnail key={el.imageUrl} post={el} />
               </Link>
             </li>
           ))}

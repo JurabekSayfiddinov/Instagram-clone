@@ -13,23 +13,24 @@ export async function listFeed(viewerId: string, page: number, limit: number, sc
   let where = following
   if (scope === "discover") where = { NOT: following }
   if (scope === "reels") where = { isReel: true, videoUrl: { not: null } }
+  if (scope === "popular-videos") where = { videoUrl: { not: null } }
   if (scope === "friends-reels") where = { ...following, isReel: true, videoUrl: { not: null } }
   where.user = unblockedBy(viewerId)
   const skip = (page - 1) * limit
 
-  return prisma.$transaction(async (transaction) => {
-    const total = await transaction.post.count({ where })
-    const pagination = { page, limit, total, hasMore: skip + limit < total }
-    if (skip >= total) return { data: [], pagination }
-
-    const posts = await transaction.post.findMany({
+  const [total, posts] = await prisma.$transaction([
+    prisma.post.count({ where }),
+    prisma.post.findMany({
       where,
       select: getPostSelect(viewerId),
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      orderBy: [
+        ...(scope === "popular-videos" ? [{ likes: { _count: "desc" as const } }] : []),
+        { createdAt: "desc" },
+        { id: "desc" },
+      ],
       skip,
       take: limit,
-    })
-
-    return { data: posts.map(formatPost), pagination }
-  }, { isolationLevel: "RepeatableRead" })
+    }),
+  ], { isolationLevel: "RepeatableRead" })
+  return { data: posts.map(formatPost), pagination: { page, limit, total, hasMore: skip + limit < total } }
 }

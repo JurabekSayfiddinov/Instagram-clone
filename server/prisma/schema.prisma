@@ -1,6 +1,7 @@
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
+  previewFeatures = ["relationJoins"]
 }
 
 datasource db {
@@ -34,6 +35,9 @@ model User {
   reposts             Repost[]
   postTags            PostTag[]
   moments             Moment[]
+  highlights          Highlight[]
+  sharesSent          PostShare[] @relation("SharesSent")
+  sharesReceived      PostShare[] @relation("SharesReceived")
 }
 
 model Moment {
@@ -45,9 +49,31 @@ model Moment {
   createdAt DateTime @default(now())
   expiresAt DateTime
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  highlights HighlightStory[]
 
   @@index([expiresAt])
   @@index([userId, createdAt])
+}
+
+model Highlight {
+  id        String @id @default(uuid())
+  userId    String
+  title     String
+  createdAt DateTime @default(now())
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stories   HighlightStory[]
+
+  @@index([userId, createdAt])
+}
+
+model HighlightStory {
+  highlightId String
+  momentId    String
+  highlight   Highlight @relation(fields: [highlightId], references: [id], onDelete: Cascade)
+  moment      Moment @relation(fields: [momentId], references: [id], onDelete: Cascade)
+
+  @@id([highlightId, momentId])
+  @@index([momentId])
 }
 
 model Post {
@@ -67,8 +93,23 @@ model Post {
   comments Comment[]
   reposts  Repost[]
   tags     PostTag[]
+  shares   PostShare[]
 
   @@index([userId, createdAt])
+}
+
+model PostShare {
+  senderId    String
+  recipientId String
+  postId      String
+  createdAt   DateTime @default(now())
+  sender      User @relation("SharesSent", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient   User @relation("SharesReceived", fields: [recipientId], references: [id], onDelete: Cascade)
+  post        Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([senderId, recipientId, postId])
+  @@index([recipientId, createdAt])
+  @@index([postId])
 }
 
 model Like {

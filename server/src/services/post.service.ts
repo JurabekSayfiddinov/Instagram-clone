@@ -117,6 +117,14 @@ export const getPost = async (postId: string, userId: string) => {
   return formatPost(post);
 };
 
+export async function requireVisiblePost(postId: string, userId: string) {
+  const post = await prisma.post.findUnique({
+    where: { id: postId, user: unblockedBy(userId) },
+    select: { id: true },
+  });
+  if (!post) throw new AppError(404, "Post not found");
+}
+
 export const updatePost = async (
   postId: string,
   userId: string,
@@ -151,7 +159,7 @@ export const deletePost = async (postId: string, userId: string) => {
 };
 
 export async function setRepost(postId: string, userId: string, reposted: boolean) {
-  await getPost(postId, userId);
+  await requireVisiblePost(postId, userId);
   if (reposted) {
     await prisma.repost.createMany({ data: [{ userId, postId }], skipDuplicates: true });
   } else {

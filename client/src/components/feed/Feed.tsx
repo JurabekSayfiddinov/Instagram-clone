@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, type ReactNode } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { ChartNoAxesColumnIncreasing, Heart, House, Images, Menu, Plus, Radio, Search, Send, SquarePlay, SquarePlus, UserRound } from "lucide-react"
 import { useAuth } from "@/context/AuthProvider"
@@ -47,7 +47,7 @@ export default function Feed({ view = "feed" }: { view?: "feed" | "search" | "ba
           </header>
       )}
       <FeedNavigation user={user} active={view === "background" ? undefined : view} />
-      <Content inert={!isFeed} className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:ml-[72px] md:px-6 md:pt-5 md:pb-10">
+      {isFeed && <Content className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:ml-[72px] md:px-6 md:pt-5 md:pb-10">
         <div className={styles.layout}>
           <div className="min-w-0">
             {isFeed && <MomentStrip key={user.id} viewerId={user.id} />}
@@ -59,13 +59,13 @@ export default function Feed({ view = "feed" }: { view?: "feed" | "search" | "ba
           </div>
           <AccountAside user={user} profileHref={profileHref} onFollow={reload} />
         </div>
-      </Content>
+      </Content>}
     </div>
     </Container>
   )
 }
 
-export function FeedNavigation({ user, active, showMobile = true }: { user: Author; active?: "feed" | "search" | "profile" | "reels" | "insights" | "notifications" | "live"; showMobile?: boolean }) {
+export function FeedNavigation({ user, active, showMobile = true }: { user: Author; active?: "feed" | "search" | "profile" | "reels" | "insights" | "notifications" | "live" | "messages"; showMobile?: boolean }) {
   const profileHref = `/${encodeURIComponent(user.username)}`
 
   return (
@@ -82,7 +82,7 @@ export function FeedNavigation({ user, active, showMobile = true }: { user: Auth
           <House size={26} className={active === "feed" ? "fill-current [&>path:first-child]:fill-[#0c1014]" : undefined} />
         <span data-rail-label>Главная</span></Link>
         <Link href="/reels" aria-label="Reels" aria-current={active === "reels" ? "page" : undefined} className={navLink}><SquarePlay size={24} /><span data-rail-label>Reels</span></Link>
-        <UnavailableIcon label="Сообщения"><Send size={24} /></UnavailableIcon>
+        <Link href="/messages" aria-label="Сообщения" aria-current={active === "messages" ? "page" : undefined} className={navLink}><Send size={24} /><span data-rail-label>Сообщения</span></Link>
         <Link href="/search" aria-label="Поиск" aria-current={active === "search" ? "page" : undefined} className={`${navLink} aria-[current=page]:bg-white/10`}><Search size={25} /><span data-rail-label>Поиск</span></Link>
         <Link href="/notifications" aria-label="Уведомления" aria-current={active === "notifications" ? "page" : undefined} className={navLink + " hidden md:grid aria-[current=page]:bg-white/10"}>
           <Heart size={24} /><span data-rail-label>Уведомления</span>
@@ -100,19 +100,15 @@ export function FeedNavigation({ user, active, showMobile = true }: { user: Auth
         </Link>
         <AccountMenu />
       </nav>
-      <button type="button" disabled aria-label="Сообщения" className="fixed right-5 bottom-5 z-10 hidden h-14 items-center gap-3 rounded-full border border-[#323438] bg-[#212328] px-4 text-base font-bold md:flex">
+      {active !== "messages" && <Link href="/messages" aria-label="Сообщения" className="fixed right-5 bottom-5 z-10 hidden h-14 items-center gap-3 rounded-full border border-[#323438] bg-[#212328] px-4 text-base font-bold md:flex">
         <Send size={23} />
         Сообщения
         <span aria-hidden="true" className="ml-3 flex -space-x-1">
           {placeholders.slice(0, 3).map((item) => <span key={item} className={styles.messageAvatar}><UserRound size={16} /></span>)}
         </span>
-      </button>
+      </Link>}
     </>
   )
-}
-
-function UnavailableIcon({ label, className = "", children }: { label: string; className?: string; children: ReactNode }) {
-  return <button type="button" disabled aria-label={label} className={`grid size-11 shrink-0 place-items-center ${className}`}>{children}<span data-rail-label>{label}</span></button>
 }
 
 function AccountAside({ user, profileHref, onFollow }: { user: Author; profileHref: string; onFollow: () => void }) {

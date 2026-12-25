@@ -14,7 +14,7 @@ export const uploadMedia = (buffer: Buffer, folder = "instagram-clone/posts", is
 
           resolve({
             imageUrl: isVideo
-              ? cloudinary.url(result.public_id, { secure: true, resource_type: "video", version: result.version, format: "jpg" })
+              ? cloudinary.url(result.public_id, { secure: true, resource_type: "video", version: result.version, format: "jpg", start_offset: 0 })
               : result.secure_url,
             imagePublicId: result.public_id,
             ...(isVideo ? { videoUrl: result.secure_url } : {}),

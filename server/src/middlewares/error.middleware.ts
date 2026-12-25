@@ -1,5 +1,6 @@
 import type { ErrorRequestHandler } from "express";
 import { AppError } from "../utils/app-error.js";
+import { Prisma } from "../generated/prisma/client.js";
 
 export const errorHandler: ErrorRequestHandler = (
   error,
@@ -17,6 +18,11 @@ export const errorHandler: ErrorRequestHandler = (
       message: error.message,
     });
 
+    return;
+  }
+
+  if (error instanceof Prisma.PrismaClientKnownRequestError && ["P1001", "P1017", "P2024"].includes(error.code)) {
+    res.status(503).json({ status: "error", message: "Database connection temporarily unavailable" });
     return;
   }
 

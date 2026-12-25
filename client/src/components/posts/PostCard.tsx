@@ -56,7 +56,7 @@ export default function PostCard({
           <details className="relative ml-auto shrink-0">
             <summary aria-label="Действия с публикацией" className="grid size-10 cursor-pointer list-none place-items-center [&::-webkit-details-marker]:hidden"><Ellipsis size={23} /></summary>
             <div className="absolute top-full right-0 z-10 grid w-48 gap-2 rounded-xl border border-white/10 bg-[#212328] p-2 text-sm">
-              <SharePost href={"/posts/" + post.id} label="Поделиться публикацией" menu />
+              <SharePost href={"/posts/" + post.id} postId={post.id} label="Поделиться публикацией" menu />
               {author.id === currentUserId && (
                 <PostActions
                   post={post}
@@ -82,7 +82,7 @@ export default function PostCard({
                 </div>
                 <a href="#post-comment" aria-label="Комментировать" className="grid size-9 place-items-center"><MessageCircle size={23} /></a>
                 <RepostButton inline post={post} onChange={(changed) => onChange((current) => ({ ...current, ...changed }))} />
-                <SharePost href={"/posts/" + post.id} />
+                <SharePost href={"/posts/" + post.id} postId={post.id} />
                 <SavePostButton postId={post.id} saved={post.savedByMe} onChange={(savedByMe) => onChange((current) => ({ ...current, savedByMe }))} />
               </div>
               {!!post.taggedUsernames?.length && <ul aria-label="Отмеченные пользователи" className="flex flex-wrap gap-2 text-sm">{post.taggedUsernames.map((username) => <li key={username}><Link href={"/" + encodeURIComponent(username)} className="hover:underline">@{username}</Link></li>)}</ul>}

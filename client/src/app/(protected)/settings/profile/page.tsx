@@ -7,6 +7,7 @@ import { ArrowLeft, Bell, Camera, ChartNoAxesColumnIncreasing, Check, CreditCard
 import { FeedNavigation } from "@/components/feed/Feed"
 import { useAuth, type User } from "@/context/AuthProvider"
 import { api } from "@/lib/api"
+import { closeOnBackdrop } from "@/lib/dialog"
 
 const fieldClass = "flex min-h-14 flex-col justify-center gap-1 rounded-[14px] border border-[#32363d] px-4 py-2.5 focus-within:border-[#8890a0] md:py-3"
 const inputClass = "w-full bg-transparent outline-none"
@@ -180,7 +181,7 @@ function EditProfileForm({ user }: { user: User }) {
             {saving ? "Сохранение…" : "Отправить"}
           </button>
         </form>
-        <dialog ref={photoMenu} aria-label="Изменить фото профиля" className="fixed inset-x-0 top-auto bottom-0 m-0 w-full max-w-none rounded-t-[28px] bg-[#191e21] px-4 pt-3 pb-7 text-[#f5f5f5] backdrop:bg-black/60">
+        <dialog ref={photoMenu} aria-label="Изменить фото профиля" onClick={closeOnBackdrop} className="fixed inset-x-0 top-auto bottom-0 m-0 w-full max-w-none rounded-t-[28px] bg-[#191e21] px-4 pt-3 pb-7 text-[#f5f5f5] backdrop:bg-black/60">
           <div className="mx-auto mb-5 h-1 w-8 rounded-full bg-[#a8afb8]" aria-hidden="true" />
           <div className="mb-2 grid grid-cols-2 border-b border-white/10">
             <span aria-label="Фото" className="grid h-16 place-items-center border-b-2 border-white"><span className="grid size-11 place-items-center rounded-full bg-[#343b43]"><UserRound size={24} aria-hidden="true" /></span></span>

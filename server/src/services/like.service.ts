@@ -1,8 +1,8 @@
 import { prisma } from "../config/prisma.js";
-import { getPost } from "./post.service.js";
+import { requireVisiblePost } from "./post.service.js";
 
 export const likePost = async (postId: string, userId: string) => {
-  await getPost(postId, userId);
+  await requireVisiblePost(postId, userId);
 
   const created = await prisma.like.createMany({
     data: [{ postId, userId }],
@@ -14,6 +14,6 @@ export const likePost = async (postId: string, userId: string) => {
 };
 
 export const unlikePost = async (postId: string, userId: string) => {
-  await getPost(postId, userId);
+  await requireVisiblePost(postId, userId);
   await prisma.like.deleteMany({ where: { postId, userId } });
 };

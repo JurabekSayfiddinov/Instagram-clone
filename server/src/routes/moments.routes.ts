@@ -84,8 +84,7 @@ router.post("/:kind/:mediaType", (req, res, next) => {
   const now = new Date()
   try {
     const row = await prisma.$transaction(async (transaction) => {
-      await transaction.moment.deleteMany({ where: { userId, expiresAt: { lte: now } } })
-      const count = await transaction.moment.count({ where: { userId } })
+      const count = await transaction.moment.count({ where: { userId, expiresAt: { gt: now } } })
       if (count >= 20) throw new AppError(429, "Active moments limit reached")
       return transaction.moment.create({
         data: {

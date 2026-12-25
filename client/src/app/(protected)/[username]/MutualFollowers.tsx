@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import Link from "next/link"
 import { ArrowLeft, X } from "lucide-react"
 import { api } from "@/lib/api"
+import { closeOnBackdrop } from "@/lib/dialog"
 import type { Author } from "@/types/post"
 import ProfileAvatar from "./ProfileAvatar"
 
@@ -101,6 +102,7 @@ export default function MutualFollowers({ path, preview = [], count, direction =
       <dialog
         ref={dialog}
         aria-labelledby={heading}
+        onClick={closeOnBackdrop}
         onClose={() => request.current?.abort()}
         className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-[#0c1014] text-[#f5f5f5] backdrop:bg-black/55 md:m-auto md:h-auto md:max-h-[75vh] md:max-w-md md:rounded-xl md:bg-[#191e21]"
       >

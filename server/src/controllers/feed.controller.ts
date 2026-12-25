@@ -14,7 +14,7 @@ export async function getFeed(req: Request, res: Response, next: NextFunction) {
 export async function getDiscover(req: Request, res: Response, next: NextFunction) {
   try {
     const { page, limit } = res.locals.pagination
-    res.json(await listFeed(req.userId!, page, limit, "discover"))
+    res.json(await listFeed(req.userId!, page, limit, req.query.tab === "popular" ? "popular-videos" : "discover"))
   } catch (error) {
     next(error)
   }

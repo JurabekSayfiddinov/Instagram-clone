@@ -44,6 +44,7 @@ export default function FeedCard({ post, viewerId, active, onChange, onDelete }:
   const postHref = `/posts/${post.id}`
   const authorHref = `/${encodeURIComponent(post.author.username)}`
   const ownsPost = post.author.id === viewerId
+  const videoPost = Boolean(post.videoUrl)
 
   const handleFollow = async () => {
     setFollowingPending(true)
@@ -78,18 +79,15 @@ export default function FeedCard({ post, viewerId, active, onChange, onDelete }:
 
   return (
     <article className="relative border-b border-[#26292e] pb-3">
-      <header className="absolute inset-x-0 top-0 z-1 flex min-h-14 items-center gap-2 bg-gradient-to-b from-black/65 to-transparent px-3 text-white md:static md:min-h-14 md:bg-none">
+      <header className={`flex min-h-14 items-center gap-2 px-3 text-white ${videoPost ? "absolute inset-x-0 top-0 z-1 rounded-t-xl bg-linear-to-b from-black/75 to-transparent" : ""}`}>
         <Link href={authorHref} className={`${styles.accountAvatar} shrink-0 [&>*]:size-9 [&>*]:text-xs md:[&>*]:size-10`} aria-label={post.author.username}>
           <Avatar author={post.author} />
         </Link>
-        <div className="flex min-w-0 flex-1 flex-col gap-x-1 md:flex-row md:items-center">
-          <Link href={authorHref} className="min-w-0 truncate text-sm font-semibold hover:underline">
-            {post.author.username}
-          </Link>
-          <time dateTime={post.createdAt} className="shrink-0 text-xs text-white/85 md:text-[#a8a8a8]">
-            <span className="mr-1 hidden md:inline" aria-hidden="true">·</span>
-            {formatPostAge(post.createdAt)}
-          </time>
+        <div className="min-w-0 flex-1">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <Link href={authorHref} className="truncate text-sm font-semibold hover:underline">{post.author.username}</Link>
+            <time dateTime={post.createdAt} className="shrink-0 text-xs text-white/85">· {formatPostAge(post.createdAt)}</time>
+          </div>
         </div>
         {!ownsPost && <button type="button" disabled={followingPending} onClick={() => void handleFollow()} className="shrink-0 rounded-lg border border-white/90 px-3 py-1.5 text-xs font-semibold md:border-transparent md:bg-[#25292e]">{post.followingAuthor ? "Подписки" : "Подписаться"}</button>}
         <details className="relative ml-auto shrink-0">
@@ -99,7 +97,7 @@ export default function FeedCard({ post, viewerId, active, onChange, onDelete }:
           </summary>
           <div className="absolute top-full right-0 grid w-48 gap-1 rounded-lg border border-[#303239] bg-[#212328] p-2 text-sm shadow-md">
             <Link href={postHref} className="rounded px-2 py-2 hover:bg-current/5">Open post</Link>
-            <SharePost href={postHref} label="Поделиться публикацией" menu />
+            <SharePost href={postHref} postId={post.id} label="Поделиться публикацией" menu />
             {ownsPost && (
               <PostActions
                 post={post}
@@ -113,7 +111,7 @@ export default function FeedCard({ post, viewerId, active, onChange, onDelete }:
 
       <div className="relative">
         {post.videoUrl ? (
-          <PostVideo src={post.videoUrl} poster={post.imageUrl} active={active && !commentsOpen} className={styles.media} />
+          <PostVideo src={post.videoUrl} poster={post.imageUrl} active={active && !commentsOpen} className={`${styles.media} rounded-xl`} reelHref={`/reels?v=${post.id}`} soundClass="bottom-3" />
         ) : (
           <Image src={post.imageUrl} alt={post.caption || `Photo by ${post.author.username}`} width={470} height={588} unoptimized className={styles.media} />
         )}
@@ -121,21 +119,12 @@ export default function FeedCard({ post, viewerId, active, onChange, onDelete }:
 
       <div className="px-3 md:px-0">
         <div className="flex min-h-12 items-center gap-1 sm:gap-2">
-          <div className="flex items-center gap-1">
-            <div className={styles.like}>
-              <LikeButton
-                post={post}
-                onChange={(changed) => onChange((current) => ({ ...current, likedByMe: changed.likedByMe, likesCount: changed.likesCount }))}
-              />
-            </div>
-            <span className="text-sm font-semibold md:hidden">{post.likesCount.toLocaleString("en-US")}</span>
-          </div>
+          <LikeButton placement="feed" post={post} onChange={(changed) => onChange((current) => ({ ...current, likedByMe: changed.likedByMe, likesCount: changed.likesCount }))} />
           <PostComments post={post} viewerId={viewerId} onOpenChange={setCommentsOpen} onCountChange={(change) => onChange((current) => ({ ...current, commentsCount: current.commentsCount + change }))} />
           <RepostButton post={post} inline onChange={(changed) => onChange((current) => ({ ...current, ...changed }))} />
-          <SharePost href={postHref} />
-          <SavePostButton postId={post.id} saved={post.savedByMe} onChange={(savedByMe) => onChange((current) => ({ ...current, savedByMe }))} />
+          <SharePost href={postHref} postId={post.id} />
+          <div className="ml-auto"><SavePostButton postId={post.id} saved={post.savedByMe} onChange={(savedByMe) => onChange((current) => ({ ...current, savedByMe }))} /></div>
         </div>
-        <p className="hidden text-sm font-semibold md:block">{post.likesCount.toLocaleString("en-US")} likes</p>
         {shareMessage && <p role="status" className="my-1 text-sm">{shareMessage}</p>}
         {post.caption && (
           <p className="mt-1.5 text-sm wrap-break-word whitespace-pre-wrap">
