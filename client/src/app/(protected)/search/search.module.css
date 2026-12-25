@@ -1,22 +1,11 @@
 .shell {
   min-height: 100dvh;
   display: flex;
-  background: #fff;
-  color: #000;
+  background: #0c1014;
+  color: #f5f5f5;
   font-family: system-ui, sans-serif;
 }
 
-.rail {
-  width: 73px;
-  flex-shrink: 0;
-  padding: 30px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  border-right: 1px solid #dbdbdb;
-}
-
-.rail a,
 .back {
   display: grid;
   place-items: center;
@@ -25,19 +14,28 @@
   border-radius: 8px;
 }
 
-.rail a:first-child { margin-bottom: 13px; }
-.rail a:hover, .rail a[aria-current] { background: #f2f2f2; }
-
 .panel {
+  position: fixed;
+  inset: 0 auto 0 73px;
+  z-index: 1;
   width: 397px;
-  max-width: 100%;
+  max-width: calc(100vw - 73px);
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  border: 1px solid #dbdbdb;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #0c1014;
+  border: 1px solid #2d3339;
   border-left: 0;
   border-radius: 0 16px 16px 0;
-  box-shadow: 4px 0 24px #0000001a;
+  box-shadow: 4px 0 24px #0006;
+}
+
+.feedPreview {
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 .heading {
@@ -67,7 +65,7 @@
   height: 40px;
   padding: 0 12px 0 16px;
   border-radius: 8px;
-  background: #efefef;
+  background: #25292e;
 }
 
 .field input {
@@ -82,15 +80,15 @@
 .field input::-webkit-search-cancel-button { appearance: none; }
 .field button { display: grid; place-items: center; flex: 0 0 24px; height: 32px; cursor: pointer; }
 .field .magnifier { flex-shrink: 0; color: #8e8e8e; }
-.placeholder { position: absolute; left: 46px; pointer-events: none; color: #737373; }
+.placeholder { position: absolute; left: 46px; pointer-events: none; color: #a8afb8; }
 .field input:not(:placeholder-shown) + .placeholder { display: none; }
 .field:focus-within { box-shadow: inset 0 0 0 1px #8e8e8e; }
 
-.content { border-top: 1px solid #dbdbdb; }
+.content { border-top: 1px solid #2d3339; }
 .queryRow { display: none; }
 .recent h2 { padding: 16px 24px 4px; font-size: 16px; font-weight: 600; }
-.recent p { padding: 24px 16px; text-align: center; color: #737373; font-size: 14px; }
-.status { padding: 16px; color: #737373; font-size: 14px; }
+.recent p { padding: 24px 16px; text-align: center; color: #a8afb8; font-size: 14px; }
+.status { padding: 16px; color: #a8afb8; font-size: 14px; }
 
 .result {
   display: flex;
@@ -100,7 +98,7 @@
   min-height: 60px;
 }
 
-.result:hover, .result:focus-visible { background: #fafafa; }
+.result:hover, .result:focus-visible { background: #171b21; }
 .avatar {
   display: grid;
   place-items: center;
@@ -108,25 +106,25 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #efefef;
-  color: #737373;
+  background: #25292e;
+  color: #a8afb8;
   object-fit: cover;
 }
 
 .account { display: flex; min-width: 0; flex-direction: column; font-size: 14px; line-height: 18px; }
 .account strong { font-weight: 600; }
-.account span { color: #737373; }
+.account span { color: #a8afb8; }
 .account strong, .account span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 @media (max-width: 767px) {
   .shell { display: block; background: #0c0f14; color: #f5f5f5; }
-  .rail, .heading, .content h2 span:first-child,
+  .feedPreview, .heading, .content h2 span:first-child,
   .content p span:first-child, .placeholder span:first-child { display: none; }
-  .panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .panel { position: static; width: 100%; max-width: none; overflow: visible; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
   .back { display: grid; width: 30px; height: 38px; flex-shrink: 0; }
-  .searchBar { gap: 12px; padding: 14px 21px 13px 18px; }
-  .field { height: 38px; border-radius: 12px; background: #25282d; }
-  .field input, .placeholder { font-size: 17px; }
+  .searchBar { gap: 12px; padding: 14px 21px 14px 18px; }
+  .field { height: 40px; border-radius: 12px; background: #25282d; }
+  .field input, .placeholder { font-size: 16px; }
   .placeholder { color: #a8afb8; }
   .content { border: 0; }
   .queryRow { display: flex; align-items: center; gap: 16px; padding: 8px 18px; min-height: 78px; }
