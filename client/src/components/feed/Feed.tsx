@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, type CSSProperties } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Ellipsis, House, Menu, Plus, Search, SquarePlus } from "lucide-react"
 import { useAuth } from "@/context/AuthProvider"
@@ -8,7 +8,7 @@ import { api } from "@/lib/api"
 import type { Post } from "@/types/post"
 import LogoutButton from "@/components/LogoutButton"
 import Avatar from "@/components/posts/Avatar"
-import PostCard from "@/components/posts/PostCard"
+import FeedCard from "./FeedCard"
 import styles from "./Feed.module.css"
 
 type FeedPage = {
@@ -28,7 +28,7 @@ export default function Feed() {
 
   return (
     <div className="min-h-dvh bg-[#0e1116] text-[#f5f5f5] md:bg-white md:text-[#0c1015]">
-      <header className="grid h-16 grid-cols-[44px_1fr_44px] items-center border-b border-[#26292e] px-2 md:hidden">
+      <header className="sticky top-0 z-10 grid h-14 grid-cols-[44px_1fr_44px] items-center border-b border-[#26292e] bg-[#0e1116] px-2 md:hidden">
         <Link href="/posts/new" aria-label="Создать публикацию" className="grid size-11 place-items-center"><Plus size={26} /></Link>
         <Link href="/" className={`${styles.wordmark} justify-self-center text-[28px]`}>Moments</Link>
         <AccountMenu mobile />
@@ -52,14 +52,14 @@ export default function Feed() {
         <AccountMenu />
       </nav>
 
-      <main className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:ml-[73px] md:px-6 md:pt-10 md:pb-10 xl:ml-[245px]">
-        <div className="mx-auto max-w-[980px] xl:grid xl:grid-cols-[minmax(0,612px)_minmax(0,280px)] xl:gap-14">
+      <main className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:ml-[73px] md:px-6 md:pt-8 md:pb-10 xl:ml-[245px]">
+        <div className="mx-auto max-w-[1014px] xl:grid xl:grid-cols-[minmax(0,612px)_minmax(0,320px)] xl:gap-16">
           <section aria-label="Лента" className="mx-auto w-full min-w-0 max-w-[470px]">
             <FeedPosts key={`${user.id}:${version}`} viewerId={user.id} onReload={reload} />
           </section>
           <aside aria-label="Текущий аккаунт" className="hidden min-w-0 pt-3 xl:block">
             <Link href={profileHref} className="flex items-center gap-3">
-              <span className={styles.accountAvatar}><Avatar author={user} /></span>
+              <span className={`${styles.accountAvatar} [&>*]:size-14`}><Avatar author={user} /></span>
               <span className="min-w-0 text-sm leading-5">
                 <span className="block truncate font-semibold">{user.username}</span>
                 {user.fullName && <span className="block truncate text-[#737373]">{user.fullName}</span>}
@@ -126,10 +126,10 @@ function FeedPosts({ viewerId, onReload }: { viewerId: string; onReload: () => v
     }
   }
 
-  const handlePostChange = (changed: Post) => {
+  const handlePostChange = (id: string, update: (post: Post) => Post) => {
     setFeed((current) => current && {
       ...current,
-      data: current.data.map((post) => post.id === changed.id ? changed : post),
+      data: current.data.map((post) => post.id === id ? update(post) : post),
     })
   }
 
@@ -144,14 +144,10 @@ function FeedPosts({ viewerId, onReload }: { viewerId: string; onReload: () => v
         </div>
       )}
       {!!feed?.data.length && (
-        <ul className="grid gap-3 md:gap-4">
+        <ul className="grid gap-3 md:gap-5">
           {feed.data.map((post) => (
-            <li key={post.id} className={styles.post} style={{
-              "--feed-likes": JSON.stringify(post.likesCount.toLocaleString("en-US")),
-              "--feed-comments": JSON.stringify(post.commentsCount.toLocaleString("en-US")),
-              "--feed-author": JSON.stringify(post.author.username),
-            } as CSSProperties}>
-              <PostCard post={post} currentUserId={viewerId} onChange={handlePostChange} onDelete={onReload} />
+            <li key={post.id} className="min-w-0">
+              <FeedCard post={post} viewerId={viewerId} onChange={(update) => handlePostChange(post.id, update)} onDelete={onReload} />
             </li>
           ))}
         </ul>
