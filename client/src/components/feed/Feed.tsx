@@ -36,7 +36,7 @@ export default function Feed({ view = "feed" }: { view?: "feed" | "search" | "ba
           <header className="sticky top-0 z-10 grid h-15 grid-cols-[44px_1fr_44px] items-center bg-[#0c1014] px-2 md:hidden">
             <Link href="/posts/new" aria-label="Создать публикацию" className={navLink}><Plus size={28} /></Link>
             <Link href="/" className={`${styles.wordmark} justify-self-center text-[29px]`}>Moments</Link>
-            <UnavailableIcon label="Уведомления"><Heart size={25} /></UnavailableIcon>
+            <Link href="/notifications" aria-label="Уведомления" className={navLink}><Heart size={25} /></Link>
           </header>
       )}
       <FeedNavigation user={user} active={view === "background" ? undefined : view} />
@@ -56,7 +56,7 @@ export default function Feed({ view = "feed" }: { view?: "feed" | "search" | "ba
   )
 }
 
-export function FeedNavigation({ user, active, showMobile = true }: { user: Author; active?: "feed" | "search" | "profile" | "reels" | "insights"; showMobile?: boolean }) {
+export function FeedNavigation({ user, active, showMobile = true }: { user: Author; active?: "feed" | "search" | "profile" | "reels" | "insights" | "notifications"; showMobile?: boolean }) {
   const profileHref = `/${encodeURIComponent(user.username)}`
 
   return (
@@ -75,7 +75,9 @@ export function FeedNavigation({ user, active, showMobile = true }: { user: Auth
         <Link href="/reels" aria-label="Reels" aria-current={active === "reels" ? "page" : undefined} className={navLink}><SquarePlay size={24} /><span data-rail-label>Reels</span></Link>
         <UnavailableIcon label="Сообщения"><Send size={24} /></UnavailableIcon>
         <Link href="/search" aria-label="Поиск" aria-current={active === "search" ? "page" : undefined} className={`${navLink} aria-[current=page]:bg-white/10`}><Search size={25} /><span data-rail-label>Поиск</span></Link>
-        <UnavailableIcon label="Уведомления" className="hidden md:grid"><Heart size={24} /></UnavailableIcon>
+        <Link href="/notifications" aria-label="Уведомления" aria-current={active === "notifications" ? "page" : undefined} className={navLink + " hidden md:grid aria-[current=page]:bg-white/10"}>
+          <Heart size={24} /><span data-rail-label>Уведомления</span>
+        </Link>
         <Link href="/insights" aria-label="Статистика" aria-current={active === "insights" ? "page" : undefined} className={navLink + " hidden md:grid"}>
           <span className="grid size-6 place-items-center rounded-md border-2 border-current"><ChartNoAxesColumnIncreasing size={15} /></span>
           <span data-rail-label>Статистика</span>
