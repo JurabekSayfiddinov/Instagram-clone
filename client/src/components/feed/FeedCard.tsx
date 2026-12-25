@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { Ellipsis, MessageCircle, Send } from "lucide-react"
+import { Bookmark, Ellipsis, MessageCircle, Repeat2, Send, UserRound, VolumeX } from "lucide-react"
 import { useState, type FormEvent } from "react"
 import Avatar from "@/components/posts/Avatar"
 import LikeButton from "@/components/posts/LikeButton"
@@ -20,10 +20,11 @@ interface FeedCardProps {
 
 function formatPostAge(date: string) {
   const minutes = Math.max(0, Math.floor((Date.now() - new Date(date).getTime()) / 60_000))
-  if (minutes < 60) return `${minutes}m`
-  if (minutes < 1_440) return `${Math.floor(minutes / 60)}h`
-  if (minutes < 10_080) return `${Math.floor(minutes / 1_440)}d`
-  return `${Math.floor(minutes / 10_080)}w`
+  if (minutes === 0) return "только что"
+  if (minutes < 60) return `${minutes} мин.`
+  if (minutes < 1_440) return `${Math.floor(minutes / 60)} ч.`
+  if (minutes < 10_080) return `${Math.floor(minutes / 1_440)} дн.`
+  return `${Math.floor(minutes / 10_080)} нед.`
 }
 
 export default function FeedCard({ post, viewerId, onChange, onDelete }: FeedCardProps) {
@@ -70,23 +71,27 @@ export default function FeedCard({ post, viewerId, onChange, onDelete }: FeedCar
   }
 
   return (
-    <article className="relative border-b border-[#26292e] pb-3 md:border-[#dbdbdb]">
-      <header className="absolute inset-x-0 top-0 z-1 flex min-h-14 items-center gap-2 bg-gradient-to-b from-black/65 to-transparent px-3 text-white md:static md:bg-none md:px-0 md:text-inherit">
-        <Link href={authorHref} className={`${styles.accountAvatar} shrink-0 [&>*]:size-8 [&>*]:text-xs`} aria-label={post.author.username}>
+    <article className="relative border-b border-[#26292e] pb-3">
+      <header className="absolute inset-x-0 top-0 z-1 flex min-h-14 items-center gap-2 bg-gradient-to-b from-black/65 to-transparent px-3 text-white md:static md:min-h-12 md:bg-none">
+        <Link href={authorHref} className={`${styles.accountAvatar} shrink-0 [&>*]:size-9 [&>*]:text-xs`} aria-label={post.author.username}>
           <Avatar author={post.author} />
         </Link>
-        <Link href={authorHref} className="min-w-0 truncate text-sm font-semibold hover:underline">
-          {post.author.username}
-        </Link>
-        <time dateTime={post.createdAt} className="shrink-0 text-xs text-white/85 md:text-[#737373]">
-          <span className="mr-1" aria-hidden="true">·</span>
-          {formatPostAge(post.createdAt)}
-        </time>
+        <div className="flex min-w-0 flex-1 flex-col gap-x-1 md:flex-row md:items-center">
+          <Link href={authorHref} className="min-w-0 truncate text-sm font-semibold hover:underline">
+            {post.author.username}
+          </Link>
+          <time dateTime={post.createdAt} className="shrink-0 text-xs text-white/85 md:text-[#a8a8a8]">
+            <span className="mr-1 hidden md:inline" aria-hidden="true">·</span>
+            {formatPostAge(post.createdAt)}
+          </time>
+        </div>
+        {!ownsPost && <Link href={authorHref} className="shrink-0 rounded-lg border border-white/90 px-3 py-1.5 text-xs font-semibold md:border-transparent md:bg-[#25292e]">Подписки</Link>}
         <details className="relative ml-auto shrink-0">
           <summary aria-label="Post options" className="grid size-10 cursor-pointer list-none place-items-center [&::-webkit-details-marker]:hidden">
-            <Ellipsis size={23} />
+            <span aria-hidden="true" className="grid w-5 gap-1.5 md:hidden"><span className="h-0.5 rounded bg-current" /><span className="h-0.5 w-3 rounded bg-current" /></span>
+            <Ellipsis size={23} className="hidden md:block" />
           </summary>
-          <div className="absolute top-full right-0 grid w-48 gap-1 rounded-lg border border-[#303239] bg-[#1a1d22] p-2 text-sm shadow-md md:border-[#ddd] md:bg-white">
+          <div className="absolute top-full right-0 grid w-48 gap-1 rounded-lg border border-[#303239] bg-[#212328] p-2 text-sm shadow-md">
             <Link href={postHref} className="rounded px-2 py-2 hover:bg-current/5">Open post</Link>
             <button type="button" onClick={handleShare} className="cursor-pointer rounded px-2 py-2 text-left hover:bg-current/5">Share post</button>
             {ownsPost && (
@@ -100,24 +105,32 @@ export default function FeedCard({ post, viewerId, onChange, onDelete }: FeedCar
         </details>
       </header>
 
-      <Image src={post.imageUrl} alt={post.caption || `Photo by ${post.author.username}`} width={470} height={588} unoptimized className={styles.media} />
+      <div className="relative">
+        <Image src={post.imageUrl} alt={post.caption || `Photo by ${post.author.username}`} width={470} height={588} unoptimized className={styles.media} />
+        <button type="button" disabled aria-label="Отмеченные пользователи" className="absolute bottom-3 left-4 grid size-8 place-items-center rounded-full bg-black/65 md:hidden"><UserRound size={16} fill="currentColor" /></button>
+        <button type="button" disabled aria-label="Звук" className="absolute right-4 bottom-3 grid size-8 place-items-center rounded-full bg-black/65 md:hidden"><VolumeX size={17} /></button>
+      </div>
 
       <div className="px-3 md:px-0">
-        <div className="flex min-h-12 items-center gap-3">
-          <div className={styles.like}>
-            <LikeButton
-              post={post}
-              onChange={(changed) => onChange((current) => ({ ...current, likedByMe: changed.likedByMe, likesCount: changed.likesCount }))}
-            />
+        <div className="grid min-h-12 grid-cols-[1.15fr_1fr_.9fr_.9fr_auto] items-center gap-1 md:flex md:gap-3">
+          <div className="flex items-center gap-1">
+            <div className={styles.like}>
+              <LikeButton
+                post={post}
+                onChange={(changed) => onChange((current) => ({ ...current, likedByMe: changed.likedByMe, likesCount: changed.likesCount }))}
+              />
+            </div>
+            <span className="text-sm font-semibold md:hidden">{post.likesCount.toLocaleString("en-US")}</span>
           </div>
-          <span className="-ml-2 text-sm font-semibold md:hidden">{post.likesCount.toLocaleString("en-US")}</span>
           <Link href={postHref} aria-label={`Comments · ${post.commentsCount}`} className="flex min-h-10 items-center gap-1 hover:opacity-65">
             <MessageCircle size={24} strokeWidth={1.8} />
             <span className="text-sm font-semibold md:hidden">{post.commentsCount.toLocaleString("en-US")}</span>
           </Link>
+          <button type="button" disabled aria-label="Репост" className="grid size-9 shrink-0 place-items-center md:hidden"><Repeat2 size={23} strokeWidth={1.8} /></button>
           <button type="button" aria-label="Share post" onClick={handleShare} className="grid size-10 cursor-pointer place-items-center hover:opacity-65">
             <Send size={23} strokeWidth={1.8} />
           </button>
+          <button type="button" disabled aria-label="Сохранить" className="ml-auto grid size-9 shrink-0 place-items-center"><Bookmark size={24} strokeWidth={1.8} /></button>
         </div>
         <p className="hidden text-sm font-semibold md:block">{post.likesCount.toLocaleString("en-US")} likes</p>
         {shareMessage && <p role="status" className="my-1 text-sm">{shareMessage}</p>}
@@ -128,7 +141,7 @@ export default function FeedCard({ post, viewerId, onChange, onDelete }: FeedCar
           </p>
         )}
         {post.commentsCount > 0 && (
-          <Link href={postHref} className="mt-1.5 block text-sm text-[#a8a8a8] hover:underline md:text-[#737373]">
+          <Link href={postHref} className="mt-1.5 block text-sm text-[#a8a8a8] hover:underline">
             View all {post.commentsCount.toLocaleString("en-US")} comments
           </Link>
         )}
@@ -139,10 +152,10 @@ export default function FeedCard({ post, viewerId, onChange, onDelete }: FeedCar
             maxLength={500}
             value={content}
             onChange={(event) => setContent(event.target.value)}
-            className="min-h-9 min-w-0 flex-1 text-sm outline-offset-2 placeholder:text-[#737373]"
+            className="min-h-9 min-w-0 flex-1 text-sm outline-offset-2 placeholder:text-[#a8a8a8]"
           />
           {content.trim() && (
-            <button type="submit" disabled={saving} className="min-h-9 cursor-pointer text-sm font-semibold text-[#006dab] disabled:opacity-50">
+            <button type="submit" disabled={saving} className="min-h-9 cursor-pointer text-sm font-semibold text-[#8da4ff] disabled:opacity-50">
               {saving ? "Posting…" : "Post"}
             </button>
           )}

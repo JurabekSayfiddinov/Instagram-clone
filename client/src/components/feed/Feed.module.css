@@ -9,6 +9,98 @@
   color: #343d48;
 }
 
+.layout {
+  max-width: 1060px;
+  margin-inline: auto;
+}
+
+.storyStrip {
+  position: relative;
+  max-width: 608px;
+  margin: 0 auto 6px;
+}
+
+.stories {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 12px 10px 4px;
+  scrollbar-width: none;
+}
+
+.storyItem {
+  display: grid;
+  min-width: 86px;
+  justify-items: center;
+  gap: 6px;
+  color: #f5f5f5;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.storyRing,
+.storyOwn,
+.messageAvatar,
+.suggestionAvatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.storyRing,
+.storyOwn {
+  position: relative;
+  width: 86px;
+  height: 86px;
+  color: #a8afb8;
+}
+
+.storyRing {
+  border: 3px solid #2d3339;
+  box-shadow: inset 0 0 0 3px #0c1014;
+  background: #262b31;
+}
+
+.storyOwn > :first-child {
+  width: 80px;
+  height: 80px;
+  font-size: 24px;
+}
+
+.storyAdd {
+  position: absolute;
+  right: 0;
+  bottom: 3px;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 2px solid #0c1014;
+  border-radius: 50%;
+  background: #f5f5f5;
+  color: #0c1014;
+}
+
+.storyNext {
+  display: none;
+}
+
+.suggestionAvatar {
+  width: 44px;
+  height: 44px;
+  background: #25292e;
+  color: #a8afb8;
+}
+
+.messageAvatar {
+  width: 24px;
+  height: 24px;
+  border: 1px solid #212328;
+  background: #e9edf0;
+  color: #79828d;
+}
+
 .media {
   display: block;
   width: 100%;
@@ -46,11 +138,42 @@
 }
 
 @media (min-width: 768px) {
+  .storyStrip {
+    margin-bottom: 24px;
+  }
+
+  .stories {
+    justify-content: space-between;
+    gap: 16px;
+    padding: 2px 0 8px;
+  }
+
+  .storyNext {
+    position: absolute;
+    top: 36px;
+    right: 5px;
+    display: grid;
+    width: 24px;
+    height: 24px;
+    place-items: center;
+    border-radius: 50%;
+    background: #f5f5f5;
+    color: #59616a;
+  }
+
   .media {
     height: auto;
     min-height: 0;
     aspect-ratio: 4 / 5;
     border-radius: 4px;
-    background: #fafafa;
+    background: #151a20;
+  }
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 608px) minmax(216px, 288px);
+    column-gap: clamp(32px, 6vw, 92px);
   }
 }

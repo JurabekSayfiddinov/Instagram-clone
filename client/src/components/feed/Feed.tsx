@@ -1,11 +1,11 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 import Link from "next/link"
-import { Ellipsis, House, Menu, Plus, Search, SquarePlus } from "lucide-react"
+import { ChartNoAxesColumnIncreasing, ChevronRight, Heart, House, Images, Menu, Plus, Radio, Search, Send, SquarePlay, SquarePlus, UserRound } from "lucide-react"
 import { useAuth } from "@/context/AuthProvider"
 import { api } from "@/lib/api"
-import type { Post } from "@/types/post"
+import type { Author, Post } from "@/types/post"
 import LogoutButton from "@/components/LogoutButton"
 import Avatar from "@/components/posts/Avatar"
 import FeedCard from "./FeedCard"
@@ -16,69 +16,150 @@ type FeedPage = {
   pagination: { page: number; limit: number; total: number; hasMore: boolean }
 }
 
-const navLink = "flex min-h-11 items-center justify-center gap-4 rounded-lg px-2 hover:bg-black/5 md:px-3 xl:justify-start"
+const navLink = "grid size-11 shrink-0 place-items-center rounded-lg hover:bg-white/10"
+const placeholders = ["first", "second", "third", "fourth", "fifth", "sixth"]
 
-export default function Feed() {
+export default function Feed({ searchPreview = false }: { searchPreview?: boolean }) {
   const { user } = useAuth()
   const [version, setVersion] = useState(0)
   if (!user) return null
 
   const profileHref = `/${encodeURIComponent(user.username)}`
   const reload = () => setVersion((current) => current + 1)
+  const Content = searchPreview ? "div" : "main"
 
   return (
-    <div className="min-h-dvh bg-[#0e1116] text-[#f5f5f5] md:bg-white md:text-[#0c1015]">
-      <header className="sticky top-0 z-10 grid h-14 grid-cols-[44px_1fr_44px] items-center border-b border-[#26292e] bg-[#0e1116] px-2 md:hidden">
-        <Link href="/posts/new" aria-label="Создать публикацию" className="grid size-11 place-items-center"><Plus size={26} /></Link>
-        <Link href="/" className={`${styles.wordmark} justify-self-center text-[28px]`}>Moments</Link>
-        <AccountMenu mobile />
-      </header>
+    <div className="min-h-dvh bg-[#0c1014] text-[#f5f5f5]">
+      {!searchPreview && (
+        <>
+          <header className="sticky top-0 z-10 grid h-15 grid-cols-[44px_1fr_44px] items-center bg-[#0c1014] px-2 md:hidden">
+            <Link href="/posts/new" aria-label="Создать публикацию" className={navLink}><Plus size={28} /></Link>
+            <Link href="/" className={`${styles.wordmark} justify-self-center text-[29px]`}>Moments</Link>
+            <UnavailableIcon label="Уведомления"><Heart size={25} /></UnavailableIcon>
+          </header>
 
-      <nav aria-label="Основная навигация" className="fixed inset-x-0 bottom-0 z-10 flex min-h-14 items-center justify-around border-t border-[#26292e] bg-[#0e1116] pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-[73px] md:flex-col md:items-stretch md:justify-start md:gap-2 md:border-t-0 md:border-r md:border-[#dbdbdb] md:bg-white md:px-3 md:pt-8 xl:w-[245px]">
-        <Link href="/" className={`${styles.wordmark} mb-5 hidden px-3 text-[23px] xl:block`}>Moments</Link>
-        <Link href="/" aria-current="page" aria-label="Главная" className={navLink}>
-          <House size={24} className="fill-current [&>path]:last:fill-none" /><span className="hidden font-semibold xl:inline">Home</span>
-        </Link>
-        <Link href="/search" aria-label="Поиск" className={navLink}>
-          <Search size={24} /><span className="hidden xl:inline">Search</span>
-        </Link>
-        <Link href="/posts/new" aria-label="Создать" className={`${navLink} hidden md:flex`}>
-          <SquarePlus size={24} /><span className="hidden xl:inline">Create</span>
-        </Link>
-        <Link href={profileHref} aria-label="Профиль" className={navLink}>
-          <span className={`${styles.accountAvatar} grid size-7 place-items-center overflow-hidden rounded-full [&>*]:size-7 [&>*]:text-xs`}><Avatar author={user} /></span>
-          <span className="hidden xl:inline">Profile</span>
-        </Link>
-        <AccountMenu />
-      </nav>
-
-      <main className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:ml-[73px] md:px-6 md:pt-8 md:pb-10 xl:ml-[245px]">
-        <div className="mx-auto max-w-[1014px] xl:grid xl:grid-cols-[minmax(0,612px)_minmax(0,320px)] xl:gap-16">
-          <section aria-label="Лента" className="mx-auto w-full min-w-0 max-w-[470px]">
-            <FeedPosts key={`${user.id}:${version}`} viewerId={user.id} onReload={reload} />
-          </section>
-          <aside aria-label="Текущий аккаунт" className="hidden min-w-0 pt-3 xl:block">
-            <Link href={profileHref} className="flex items-center gap-3">
-              <span className={`${styles.accountAvatar} [&>*]:size-14`}><Avatar author={user} /></span>
-              <span className="min-w-0 text-sm leading-5">
-                <span className="block truncate font-semibold">{user.username}</span>
-                {user.fullName && <span className="block truncate text-[#737373]">{user.fullName}</span>}
-              </span>
+          <nav aria-label="Основная навигация" className="fixed inset-x-0 bottom-0 z-10 flex min-h-13 items-center justify-around border-t border-[#26292e] bg-[#0c1014] pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-[72px] md:flex-col md:justify-start md:gap-3 md:border-0 md:pt-7 md:pb-6">
+            <Link href="/" aria-label="Moments" className={`${navLink} hidden md:grid`}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="2.5" y="2.5" width="19" height="19" rx="5" stroke="currentColor" strokeWidth="2" />
+                <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="2" />
+                <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" />
+              </svg>
             </Link>
-          </aside>
+            <Link href="/" aria-current="page" aria-label="Главная" className={navLink}>
+              <House size={26} className="fill-current [&>path:first-child]:fill-[#0c1014]" />
+            </Link>
+            <UnavailableIcon label="Reels"><SquarePlay size={24} /></UnavailableIcon>
+            <UnavailableIcon label="Сообщения"><Send size={24} /></UnavailableIcon>
+            <Link href="/search" aria-label="Поиск" className={navLink}><Search size={25} /></Link>
+            <UnavailableIcon label="Уведомления" className="hidden md:grid"><Heart size={24} /></UnavailableIcon>
+            <UnavailableIcon label="Статистика" className="hidden md:grid">
+              <span className="grid size-6 place-items-center rounded-md border-2 border-current"><ChartNoAxesColumnIncreasing size={15} /></span>
+            </UnavailableIcon>
+            <Link href={profileHref} aria-label="Профиль" className={navLink}>
+              <span className={`${styles.accountAvatar} grid size-7 place-items-center overflow-hidden rounded-full [&>*]:size-7 [&>*]:text-xs`}><Avatar author={user} /></span>
+            </Link>
+            <UnavailableIcon label="Медиа" className="mt-auto hidden md:grid"><Images size={24} /></UnavailableIcon>
+            <UnavailableIcon label="Прямой эфир" className="hidden md:grid"><Radio size={24} /></UnavailableIcon>
+            <AccountMenu />
+          </nav>
+          <button type="button" disabled aria-label="Сообщения" className="fixed right-8 bottom-8 z-10 hidden h-14 items-center gap-3 rounded-full border border-[#323438] bg-[#212328] px-4 text-base font-bold lg:flex">
+            <Send size={23} />
+            Сообщения
+            <span aria-hidden="true" className="ml-3 flex -space-x-1">
+              {placeholders.slice(0, 3).map((item) => <span key={item} className={styles.messageAvatar}><UserRound size={16} /></span>)}
+            </span>
+          </button>
+        </>
+      )}
+
+      <Content className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:ml-[72px] md:px-6 md:pt-5 md:pb-10">
+        <div className={styles.layout}>
+          <div className="min-w-0">
+            <StoryPreview user={user} />
+            <section aria-label="Лента" className="mx-auto w-full min-w-0 md:max-w-[470px]">
+              <FeedPosts key={`${user.id}:${version}`} viewerId={user.id} onReload={reload} />
+              {!searchPreview && <div className="p-4 md:hidden"><LogoutButton /></div>}
+            </section>
+          </div>
+          <AccountAside user={user} profileHref={profileHref} />
         </div>
-      </main>
+      </Content>
     </div>
   )
 }
 
-function AccountMenu({ mobile = false }: { mobile?: boolean }) {
+function UnavailableIcon({ label, className = "", children }: { label: string; className?: string; children: ReactNode }) {
+  return <button type="button" disabled aria-label={label} className={`grid size-11 shrink-0 place-items-center ${className}`}>{children}</button>
+}
+
+function StoryPreview({ user }: { user: Author }) {
   return (
-    <details className={mobile ? "relative" : "relative mt-auto mb-5 hidden md:block"}>
+    <section aria-label="Истории пока недоступны" className={styles.storyStrip}>
+      <ul className={styles.stories}>
+        <li className="md:hidden">
+          <button type="button" disabled className={styles.storyItem}>
+            <span className={`${styles.storyOwn} ${styles.accountAvatar}`}>
+              <Avatar author={user} />
+              <span className={styles.storyAdd}><Plus size={15} /></span>
+            </span>
+            Ваша история
+          </button>
+        </li>
+        {placeholders.map((item) => (
+          <li key={item} aria-hidden="true" className={styles.storyItem}>
+            <span className={styles.storyRing}><UserRound size={34} /></span>
+            <span className="h-2 w-11 rounded-full bg-[#25292e]" />
+          </li>
+        ))}
+      </ul>
+      <button type="button" disabled aria-label="Следующие истории" className={styles.storyNext}><ChevronRight size={16} /></button>
+    </section>
+  )
+}
+
+function AccountAside({ user, profileHref }: { user: Author; profileHref: string }) {
+  return (
+    <aside aria-label="Текущий аккаунт и рекомендации" className="hidden min-w-0 pt-4 lg:block">
+      <div className="flex items-center justify-between gap-2">
+        <Link href={profileHref} className="flex min-w-0 items-center gap-3">
+          <span className={`${styles.accountAvatar} [&>*]:size-11`}><Avatar author={user} /></span>
+          <span className="min-w-0 text-sm leading-5">
+            <span className="block truncate font-semibold">{user.username}</span>
+            {user.fullName && <span className="block truncate text-[#a8a8a8]">{user.fullName}</span>}
+          </span>
+        </Link>
+        <button type="button" disabled className="text-xs font-semibold text-[#8da4ff]">Переключиться</button>
+      </div>
+      <div className="mt-6 flex items-center justify-between gap-2 text-sm font-semibold">
+        <h2>Рекомендации для вас</h2>
+        <button type="button" disabled className="text-xs">Все</button>
+      </div>
+      <ul aria-label="Рекомендации пока недоступны" className="mt-3 grid gap-4">
+        {placeholders.slice(0, 5).map((item) => (
+          <li key={item} className="flex items-center gap-3">
+            <span className={styles.suggestionAvatar} aria-hidden="true"><UserRound size={22} /></span>
+            <span aria-hidden="true" className="grid flex-1 gap-2">
+              <span className="h-2 w-14 rounded-full bg-[#30343a]" />
+              <span className="h-2 w-20 max-w-full rounded-full bg-[#24282d]" />
+            </span>
+            <button type="button" disabled className="text-xs font-semibold text-[#8da4ff]">Подписаться</button>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-10 text-xs text-[#a8a8a8]">© Moments</p>
+    </aside>
+  )
+}
+
+function AccountMenu() {
+  return (
+    <details className="relative hidden md:block">
       <summary aria-label="Меню аккаунта" className={`${navLink} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
-          {mobile ? <Ellipsis size={26} /> : <Menu size={23} />}<span className="hidden xl:inline">More</span>
+        <Menu size={24} />
       </summary>
-      <div className={`absolute z-20 w-max rounded-xl border p-2 shadow-md ${mobile ? "top-12 right-0 border-[#26292e] bg-[#1a1d29]" : "bottom-full left-0 border-[#dbdbdb] bg-white"}`}>
+      <div className="absolute bottom-full left-0 z-20 w-max rounded-xl border border-[#30343a] bg-[#212328] p-2 shadow-md">
+        <Link href="/posts/new" className="flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm hover:bg-white/10"><SquarePlus size={19} />Создать публикацию</Link>
         <LogoutButton />
       </div>
     </details>
