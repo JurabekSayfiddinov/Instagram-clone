@@ -37,10 +37,48 @@ test("[R-011][R-017] returns public profile counts and follow state", async () =
     followersCount: 1,
     followingCount: 0,
     isFollowing: true,
+    mutualFollowersCount: 0,
+    mutualFollowers: [],
   });
 
   const own = await send("GET", "/users/profile_owner", profileId);
   assert.equal(own.body.data.isFollowing, false);
+});
+
+test("returns and paginates only followers of the profile whom the viewer follows", async () => {
+  const anna = await createUser("mutual_anna");
+  const boris = await createUser("mutual_boris");
+  const carla = await createUser("mutual_carla");
+  const followerOnly = await createUser("follower_only");
+  const followedOnly = await createUser("followed_only");
+  const reverse = await createUser("reverse_direction");
+
+  await prisma.follow.createMany({
+    data: [
+      ...[anna, boris, carla, followedOnly].map(({ id }) => ({ followerId: viewerId, followingId: id })),
+      ...[anna, boris, carla, followerOnly, reverse].map(({ id }) => ({ followerId: id, followingId: profileId })),
+      { followerId: viewerId, followingId: profileId },
+      { followerId: reverse.id, followingId: viewerId },
+    ],
+  });
+
+  const profile = await send("GET", "/users/profile_owner", viewerId);
+  assert.equal(profile.status, 200);
+  assert.equal(profile.body.data.mutualFollowersCount, 3);
+  assert.deepEqual(profile.body.data.mutualFollowers.map((author: { username: string }) => author.username), ["mutual_anna", "mutual_boris"]);
+  const path = "/users/profile_owner/mutual-followers";
+  const nextPage = await send("GET", `${path}?page=2&limit=2`, viewerId);
+  assert.equal(nextPage.status, 200);
+  assert.deepEqual(nextPage.body.data, [{ id: carla.id, username: "mutual_carla", fullName: null, avatarUrl: null }]);
+  assert.deepEqual(nextPage.body.pagination, { page: 2, limit: 2, total: 3, hasMore: false });
+  assert.deepEqual((await send("GET", path, profileId)).body.data, []);
+  assert.deepEqual((await send("GET", path, followedOnly.id)).body.data, []);
+  assert.equal((await send("GET", path)).status, 401);
+  assert.equal((await send("GET", `${path}?page=0`, viewerId)).status, 400);
+  assert.equal((await send("GET", "/users/no_such_profile/mutual-followers", viewerId)).status, 404);
+
+  assert.equal((await send("DELETE", `/users/${anna.id}/follow`, viewerId)).status, 204);
+  assert.equal((await send("GET", path, viewerId)).body.pagination.total, 2);
 });
 
 test("[R-011] rejects guests and returns 404 for an unknown profile", async () => {

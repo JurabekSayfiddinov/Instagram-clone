@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from "express"
-import { searchUsers, followUser, unfollowUser, getUserProfile, getProfilePosts, updateOwnProfile } from "../services/users.service.js"
+import { searchUsers, followUser, unfollowUser, getUserProfile, getProfilePosts, updateOwnProfile, getMutualFollowers } from "../services/users.service.js"
 import { searchUsersSchema, updateOwnProfileSchema } from "../validators/users.validator.js"
 import { sendErrors } from "../validators/post.validator.js"
 
@@ -51,6 +51,20 @@ export async function listProfilePosts(
   try {
     const { page, limit } = res.locals.pagination
     const result = await getProfilePosts(req.params.username, req.userId!, page, limit)
+    res.status(200).json(result)
+  } catch (error) {
+    next(error)
+  }
+}
+
+export async function listMutualFollowers(
+  req: Request<{ username: string }>,
+  res: Response,
+  next: NextFunction
+) {
+  try {
+    const { page, limit } = res.locals.pagination
+    const result = await getMutualFollowers(req.params.username, req.userId!, page, limit)
     res.status(200).json(result)
   } catch (error) {
     next(error)

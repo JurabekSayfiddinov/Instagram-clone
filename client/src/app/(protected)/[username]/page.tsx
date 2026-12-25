@@ -10,6 +10,7 @@ import { useAuth } from "@/context/AuthProvider"
 import { api } from "@/lib/api"
 import type { Author, Post } from "@/types/post"
 import ProfileAvatar from "./ProfileAvatar"
+import MutualFollowers from "./MutualFollowers"
 
 type Profile = Author & {
   bio: string | null
@@ -17,6 +18,8 @@ type Profile = Author & {
   followersCount: number
   followingCount: number
   isFollowing: boolean
+  mutualFollowersCount?: number
+  mutualFollowers?: Author[]
 }
 
 type GridResponse = {
@@ -123,6 +126,11 @@ function ProfileDetails({ username }: { username: string }) {
               <ProfileStat label="подписки" count={profile.followingCount} />
             </dl>
             {profile.bio && <p className="col-span-2 mt-1 whitespace-pre-wrap break-words text-sm md:col-start-2 md:row-start-4 md:mt-0 md:text-base">{profile.bio}</p>}
+            {user && user.id !== profile.id && !!profile.mutualFollowersCount && !!profile.mutualFollowers?.length && (
+              <div className={`col-span-2 md:col-start-2 ${profile.bio ? "md:row-start-5" : "md:row-start-4"}`}>
+                <MutualFollowers path={path} preview={profile.mutualFollowers} count={profile.mutualFollowersCount} />
+              </div>
+            )}
             {user?.id === profile.id && (
               <Link href="/settings/profile" className="col-span-2 mt-2 grid min-h-9 place-items-center rounded-lg bg-[#25282d] px-4 py-2 text-sm font-semibold md:col-span-1 md:col-start-3 md:row-start-1 md:mt-0 md:justify-self-start md:bg-[#efefef]">
                 Редактировать профиль

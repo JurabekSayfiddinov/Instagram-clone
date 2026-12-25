@@ -41,6 +41,8 @@ export async function getUserProfile(username: string, viewerId: string) {
     throw new AppError(404, "User not found")
   }
 
+  const mutualFollowers = await listMutualFollowersByProfile(user.id, viewerId, 1, 2)
+
   return {
     id: user.id,
     username: user.username,
@@ -51,6 +53,44 @@ export async function getUserProfile(username: string, viewerId: string) {
     followersCount: user._count.followers,
     followingCount: user._count.following,
     isFollowing: user.followers.length > 0,
+    mutualFollowersCount: mutualFollowers.pagination.total,
+    mutualFollowers: mutualFollowers.data,
+  }
+}
+
+export async function getMutualFollowers(username: string, viewerId: string, page: number, limit: number) {
+  const profile = await prisma.user.findUnique({ where: { username }, select: { id: true } })
+  if (!profile) throw new AppError(404, "User not found")
+
+  return listMutualFollowersByProfile(profile.id, viewerId, page, limit)
+}
+
+async function listMutualFollowersByProfile(profileId: string, viewerId: string, page: number, limit: number) {
+  const skip = (page - 1) * limit
+  if (profileId === viewerId) {
+    return { data: [], pagination: { page, limit, total: 0, hasMore: false } }
+  }
+
+  const where = {
+    followingId: profileId,
+    follower: { followers: { some: { followerId: viewerId } } },
+  }
+  const [total, rows] = await prisma.$transaction([
+    prisma.follow.count({ where }),
+    prisma.follow.findMany({
+      where,
+      orderBy: { follower: { username: "asc" } },
+      skip,
+      take: limit,
+      select: {
+        follower: { select: { id: true, username: true, fullName: true, avatarUrl: true } },
+      },
+    }),
+  ], { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead })
+
+  return {
+    data: rows.map(({ follower }) => follower),
+    pagination: { page, limit, total, hasMore: skip + limit < total },
   }
 }
 
