@@ -4,10 +4,13 @@ import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 import { ArrowLeft, Ellipsis } from "lucide-react"
 import qrcode from "qrcode-generator"
+import { api } from "@/lib/api"
 
 interface ProfileActionsProps {
+  userId: string
   username: string
   joinedMonth?: string | null
+  isRestricted?: boolean
 }
 
 const actionClass = "min-h-[50px] w-full rounded-lg px-4 text-left text-[17px] hover:bg-white/5 md:rounded-none md:border-b md:border-black/10 md:text-center md:text-sm md:hover:bg-black/5"
@@ -20,19 +23,26 @@ const titles = {
   menu: "Действия профиля",
   account: "Об аккаунте",
   qr: "QR-код",
+  restriction: "Установить ограничения",
 }
 
-export default function ProfileActions({ username, joinedMonth }: ProfileActionsProps) {
+export default function ProfileActions({ userId, username, joinedMonth, isRestricted }: ProfileActionsProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const accountButton = useRef<HTMLButtonElement>(null)
   const qrButton = useRef<HTMLButtonElement>(null)
-  const selectedAction = useRef<"account" | "qr" | null>(null)
+  const restrictionButton = useRef<HTMLButtonElement>(null)
+  const selectedAction = useRef<"account" | "qr" | "restriction" | null>(null)
   const backButton = useRef<HTMLButtonElement>(null)
   const [view, setView] = useState<keyof typeof titles>("menu")
   const [qrImage, setQrImage] = useState("")
   const [link, setLink] = useState("")
   const [copied, setCopied] = useState(false)
   const [copyError, setCopyError] = useState(false)
+  const [restricted, setRestricted] = useState(isRestricted)
+  const [savingRestriction, setSavingRestriction] = useState(false)
+  const [restrictionError, setRestrictionError] = useState("")
+  const restrictionTitle = restricted ? "Снять ограничения" : titles.restriction
+  const title = view === "restriction" ? restrictionTitle : titles[view]
 
   useEffect(() => {
     const panel = dialog.current
@@ -47,6 +57,7 @@ export default function ProfileActions({ username, joinedMonth }: ProfileActions
     }
     if (selectedAction.current === "account") accountButton.current?.focus()
     if (selectedAction.current === "qr") qrButton.current?.focus()
+    if (selectedAction.current === "restriction") restrictionButton.current?.focus()
   }, [view])
 
   function handleOpen() {
@@ -70,6 +81,24 @@ export default function ProfileActions({ username, joinedMonth }: ProfileActions
     selectedAction.current = "qr"
     setQrImage(code.createDataURL(6, 24))
     setView("qr")
+  }
+
+  async function handleRestriction() {
+    setSavingRestriction(true)
+    setRestrictionError("")
+    try {
+      const path = `/users/${encodeURIComponent(userId)}/restriction`
+      const response = await api.request<{ data: { restricted: boolean } }>({
+        url: path,
+        method: restricted ? "DELETE" : "PUT",
+      })
+      setRestricted(response.data.data.restricted)
+      setView("menu")
+    } catch {
+      setRestrictionError("Не удалось изменить ограничение. Попробуйте ещё раз.")
+    } finally {
+      setSavingRestriction(false)
+    }
   }
 
   async function handleCopy() {
@@ -114,13 +143,17 @@ export default function ProfileActions({ username, joinedMonth }: ProfileActions
       </button>
       <dialog
         ref={dialog}
-        aria-label={titles[view]}
+        aria-label={title}
+        onCancel={(event) => {
+          if (savingRestriction) event.preventDefault()
+        }}
         className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-full max-w-none overflow-auto rounded-t-[28px] bg-[#191e21] text-[#f5f5f5] backdrop:bg-black/60 md:inset-0 md:m-auto md:max-w-[400px] md:rounded-xl md:bg-white md:text-black"
       >
         <button
           type="button"
           aria-label="Закрыть"
           onClick={() => dialog.current?.close()}
+          disabled={savingRestriction}
           className="grid h-8 w-full place-items-center md:hidden"
         >
           <span aria-hidden="true" className="h-[3px] w-9 rounded-full bg-[#a8afb8]" />
@@ -133,11 +166,12 @@ export default function ProfileActions({ username, joinedMonth }: ProfileActions
                 type="button"
                 aria-label="Назад"
                 onClick={() => setView("menu")}
+                disabled={savingRestriction}
                 className="absolute inset-y-0 left-2 my-auto grid size-10 place-items-center"
               >
                 <ArrowLeft size={22} aria-hidden="true" />
               </button>
-              <h2 className="text-base font-semibold">{titles[view]}</h2>
+              <h2 className="text-base font-semibold">{title}</h2>
             </header>
             {view === "account" && joinedMonth && (
               <dl className="space-y-4 px-7 py-4 text-sm">
@@ -168,9 +202,41 @@ export default function ProfileActions({ username, joinedMonth }: ProfileActions
                 <p className="max-w-full break-words text-sm font-semibold">{username}</p>
               </div>
             )}
+            {view === "restriction" && (
+              <div className="space-y-3 px-7 pt-4 text-sm">
+                {restricted ? (
+                  <p>Новые комментарии этого аккаунта будут видны всем. Комментарии на проверке останутся скрыты до одобрения.</p>
+                ) : (
+                  <p>Новые комментарии этого аккаунта под вашими публикациями будут видны вам и автору. Вы сможете одобрить их для остальных.</p>
+                )}
+                {restrictionError && <p role="alert">{restrictionError}</p>}
+                <button
+                  type="button"
+                  onClick={handleRestriction}
+                  disabled={savingRestriction}
+                  className="min-h-10 w-full rounded-lg bg-[#4a5df9] px-3 py-2 font-semibold text-white disabled:opacity-60"
+                >
+                  {savingRestriction ? "Сохранение…" : restrictionTitle}
+                </button>
+              </div>
+            )}
           </div>
         ) : (
           <div className="px-5 pb-6 md:p-0">
+            {restricted !== undefined && (
+              <button
+                ref={restrictionButton}
+                type="button"
+                className={actionClass}
+                onClick={() => {
+                  selectedAction.current = "restriction"
+                  setRestrictionError("")
+                  setView("restriction")
+                }}
+              >
+                {restrictionTitle}
+              </button>
+            )}
             {joinedMonth && (
               <button
                 ref={accountButton}
@@ -210,7 +276,7 @@ export default function ProfileActions({ username, joinedMonth }: ProfileActions
           </div>
         )}
         <form method="dialog" className="hidden md:block">
-          <button className="min-h-[50px] w-full text-sm hover:bg-black/5">Отмена</button>
+          <button disabled={savingRestriction} className="min-h-[50px] w-full text-sm hover:bg-black/5">Отмена</button>
         </form>
       </dialog>
     </>

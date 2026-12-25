@@ -42,6 +42,7 @@ test("[R-011][R-017] returns public profile counts and follow state", async () =
     followersCount: 1,
     followingCount: 0,
     isFollowing: true,
+    isRestricted: false,
     mutualFollowersCount: 0,
     mutualFollowers: [],
   });

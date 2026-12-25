@@ -4,6 +4,7 @@ import { Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import {
+  approveComment,
   createComment,
   deleteComment,
   getComments,
@@ -89,6 +90,15 @@ export default function CommentSection({
     });
   };
 
+  const handleApprove = (commentId: string) => {
+    run(async () => {
+      await approveComment(commentId);
+      setComments((current) => current.map((comment) => (
+        comment.id === commentId ? { ...comment, pendingApproval: false } : comment
+      )));
+    });
+  };
+
   return (
     <section className="mx-auto flex w-full max-w-xl flex-col gap-4 rounded-2xl bg-[#1a1d29] p-4 text-white ring-1 ring-slate-700">
       <h2 className="text-lg font-bold">Comments</h2>
@@ -119,6 +129,19 @@ export default function CommentSection({
               <p className="break-words whitespace-pre-wrap">
                 {comment.content}
               </p>
+              {comment.pendingApproval && (
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 text-sm">
+                  <span className="text-slate-300">Pending approval</span>
+                  <button
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => handleApprove(comment.id)}
+                    className="min-h-9 font-semibold text-violet-300 hover:underline disabled:opacity-60"
+                  >
+                    Approve
+                  </button>
+                </div>
+              )}
             </div>
           </li>
         ))}
