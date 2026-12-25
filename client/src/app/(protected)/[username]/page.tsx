@@ -64,6 +64,8 @@ function ProfileDetails({ username }: { username: string }) {
   const [error, setError] = useState("")
   const [followError, setFollowError] = useState("")
   const [saving, setSaving] = useState(false)
+  const [shareLink, setShareLink] = useState("")
+  const [shareMessage, setShareMessage] = useState("")
   const path = `/users/${encodeURIComponent(username)}`
   const ownsProfile = Boolean(user && profile && user.id === profile.id)
 
@@ -102,6 +104,28 @@ function ProfileDetails({ username }: { username: string }) {
       setFollowError("Не удалось обновить подписку.")
     } finally {
       setSaving(false)
+    }
+  }
+
+  async function handleShareOwnProfile() {
+    const url = new URL(`/${encodeURIComponent(username)}`, window.location.origin).href
+    setShareLink("")
+    setShareMessage("")
+
+    if (typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: username, url })
+        return
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") return
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(url)
+      setShareMessage("Ссылка скопирована.")
+    } catch {
+      setShareLink(url)
     }
   }
 
@@ -158,10 +182,23 @@ function ProfileDetails({ username }: { username: string }) {
             {ownsProfile && (
               <div className="col-span-2 mt-2 grid grid-cols-2 gap-2 md:mt-3">
                 <Link href="/settings/profile" className="grid min-h-9 place-items-center rounded-lg bg-[#25292e] px-2 text-center text-sm font-semibold md:min-h-11">Редактировать профиль</Link>
-                <button type="button" disabled className="min-h-9 rounded-lg bg-[#25292e] px-2 text-sm font-semibold md:min-h-11">
-                  <span className="md:hidden">Поделиться профилем</span>
-                  <span className="hidden md:inline">Посмотреть архив</span>
+                <button type="button" onClick={handleShareOwnProfile} className="min-h-9 rounded-lg bg-[#25292e] px-2 text-sm font-semibold md:hidden">
+                  Поделиться профилем
                 </button>
+                <button type="button" disabled className="hidden min-h-11 rounded-lg bg-[#25292e] px-2 text-sm font-semibold md:block">
+                  Посмотреть архив
+                </button>
+                {shareMessage && <p role="status" className="col-span-2 text-sm text-[#a8afb8]">{shareMessage}</p>}
+                {shareLink && (
+                  <input
+                    type="url"
+                    readOnly
+                    aria-label="URL профиля"
+                    value={shareLink}
+                    onFocus={(event) => event.currentTarget.select()}
+                    className="col-span-2 min-h-10 min-w-0 rounded-lg border border-white/20 px-2 text-sm"
+                  />
+                )}
               </div>
             )}
             {user && user.id !== profile.id && (
