@@ -279,7 +279,7 @@ export default function RegisterPage() {
           </div>
 
           <h1 className="text-4xl font-bold">
-            Moments
+            Instagram
           </h1>
         </div>
 
@@ -309,7 +309,7 @@ export default function RegisterPage() {
             </div>
 
             <span className="text-2xl font-bold">
-              Moments
+              Instagram
             </span>
           </div>
 
