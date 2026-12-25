@@ -11,6 +11,7 @@ import { api } from "@/lib/api"
 import type { Author, Post } from "@/types/post"
 import ProfileAvatar from "./ProfileAvatar"
 import MutualFollowers from "./MutualFollowers"
+import ProfileActions from "./ProfileActions"
 
 type Profile = Author & {
   bio: string | null
@@ -103,8 +104,8 @@ function ProfileDetails({ username }: { username: string }) {
   }
 
   return (
-    <>
-      <header className="flex min-h-14 items-center gap-5 px-4 md:hidden">
+    <div className="relative">
+      <header className="flex min-h-14 items-center gap-5 px-4 pr-14 md:hidden">
         <Link href="/search" aria-label="Назад" className="-ml-2 grid size-10 shrink-0 place-items-center"><ArrowLeft size={24} /></Link>
         <h1 className="min-w-0 truncate text-xl font-bold">{profile?.username ?? username}</h1>
       </header>
@@ -137,16 +138,19 @@ function ProfileDetails({ username }: { username: string }) {
               </Link>
             )}
             {user && user.id !== profile.id && (
-              <button type="button" disabled={saving} onClick={handleFollow} className={`col-span-2 mt-2 min-h-9 rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-60 md:col-span-1 md:col-start-3 md:row-start-1 md:mt-0 md:justify-self-start ${profile.isFollowing ? "bg-[#25282d] md:bg-[#efefef]" : "bg-[#4a5df9] text-white"}`}>
-                {profile.isFollowing ? "Подписки" : "Подписаться"}
-              </button>
+              <div className="col-span-2 mt-2 flex items-center gap-2 md:col-span-1 md:col-start-3 md:row-start-1 md:mt-0 md:justify-self-start">
+                <button type="button" disabled={saving} onClick={handleFollow} className={`min-h-9 flex-1 rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-60 md:flex-none ${profile.isFollowing ? "bg-[#25282d] md:bg-[#efefef]" : "bg-[#4a5df9] text-white"}`}>
+                  {profile.isFollowing ? "Подписки" : "Подписаться"}
+                </button>
+                <ProfileActions username={profile.username} />
+              </div>
             )}
             {followError && <p role="alert" className="col-span-full text-sm md:col-start-2">{followError}</p>}
           </section>
           <ProfileGrid path={path} />
         </>
       )}
-    </>
+    </div>
   )
 }
 
