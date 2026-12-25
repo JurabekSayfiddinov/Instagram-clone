@@ -1,5 +1,6 @@
 "use client";
 
+import { Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import {
@@ -75,6 +76,10 @@ export default function CommentSection({
   };
 
   const handleDelete = (commentId: string) => {
+    if (!window.confirm("Delete this comment?")) {
+      return;
+    }
+
     run(async () => {
       await deleteComment(commentId);
       setComments((current) =>
@@ -104,9 +109,10 @@ export default function CommentSection({
                     type="button"
                     onClick={() => handleDelete(comment.id)}
                     disabled={isLoading}
-                    className="ml-auto font-semibold text-red-400 hover:underline disabled:opacity-50"
+                    aria-label="Delete comment"
+                    className="ml-auto rounded-lg p-1 text-red-400 transition hover:bg-red-500/10 disabled:opacity-50"
                   >
-                    Delete
+                    <Trash2 size={18} />
                   </button>
                 )}
               </div>
