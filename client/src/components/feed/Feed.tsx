@@ -10,6 +10,7 @@ import LogoutButton from "@/components/LogoutButton"
 import Avatar from "@/components/posts/Avatar"
 import FeedCard from "./FeedCard"
 import Recommendations from "./Recommendations"
+import SwipeToCreate from "./SwipeToCreate"
 import styles from "./Feed.module.css"
 
 type FeedPage = {
@@ -29,13 +30,15 @@ export default function Feed({ view = "feed" }: { view?: "feed" | "search" | "ba
   const reload = () => setVersion((current) => current + 1)
   const isFeed = view === "feed"
   const Content = isFeed ? "main" : "div"
+  const Container = isFeed ? SwipeToCreate : "div"
 
   return (
+    <Container>
     <div className="min-h-dvh bg-[#0c1014] text-[#f5f5f5]">
       {isFeed && (
           <header className="sticky top-0 z-10 grid h-15 grid-cols-[88px_1fr_88px] items-center bg-[#0c1014] px-2 md:hidden">
             <div className="flex">
-              <Link href="/posts/new" aria-label="Создать публикацию" className={navLink}><Plus size={28} /></Link>
+              <Link href="/create?mode=post" aria-label="Создать публикацию" className={navLink}><Plus size={28} /></Link>
               <Link href="/live" aria-label="Прямой эфир" className={navLink}><Radio size={22} /></Link>
             </div>
             <Link href="/" className={`${styles.wordmark} justify-self-center text-[29px]`}>Moments</Link>
@@ -56,6 +59,7 @@ export default function Feed({ view = "feed" }: { view?: "feed" | "search" | "ba
         </div>
       </Content>
     </div>
+    </Container>
   )
 }
 
@@ -111,7 +115,7 @@ function UnavailableIcon({ label, className = "", children }: { label: string; c
 
 function AccountAside({ user, profileHref, onFollow }: { user: Author; profileHref: string; onFollow: () => void }) {
   return (
-    <aside aria-label="Текущий аккаунт и рекомендации" className="hidden min-w-0 pt-4 lg:block">
+    <aside aria-label="Текущий аккаунт и рекомендации" className="hidden min-w-0 pt-3 lg:block">
       <div className="flex items-center justify-between gap-2">
         <Link href={profileHref} className="flex min-w-0 items-center gap-3">
           <span className={`${styles.accountAvatar} [&>*]:size-11`}><Avatar author={user} /></span>

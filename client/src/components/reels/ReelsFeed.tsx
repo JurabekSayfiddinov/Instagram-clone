@@ -96,7 +96,8 @@ function ReelsList({ tab, viewerId }: { tab: string; viewerId: string }) {
   return (
     <main className="relative md:ml-[72px]">
       <header className="pointer-events-none absolute inset-x-0 top-0 z-10 flex min-h-14 items-center justify-center gap-4 bg-linear-to-b from-black/45 to-transparent px-4 md:justify-start md:bg-none md:px-6">
-        <Link href="/posts/new?media=reel" aria-label="Создать Reel" className="pointer-events-auto absolute left-4 md:static"><Plus size={26} /></Link>
+        <Link href="/create?mode=reel" aria-label="Создать Reel" className="pointer-events-auto absolute left-4 md:hidden"><Plus size={26} /></Link>
+        <Link href="/posts/new?media=reel" aria-label="Создать Reel" className="pointer-events-auto hidden md:block"><Plus size={26} /></Link>
         <Link href="/reels" aria-current={tab === "all" ? "page" : undefined} className="pointer-events-auto font-bold text-white/60 aria-[current=page]:text-white">Reels</Link>
         <Link href="/reels?tab=friends" aria-current={tab === "friends" ? "page" : undefined} className="pointer-events-auto font-bold text-white/60 aria-[current=page]:text-white">Друзья</Link>
       </header>
@@ -143,7 +144,7 @@ function Reel({ post, onChange, viewerId }: { post: Post; onChange: (change: Par
   return (
     <article className="relative h-full w-full min-w-0 bg-[#080a0c] md:aspect-[9/16] md:w-auto md:max-w-[calc(100vw-250px)] md:rounded-xl">
       {post.videoUrl && <PostVideo src={post.videoUrl} poster={post.imageUrl} active={!commentsOpen} className="block h-full w-full object-cover md:rounded-xl" />}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 to-transparent px-4 pt-16 pb-5 pr-16 text-sm md:rounded-b-xl">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-black/90 to-transparent px-4 pt-16 pb-5 pr-16 text-sm md:rounded-b-xl xl:right-full xl:left-auto xl:mr-6 xl:w-[min(26vw,280px)] xl:bg-none xl:p-0">
         <div className="flex flex-wrap items-center gap-2">
           <Link href={profile} className="pointer-events-auto flex items-center gap-2 font-bold"><Avatar author={post.author} />{post.author.username}</Link>
           {viewerId !== post.author.id && <button type="button" disabled={pending} onClick={() => void handleFollow()} className="pointer-events-auto rounded-lg border border-white/75 px-3 py-1.5">{following ? "Подписки" : "Подписаться"}</button>}

@@ -78,8 +78,8 @@ export default function FeedCard({ post, viewerId, active, onChange, onDelete }:
 
   return (
     <article className="relative border-b border-[#26292e] pb-3">
-      <header className="absolute inset-x-0 top-0 z-1 flex min-h-14 items-center gap-2 bg-gradient-to-b from-black/65 to-transparent px-3 text-white md:static md:min-h-12 md:bg-none">
-        <Link href={authorHref} className={`${styles.accountAvatar} shrink-0 [&>*]:size-9 [&>*]:text-xs`} aria-label={post.author.username}>
+      <header className="absolute inset-x-0 top-0 z-1 flex min-h-14 items-center gap-2 bg-gradient-to-b from-black/65 to-transparent px-3 text-white md:static md:min-h-14 md:bg-none">
+        <Link href={authorHref} className={`${styles.accountAvatar} shrink-0 [&>*]:size-9 [&>*]:text-xs md:[&>*]:size-10`} aria-label={post.author.username}>
           <Avatar author={post.author} />
         </Link>
         <div className="flex min-w-0 flex-1 flex-col gap-x-1 md:flex-row md:items-center">
