@@ -100,7 +100,7 @@ export default function SharePost({ href, postId, label = "Поделиться"
             <ul className="grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-4">
               {recipients?.map((recipient) => <li key={recipient.id} className="min-w-0">
                 <button type="button" aria-pressed={selected.includes(recipient.id)} disabled={pending || (selected.length >= 20 && !selected.includes(recipient.id))} onClick={() => { setStatus(""); setSelected((ids) => ids.includes(recipient.id) ? ids.filter((id) => id !== recipient.id) : [...ids, recipient.id]) }} className="group grid w-full justify-items-center gap-2 rounded-xl px-1 py-2 hover:bg-white/10">
-                  <span className="relative rounded-full group-aria-pressed:ring-2 group-aria-pressed:ring-[#8da4ff] [&>*:first-child]:size-14 sm:[&>*:first-child]:size-16">
+                  <span className="relative rounded-full group-aria-pressed:ring-2 group-aria-pressed:ring-accent [&>*:first-child]:size-14 sm:[&>*:first-child]:size-16">
                     <Avatar author={recipient} />
                     {selected.includes(recipient.id) && <Check size={17} className="absolute right-0 bottom-0 rounded-full bg-[#637bdf] text-white" />}
                   </span>

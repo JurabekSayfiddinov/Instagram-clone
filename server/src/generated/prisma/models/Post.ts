@@ -494,10 +494,6 @@ export type PostUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.PostScalarWhereInput | Prisma.PostScalarWhereInput[]
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
 export type PostCreateNestedOneWithoutSharesInput = {
   create?: Prisma.XOR<Prisma.PostCreateWithoutSharesInput, Prisma.PostUncheckedCreateWithoutSharesInput>
   connectOrCreate?: Prisma.PostCreateOrConnectWithoutSharesInput

@@ -29,7 +29,7 @@ export default function ConfirmDialog({ title, onConfirm, onCancel }: Props) {
       className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-[#262626] p-6 text-center text-white ring-1 ring-[#262626] backdrop:bg-black/70"
     >
       <h2 className="text-lg font-bold">{title}</h2>
-      <p className="mt-2 text-sm text-[#a8a8a8]">
+      <p className="mt-2 text-sm text-muted">
         This action cannot be undone.
       </p>
 

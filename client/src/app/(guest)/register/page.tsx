@@ -82,7 +82,7 @@ function FormField({
             ${
               error
                 ? "border-red-500"
-                : "border-[#262626] focus:border-[#a8a8a8]"
+                : "border-[#262626] focus:border-muted"
             }
             ${isPassword ? "pr-12" : ""}
           `}
@@ -97,7 +97,7 @@ function FormField({
               visible ? "Hide password" : "Show password"
             }
             className="absolute inset-y-0 right-4 flex
-              items-center text-[#a8a8a8] hover:text-white"
+              items-center text-muted hover:text-white"
           >
             {visible ? <EyeOff size={20} /> : <Eye size={20} />}
           </button>
@@ -108,7 +108,7 @@ function FormField({
         <p
           id={`${name}-message`}
           className={`text-xs ${
-            error ? "text-red-400" : "text-[#a8a8a8]"
+            error ? "text-red-400" : "text-muted"
           }`}
         >
           {error || hint}
@@ -259,7 +259,7 @@ export default function RegisterPage() {
   const disabled = loading || created;
 
   return (
-    <main className="min-h-screen bg-[#0c1014] text-white lg:grid lg:grid-cols-[45%_55%]">
+    <main className="min-h-screen bg-background text-foreground lg:grid lg:grid-cols-[45%_55%]">
       {/* Left section */}
 
       <section
@@ -418,7 +418,7 @@ export default function RegisterPage() {
           </form>
 
           <div className="mt-7 border-t border-[#262626]
-            pt-6 text-center text-sm text-[#a8a8a8]">
+            pt-6 text-center text-sm text-muted">
             Already have an account?{" "}
 
             <Link

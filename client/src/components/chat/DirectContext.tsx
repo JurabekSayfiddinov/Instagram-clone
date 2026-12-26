@@ -20,10 +20,10 @@ export function useDirect() {
 
 // Instagram dark palette
 export const IG = {
-  bg: "bg-[#0c1014]",
-  border: "border-[#25292e]",
-  muted: "text-[#a8a8a8]",
-  field: "bg-[#25292e]",
+  bg: "bg-background",
+  border: "border-surface",
+  muted: "text-muted",
+  field: "bg-surface",
   blue: "bg-[#4a5df9]",
   hover: "hover:bg-[#1a1e23]",
 };

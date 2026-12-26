@@ -1,9 +1,25 @@
 import assert from "node:assert/strict"
 import { after, beforeEach, test } from "node:test"
 import { cleanDatabase, createPost, createUser, send, stop } from "./helpers.js"
+import { prisma } from "../src/config/prisma.js"
 
 beforeEach(cleanDatabase)
 after(stop)
+
+test("older Cloudinary video posts play when only their poster was stored", async () => {
+  const author = await createUser("legacy_video_author")
+  const viewer = await createUser("legacy_video_viewer")
+  const imageUrl = "https://res.cloudinary.com/demo/video/upload/v123/posts/clip.jpg?_a=demo"
+  const legacy = await prisma.post.create({
+    data: { userId: author.id, imageUrl, imagePublicId: "posts/clip" },
+  })
+  const response = await send("GET", "/posts/" + legacy.id, viewer.id)
+  assert.equal(response.status, 200)
+  assert.equal(response.body.data.videoUrl, "https://res.cloudinary.com/demo/video/upload/v123/posts/clip.mp4?_a=demo")
+  assert.equal(response.body.data.imageUrl, "https://res.cloudinary.com/demo/video/upload/so_0/v123/posts/clip.jpg?_a=demo")
+  assert.equal(response.body.data.isReel, false)
+  assert.deepEqual((await send("GET", "/posts/reels", viewer.id)).body.data, [])
+})
 
 test("reels use post interactions and regular video posts stay out of the Reels feed", async () => {
   const author = await createUser("reel_author")

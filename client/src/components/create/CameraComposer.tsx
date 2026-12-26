@@ -5,6 +5,7 @@ import { Camera, Columns2, Images, Infinity as InfinityIcon, Radio, RefreshCcw, 
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
+import { usePreferences } from "@/context/PreferencesProvider"
 import LiveHost from "@/components/live/LiveHost"
 import { releaseCamera } from "@/components/live/live-connection"
 import { api } from "@/lib/api"
@@ -29,6 +30,7 @@ const filters = [
 ]
 
 function CameraScreen({ initialMode }: { initialMode: Mode }) {
+  const { t } = usePreferences()
   const router = useRouter()
   const [mode, setMode] = useState(initialMode)
   const [facing, setFacing] = useState<"user" | "environment">("user")
@@ -354,7 +356,7 @@ function CameraScreen({ initialMode }: { initialMode: Mode }) {
     }
   }
 
-  if (live) return <main className="mx-auto min-h-dvh max-w-xl bg-black p-4 text-white"><LiveHost {...live} onClose={endLive} /></main>
+  if (live) return <main className="mx-auto min-h-dvh max-w-xl bg-black p-4 text-white"><LiveHost {...live} onClose={(reason) => endLive(reason === "liveMissing" ? t("liveMissing") : reason)} /></main>
 
   return (
     <main className="relative mx-auto flex h-dvh max-w-lg flex-col overflow-hidden bg-black px-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white">
@@ -362,7 +364,7 @@ function CameraScreen({ initialMode }: { initialMode: Mode }) {
         <Link href="/" aria-label="Закрыть камеру" className="grid size-10 place-items-center"><X size={28} /></Link>
         <h1 className="truncate text-base font-semibold">{mode === "instant" ? "Новый моментальный снимок" : mode === "post" ? "Новая публикация" : modes.find(({ id }) => id === mode)?.label}</h1>
         {file && !isMoment && !compose ? (
-          <button type="button" onClick={() => setCompose(true)} className="px-1 font-semibold text-[#8da4ff]">Далее</button>
+          <button type="button" onClick={() => setCompose(true)} className="px-1 font-semibold text-accent">Далее</button>
         ) : (
           <button type="button" aria-label="Настройки камеры" aria-expanded={settings} onClick={() => setSettings(!settings)} className="grid size-10 place-items-center"><Settings size={23} /></button>
         )}

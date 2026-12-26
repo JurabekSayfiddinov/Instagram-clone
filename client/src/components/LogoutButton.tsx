@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { usePreferences } from "@/context/PreferencesProvider";
 import { LogOut } from "lucide-react";
 import { useAuth } from "../context/AuthProvider";
 
 export default function LogoutButton({ variant = "button" }: { variant?: "button" | "menu" }) {
   const router = useRouter();
   const { logout } = useAuth();
+  const { t } = usePreferences();
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -22,7 +24,7 @@ export default function LogoutButton({ variant = "button" }: { variant?: "button
       await logout();
       router.replace("/login");
     } catch {
-      setError("Unable to log out. Try again.");
+      setError(t("logoutError"));
     } finally {
       setLoading(false);
     }
@@ -37,7 +39,7 @@ export default function LogoutButton({ variant = "button" }: { variant?: "button
       >
         <LogOut size={20} />
 
-        {loading ? "Выход…" : "Выйти"}
+        {t(loading ? "loggingOut" : "logout")}
       </button>
 
       {error && (

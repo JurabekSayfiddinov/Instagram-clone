@@ -11,7 +11,7 @@ import { closeOnBackdrop } from "@/lib/dialog"
 
 const fieldClass = "flex min-h-14 flex-col justify-center gap-1 rounded-[14px] border border-[#32363d] px-4 py-2.5 focus-within:border-[#8890a0] md:py-3"
 const inputClass = "w-full bg-transparent outline-none"
-const labelClass = "text-sm text-[#a8afb8]"
+const labelClass = "text-sm text-muted"
 
 export default function EditProfilePage() {
   const { user } = useAuth()
@@ -113,7 +113,7 @@ function EditProfileForm({ user }: { user: User }) {
   }
 
   return (
-    <div className="min-h-dvh bg-[#0c1014] text-[#f5f5f5]">
+    <div className="min-h-dvh bg-background text-foreground">
       <FeedNavigation user={user} showMobile={false} />
       <main className="md:ml-[72px] md:flex md:items-start">
         <SettingsAside />
@@ -123,7 +123,7 @@ function EditProfileForm({ user }: { user: User }) {
             <ArrowLeft size={24} aria-hidden="true" />
           </Link>
           <h1 className="text-xl leading-tight font-bold">Редактировать профиль</h1>
-          <button type="submit" form="edit-profile" aria-label={saving ? "Сохранение…" : "Сохранить"} disabled={!changed || saving} className="ml-auto grid size-10 shrink-0 place-items-center text-[#8da4ff] disabled:opacity-40 md:hidden">
+          <button type="submit" form="edit-profile" aria-label={saving ? "Сохранение…" : "Сохранить"} disabled={!changed || saving} className="ml-auto grid size-10 shrink-0 place-items-center text-accent disabled:opacity-40 md:hidden">
             <Check size={24} aria-hidden="true" />
           </button>
         </header>
@@ -133,21 +133,21 @@ function EditProfileForm({ user }: { user: User }) {
               <Image src={visibleAvatar} alt="" width={80} height={80} unoptimized className="size-[74px] rounded-full object-cover md:size-14" />
             ) : (
               <div className="flex items-center gap-5">
-                <span className="grid size-[74px] place-items-center rounded-full bg-[#141622] text-[#8da4ff] md:size-14 md:bg-[#dde0e5] md:text-[#737981]">
+                <span className="grid size-[74px] place-items-center rounded-full bg-[#141622] text-accent md:size-14 md:bg-[#dde0e5] md:text-[#737981]">
                   <Camera size={23} aria-hidden="true" />
                 </span>
-                <span aria-hidden="true" className="grid size-[74px] place-items-center rounded-full bg-[#141622] text-[#8da4ff] md:hidden"><UserRound size={23} /></span>
+                <span aria-hidden="true" className="grid size-[74px] place-items-center rounded-full bg-[#141622] text-accent md:hidden"><UserRound size={23} /></span>
               </div>
             )}
             <div className="min-w-0">
               <p className="hidden truncate text-sm leading-none font-bold md:block">{user.username}</p>
-              <button type="button" disabled={saving} onClick={() => photoMenu.current?.showModal()} className="text-sm text-[#8da4ff] md:hidden">Изменить фото или аватар</button>
+              <button type="button" disabled={saving} onClick={() => photoMenu.current?.showModal()} className="text-sm text-accent md:hidden">Изменить фото или аватар</button>
             </div>
             <button type="button" disabled={saving} onClick={() => picker.current?.click()} className="hidden rounded-lg bg-[#4a5df9] px-4 py-2 text-sm font-semibold text-white md:block">Новое фото</button>
           </div>
           <input ref={picker} type="file" accept="image/jpeg,image/png,image/webp" aria-label="Фото профиля" onChange={handleAvatar} disabled={saving} hidden />
           {avatar && (
-            <button type="button" onClick={() => { setAvatar(null); setPreview(""); setError("") }} disabled={saving} className="justify-self-center text-sm text-[#8da4ff] md:justify-self-start">
+            <button type="button" onClick={() => { setAvatar(null); setPreview(""); setError("") }} disabled={saving} className="justify-self-center text-sm text-accent md:justify-self-start">
               Отменить выбор
             </button>
           )}
@@ -159,8 +159,8 @@ function EditProfileForm({ user }: { user: User }) {
             <span className={labelClass}>Имя пользователя</span>
             <input name="username" value={user.username} readOnly className={inputClass} />
           </label>
-          <label className="hidden min-h-15 items-center rounded-xl bg-[#252525] px-4 text-sm text-[#a8afb8] md:flex">
-            <input aria-label="Сайт" placeholder="Сайт" disabled className="w-full bg-transparent placeholder:text-[#a8afb8]" />
+          <label className="hidden min-h-15 items-center rounded-xl bg-[#252525] px-4 text-sm text-muted md:flex">
+            <input aria-label="Сайт" placeholder="Сайт" disabled className="w-full bg-transparent placeholder:text-muted" />
           </label>
           <label className={fieldClass}>
             <span className={`flex justify-between ${labelClass}`}>О себе <span className="text-xs">{bio.length} / 160</span></span>
@@ -169,10 +169,10 @@ function EditProfileForm({ user }: { user: User }) {
           <div className="grid gap-2 md:gap-3">
             <button type="button" disabled className="flex min-h-12 items-center justify-between border-b border-white/10 text-left text-sm md:hidden">Ссылки <Link2 size={18} /></button>
             <button type="button" disabled className="flex min-h-12 items-center justify-between border-b border-white/10 text-left text-sm md:hidden">Баннеры <Plus size={18} /></button>
-            <button type="button" disabled className="flex min-h-14 items-center justify-between rounded-[14px] border border-[#32363d] px-4 text-left text-sm">Пол <span className="text-[#a8afb8]">Предпочитаю не указывать</span></button>
+            <button type="button" disabled className="flex min-h-14 items-center justify-between rounded-[14px] border border-[#32363d] px-4 text-left text-sm">Пол <span className="text-muted">Предпочитаю не указывать</span></button>
             <button type="button" disabled role="switch" aria-checked="false" className="flex min-h-14 items-center justify-between gap-3 rounded-[14px] border border-[#32363d] px-4 text-left text-sm">
               Профиль, сгенерированный ИИ
-              <span aria-hidden="true" className="grid h-6 w-10 shrink-0 place-items-center justify-items-start rounded-full bg-[#32363d] pl-0.5"><span className="size-5 rounded-full bg-[#0c1014]" /></span>
+              <span aria-hidden="true" className="grid h-6 w-10 shrink-0 place-items-center justify-items-start rounded-full bg-[#32363d] pl-0.5"><span className="size-5 rounded-full bg-background" /></span>
             </button>
           </div>
           {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
@@ -181,11 +181,11 @@ function EditProfileForm({ user }: { user: User }) {
             {saving ? "Сохранение…" : "Отправить"}
           </button>
         </form>
-        <dialog ref={photoMenu} aria-label="Изменить фото профиля" onClick={closeOnBackdrop} className="fixed inset-x-0 top-auto bottom-0 m-0 w-full max-w-none rounded-t-[28px] bg-[#191e21] px-4 pt-3 pb-7 text-[#f5f5f5] backdrop:bg-black/60">
-          <div className="mx-auto mb-5 h-1 w-8 rounded-full bg-[#a8afb8]" aria-hidden="true" />
+        <dialog ref={photoMenu} aria-label="Изменить фото профиля" onClick={closeOnBackdrop} className="fixed inset-x-0 top-auto bottom-0 m-0 w-full max-w-none rounded-t-[28px] bg-panel px-4 pt-3 pb-7 text-foreground backdrop:bg-black/60">
+          <div className="mx-auto mb-5 h-1 w-8 rounded-full bg-muted" aria-hidden="true" />
           <div className="mb-2 grid grid-cols-2 border-b border-white/10">
             <span aria-label="Фото" className="grid h-16 place-items-center border-b-2 border-white"><span className="grid size-11 place-items-center rounded-full bg-[#343b43]"><UserRound size={24} aria-hidden="true" /></span></span>
-            <button type="button" disabled aria-label="Аватар" className="grid h-16 place-items-center text-[#a8afb8]"><UserRound size={26} /></button>
+            <button type="button" disabled aria-label="Аватар" className="grid h-16 place-items-center text-muted"><UserRound size={26} /></button>
           </div>
           <button type="button" className="flex min-h-12 w-full items-center gap-3 text-left" onClick={() => { photoMenu.current?.close(); picker.current?.click() }}>
             <ImagePlus size={24} aria-hidden="true" /> Выбрать из галереи
@@ -194,7 +194,7 @@ function EditProfileForm({ user }: { user: User }) {
           <button type="button" disabled className="flex min-h-12 w-full items-center gap-3 text-left"><span aria-hidden="true" className="grid size-6 place-items-center rounded-full border-2 text-lg leading-none font-bold">f</span> Импортировать из Facebook</button>
           <button type="button" disabled className="flex min-h-12 w-full items-center gap-3 text-left"><Camera size={24} /> Сделать фото</button>
           <form method="dialog">
-            <button className="min-h-12 w-full text-left text-[#a8afb8]">Отмена</button>
+            <button className="min-h-12 w-full text-left text-muted">Отмена</button>
           </form>
         </dialog>
         </section>
@@ -205,20 +205,20 @@ function EditProfileForm({ user }: { user: User }) {
 
 function SettingsAside() {
   return (
-    <aside aria-label="Настройки" className="sticky top-0 hidden h-dvh shrink-0 flex-col gap-5 overflow-auto border-r border-[#25292e] px-5 py-8 lg:flex lg:w-[286px] xl:w-[432px] xl:px-10">
+    <aside aria-label="Настройки" className="sticky top-0 hidden h-dvh shrink-0 flex-col gap-5 overflow-auto border-r border-surface px-5 py-8 lg:flex lg:w-[286px] xl:w-[432px] xl:px-10">
       <h2 className="px-2 text-xl font-bold">Настройки</h2>
-      <button type="button" disabled className="flex min-h-11 items-center gap-2 rounded-full bg-[#25292e] px-4 text-left text-sm text-[#a8afb8]"><Search size={18} /> Поисковый запрос</button>
+      <button type="button" disabled className="flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-left text-sm text-muted"><Search size={18} /> Поисковый запрос</button>
       <div className="grid gap-1">
-        <h3 className="px-3 pb-2 text-xs text-[#a8afb8]">Ваш аккаунт</h3>
+        <h3 className="px-3 pb-2 text-xs text-muted">Ваш аккаунт</h3>
         <button type="button" disabled className="flex min-h-12 items-center gap-3 rounded-lg px-3 text-left text-sm"><LockKeyhole size={20} /> Аккаунт</button>
       </div>
       <div className="grid gap-1">
-        <h3 className="px-3 pb-2 text-xs text-[#a8afb8]">Как вы используете Moments</h3>
+        <h3 className="px-3 pb-2 text-xs text-muted">Как вы используете Moments</h3>
         <Link href="/settings/profile" aria-current="page" className="flex min-h-12 items-center gap-3 rounded-lg bg-[#252525] px-3 text-sm"><UserRound size={21} />Редактировать профиль</Link>
         <button type="button" disabled className="flex min-h-12 items-center gap-3 rounded-lg px-3 text-left text-sm"><Bell size={21} /> Уведомления</button>
       </div>
       <div className="grid gap-1">
-        <h3 className="px-3 pb-2 text-xs text-[#a8afb8]">Статистика и инструменты</h3>
+        <h3 className="px-3 pb-2 text-xs text-muted">Статистика и инструменты</h3>
         <button type="button" disabled className="flex min-h-12 items-center gap-3 rounded-lg px-3 text-left text-sm"><Store size={21} /> Профессиональный профиль</button>
         <button type="button" disabled className="flex min-h-12 items-center gap-3 rounded-lg px-3 text-left text-sm"><ChartNoAxesColumnIncreasing size={21} /> Инструменты для бизнеса</button>
         <button type="button" disabled className="flex min-h-12 items-center gap-3 rounded-lg px-3 text-left text-sm"><CreditCard size={21} /> Платежи за рекламу</button>

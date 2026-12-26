@@ -73,6 +73,10 @@ test("returns and paginates only followers of the profile whom the viewer follow
   assert.equal(profile.status, 200);
   assert.equal(profile.body.data.mutualFollowersCount, 3);
   assert.deepEqual(profile.body.data.mutualFollowers.map((author: { username: string }) => author.username), ["mutual_anna", "mutual_boris"]);
+  const summary = await send("GET", "/users/profile_owner?view=summary", viewerId);
+  assert.equal(summary.status, 200);
+  assert.equal(summary.body.data.followersCount, profile.body.data.followersCount);
+  assert.deepEqual(summary.body.data.mutualFollowers, []);
   const path = "/users/profile_owner/mutual-followers";
   const nextPage = await send("GET", `${path}?page=2&limit=2`, viewerId);
   assert.equal(nextPage.status, 200);

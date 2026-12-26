@@ -83,7 +83,7 @@ function SearchPanel({ viewerId }: { viewerId: string }) {
     <main className="min-h-dvh px-4 pt-5 pb-20 text-white md:ml-[72px] md:px-8">
       <form role="search" onSubmit={submit} className="mx-auto flex max-w-3xl items-center gap-3">
         {searching && <button type="button" aria-label="Назад к видео" onClick={() => { updateQuery(""); setSearching(false) }} className="grid size-10 shrink-0 place-items-center rounded-xl hover:bg-white/10"><ArrowLeft size={23} /></button>}
-        <label className="flex h-11 flex-1 items-center gap-3 rounded-xl border border-white/10 bg-[#20262e] px-4 focus-within:border-[#8da4ff]">
+        <label className="flex h-11 flex-1 items-center gap-3 rounded-xl border border-white/10 bg-[#20262e] px-4 focus-within:border-accent">
           <Search size={20} className="shrink-0 text-white/65" />
           <input type="text" aria-label="Поиск" placeholder="Поиск" value={input} maxLength={100} onFocus={() => { loadRecent(); setSearching(true) }} onChange={(event) => updateQuery(event.target.value)} className="min-w-0 flex-1 outline-none" />
           {input && <button type="button" aria-label="Очистить запрос" onClick={() => updateQuery("")}><X size={18} /></button>}

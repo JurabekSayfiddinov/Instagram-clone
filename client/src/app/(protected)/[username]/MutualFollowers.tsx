@@ -87,7 +87,7 @@ export default function MutualFollowers({ path, preview = [], count, direction =
         {children ?? <>
         <span aria-hidden="true" className="flex shrink-0 -space-x-2">
           {preview.map((author) => (
-            <span key={author.id} className="w-7 rounded-full ring-2 ring-[#0c1014] [&_svg]:size-4">
+            <span key={author.id} className="w-7 rounded-full ring-2 ring-background [&_svg]:size-4">
               <ProfileAvatar avatarUrl={author.avatarUrl} />
             </span>
           ))}
@@ -104,7 +104,7 @@ export default function MutualFollowers({ path, preview = [], count, direction =
         aria-labelledby={heading}
         onClick={closeOnBackdrop}
         onClose={() => request.current?.abort()}
-        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-[#0c1014] text-[#f5f5f5] backdrop:bg-black/55 md:m-auto md:h-auto md:max-h-[75vh] md:max-w-md md:rounded-xl md:bg-[#191e21]"
+        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-background text-foreground backdrop:bg-black/55 md:m-auto md:h-auto md:max-h-[75vh] md:max-w-md md:rounded-xl md:bg-panel"
       >
         <div className="flex h-full min-h-0 flex-col md:max-h-[75vh]">
           <header className="relative grid min-h-14 shrink-0 place-items-center border-b border-white/10 px-14">
@@ -131,7 +131,7 @@ export default function MutualFollowers({ path, preview = [], count, direction =
                     <span className="w-10 shrink-0 [&_svg]:size-6"><ProfileAvatar avatarUrl={author.avatarUrl} /></span>
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold">{author.username}</span>
-                      {author.fullName && <span className="block truncate text-sm text-[#a8afb8]">{author.fullName}</span>}
+                      {author.fullName && <span className="block truncate text-sm text-muted">{author.fullName}</span>}
                     </span>
                   </Link>
                 </li>

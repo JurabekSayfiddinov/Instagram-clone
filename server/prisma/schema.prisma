@@ -44,6 +44,57 @@ model User {
   sentMessages        Message[]
   messageReactions    MessageReaction[]
   note                Note?
+  preferences         UserPreference?
+  liveBroadcast       LiveBroadcast?
+  liveViewers         LiveViewer[]
+  liveComments        LiveComment[]
+}
+
+model UserPreference {
+  userId String @id
+  theme  String @default("dark")
+  locale String @default("ru")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model LiveBroadcast {
+  id        String        @id @default(uuid())
+  hostId    String        @unique
+  expiresAt DateTime
+  host      User          @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  viewers   LiveViewer[]
+  comments  LiveComment[]
+
+  @@index([expiresAt])
+}
+
+model LiveViewer {
+  id          String        @id @default(uuid())
+  broadcastId String
+  userId      String
+  offer       String
+  answer      String?
+  connected   Boolean       @default(false)
+  expiresAt   DateTime
+  broadcast   LiveBroadcast @relation(fields: [broadcastId], references: [id], onDelete: Cascade)
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([broadcastId, userId])
+  @@index([broadcastId, expiresAt])
+  @@index([userId])
+}
+
+model LiveComment {
+  id          String        @id @default(uuid())
+  broadcastId String
+  authorId    String
+  text        String
+  createdAt   DateTime      @default(now())
+  broadcast   LiveBroadcast @relation(fields: [broadcastId], references: [id], onDelete: Cascade)
+  author      User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([broadcastId, createdAt, id])
+  @@index([authorId])
 }
 
 model Moment {

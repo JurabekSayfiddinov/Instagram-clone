@@ -44,7 +44,7 @@ export function ReactionBar({ onPick, selected, className = "" }: {
             </button>
           ))}
           <button type="button" onClick={() => setAll(true)} aria-label="Все эмодзи"
-            className="grid size-11 place-items-center rounded-full text-[#a8a8a8] hover:bg-white/10 hover:text-white">
+            className="grid size-11 place-items-center rounded-full text-muted hover:bg-white/10 hover:text-white">
             <Plus size={26} />
           </button>
         </div>

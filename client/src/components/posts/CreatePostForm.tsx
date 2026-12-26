@@ -83,7 +83,7 @@ export default function CreatePostForm({ onCreated, reel = false }: Props) {
         <Link href="/" aria-label="Назад" className="absolute left-2 grid size-10 place-items-center md:hidden"><ArrowLeft size={24} /></Link>
         <h1 className="text-center text-base font-semibold">{reel ? "Создание Reel" : "Создание публикации"}</h1>
         {image && (
-          <button type="submit" disabled={isLoading} className="absolute inset-y-0 right-2 px-2 text-sm font-semibold text-[#8da4ff] disabled:opacity-50">
+          <button type="submit" disabled={isLoading} className="absolute inset-y-0 right-2 px-2 text-sm font-semibold text-accent disabled:opacity-50">
             {isLoading ? "Загрузка…" : "Поделиться"}
           </button>
         )}

@@ -60,12 +60,12 @@ export default function MomentsFab({ className = "" }: { className?: string }) {
             <img src={thumbs[0].imageUrl} alt="" className="absolute inset-0 size-full -rotate-[6deg] rounded-[38%/32%] border-2 border-white object-cover shadow-lg" />
           </span>
         ) : (
-          <span className="grid size-[54px] -rotate-[6deg] place-items-center rounded-[38%/32%] border-2 border-white bg-[#25292e] shadow-lg">
+          <span className="grid size-[54px] -rotate-[6deg] place-items-center rounded-[38%/32%] border-2 border-white bg-surface shadow-lg">
             <Camera size={24} />
           </span>
         )}
         {unviewed > 0 && (
-          <span className="absolute -top-1 -right-1 grid h-6 min-w-6 place-items-center rounded-full bg-[#ff3040] px-1.5 text-xs font-bold text-white ring-2 ring-[#0c1014]">
+          <span className="absolute -top-1 -right-1 grid h-6 min-w-6 place-items-center rounded-full bg-[#ff3040] px-1.5 text-xs font-bold text-white ring-2 ring-background">
             {unviewed}
           </span>
         )}

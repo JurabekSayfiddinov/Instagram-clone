@@ -37,7 +37,7 @@ export default function MessageMenu({ preview, mine, time, myReaction, canCopy, 
         <ReactionBar selected={myReaction} onPick={(e) => { onReact(e); onClose(); }} />
         <div className="pointer-events-none max-w-full">{preview}</div>
         <div className="w-64 overflow-hidden rounded-3xl bg-[#2c2f34]/95 py-1 text-white shadow-2xl">
-          <p className="px-5 pt-3 pb-1 text-sm text-[#a8a8a8]">{time}</p>
+          <p className="px-5 pt-3 pb-1 text-sm text-muted">{time}</p>
           <button type="button" className={item} onClick={act(onReply)}><Reply size={22} /> Ответить</button>
           {canCopy && <button type="button" className={item} onClick={act(onCopy)}><Copy size={22} /> Копировать</button>}
           {myReaction && (

@@ -29,7 +29,7 @@ export default function ReelsFeed() {
   if (!user) return null
 
   return (
-    <div className="min-h-dvh bg-[#0c1014] text-white">
+    <div className="min-h-dvh bg-background text-foreground">
       <FeedNavigation user={user} active="reels" />
       <ReelsList key={`${user.id}:${tab}:${selectedId ?? ""}`} tab={tab} viewerId={user.id} selectedId={selectedId} />
     </div>

@@ -13,6 +13,7 @@ import storyRoutes from "./story.routes.js";
 import chatRoutes from "./chat.routes.js";
 import noteRoutes from "./note.routes.js";
 import callRoutes from "./call.routes.js";
+import preferencesRoutes from "./preferences.routes.js";
 
 const router = Router();
 
@@ -30,5 +31,6 @@ router.use("/stories", storyRoutes);
 router.use("/chat", chatRoutes);
 router.use("/notes", noteRoutes);
 router.use("/calls", callRoutes);
+router.use("/preferences", preferencesRoutes);
 
 export default router;

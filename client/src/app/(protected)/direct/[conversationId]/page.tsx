@@ -169,14 +169,14 @@ export default function ChatPage() {
         <button
           type="button"
           onClick={() => call(callInfo.includes("идео"))}
-          className="flex items-center gap-3 rounded-[22px] bg-[#25292e] px-4 py-2.5 text-left hover:bg-[#2f3338]"
+          className="flex items-center gap-3 rounded-[22px] bg-surface px-4 py-2.5 text-left hover:bg-[#2f3338]"
         >
           <span className={`grid size-9 place-items-center rounded-full ${missed ? "bg-[#ed4956]/20 text-[#ed4956]" : "bg-white/10"}`}>
             {missed ? <PhoneMissed size={18} /> : callInfo.includes("идео") ? <Video size={18} /> : <PhoneIncoming size={18} />}
           </span>
           <span>
             <span className="block text-[15px] font-semibold">{callInfo.split(" · ")[0]}</span>
-            <span className="block text-xs text-[#a8a8a8]">{callInfo.split(" · ")[1] ?? "Нажмите, чтобы перезвонить"}</span>
+            <span className="block text-xs text-muted">{callInfo.split(" · ")[1] ?? "Нажмите, чтобы перезвонить"}</span>
           </span>
         </button>
       );
@@ -186,7 +186,7 @@ export default function ChatPage() {
       const emoji = parts.pop();
       return (
         <div className={`flex flex-col gap-1 ${mine ? "items-end" : "items-start"}`}>
-          <span className="text-xs text-[#a8a8a8]">{parts.join(" ").replace("Отреагировал(а)", mine ? "Вы отреагировали" : "Отреагировал(а)")}</span>
+          <span className="text-xs text-muted">{parts.join(" ").replace("Отреагировал(а)", mine ? "Вы отреагировали" : "Отреагировал(а)")}</span>
           <div className="relative">
             {msg.imageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -201,7 +201,7 @@ export default function ChatPage() {
     }
     if (sharedPost) {
       return (
-        <Link href={sharedPost} className="w-[220px] overflow-hidden rounded-2xl bg-[#25292e]">
+        <Link href={sharedPost} className="w-[220px] overflow-hidden rounded-2xl bg-surface">
           {msg.imageUrl && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={msg.imageUrl} alt="" className="aspect-square w-full object-cover" />
@@ -212,7 +212,7 @@ export default function ChatPage() {
     }
     if (emojiOnly && !msg.imageUrl) return <span className="px-1 text-5xl leading-tight">{msg.content}</span>;
     return (
-      <div className={`rounded-[22px] px-3.5 py-2 text-[15px] leading-5 break-words ${mine ? "bg-[#4a5df9] text-white" : "bg-[#25292e]"}`}>
+      <div className={`rounded-[22px] px-3.5 py-2 text-[15px] leading-5 break-words ${mine ? "bg-[#4a5df9] text-white" : "bg-surface"}`}>
         {msg.imageUrl && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={msg.imageUrl} alt="" className="mb-1 max-h-72 rounded-2xl object-cover" />
@@ -230,14 +230,14 @@ export default function ChatPage() {
   return (
     <div className="flex h-dvh min-h-0 flex-col">
       {/* Header */}
-      <header className="flex h-[75px] shrink-0 items-center gap-3 border-b border-[#25292e] px-3 md:px-4">
+      <header className="flex h-[75px] shrink-0 items-center gap-3 border-b border-surface px-3 md:px-4">
         <Link href="/direct" aria-label="Назад" className="grid size-10 place-items-center md:hidden"><ArrowLeft size={26} /></Link>
         {other && (
           <Link href={`/${encodeURIComponent(other.username)}`} className="flex min-w-0 items-center gap-3">
             <span className="size-11 shrink-0 overflow-hidden rounded-full [&>*]:size-11"><Avatar author={other} /></span>
             <span className="min-w-0">
               <span className="block truncate font-semibold">{other.fullName || other.username}</span>
-              <span className="block truncate text-xs text-[#a8a8a8]">{other.username}</span>
+              <span className="block truncate text-xs text-muted">{other.username}</span>
             </span>
           </Link>
         )}
@@ -254,14 +254,14 @@ export default function ChatPage() {
           <div className="flex flex-col items-center gap-1 pt-4 pb-10 text-center">
             <span className="size-24 overflow-hidden rounded-full [&>*]:size-24 [&>*]:text-3xl"><Avatar author={other} /></span>
             <p className="mt-3 text-xl font-semibold">{other.fullName || other.username}</p>
-            <p className="text-sm text-[#a8a8a8]">{other.username} · Moments</p>
-            <Link href={`/${encodeURIComponent(other.username)}`} className="mt-4 rounded-lg bg-[#25292e] px-4 py-2 text-sm font-semibold hover:bg-[#363636]">
+            <p className="text-sm text-muted">{other.username} · Moments</p>
+            <Link href={`/${encodeURIComponent(other.username)}`} className="mt-4 rounded-lg bg-surface px-4 py-2 text-sm font-semibold hover:bg-[#363636]">
               Смотреть профиль
             </Link>
           </div>
         )}
 
-        {loading && <p className="text-center text-sm text-[#a8a8a8]">Загрузка...</p>}
+        {loading && <p className="text-center text-sm text-muted">Загрузка...</p>}
 
         <div className="flex flex-col gap-0.5">
           {messages.map((msg, i) => {
@@ -278,17 +278,17 @@ export default function ChatPage() {
             return (
               <div key={msg.id} className={reactions.length ? "mb-4" : ""}>
                 {showTime && (
-                  <p className="py-3 text-center text-xs font-semibold text-[#a8a8a8]">
+                  <p className="py-3 text-center text-xs font-semibold text-muted">
                     {new Date(msg.createdAt).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                   </p>
                 )}
                 {msg.replyTo && (
                   <div className={`mt-2 flex flex-col ${mine ? "items-end pr-1" : "items-start pl-10"}`}>
-                    <span className="mb-1 flex items-center gap-1 text-xs text-[#a8a8a8]">
+                    <span className="mb-1 flex items-center gap-1 text-xs text-muted">
                       <Reply size={12} />
                       {mine ? "Вы ответили" : `${msg.sender.username} ответил(а)`}
                     </span>
-                    <span className={`max-w-[60%] truncate rounded-[18px] px-3 py-1.5 text-sm text-[#a8a8a8] ${mine ? "border-r-4" : "border-l-4"} border-[#363636] bg-[#1c1e22]`}>
+                    <span className={`max-w-[60%] truncate rounded-[18px] px-3 py-1.5 text-sm text-muted ${mine ? "border-r-4" : "border-l-4"} border-stroke bg-panel`}>
                       {previewText(msg.replyTo)}
                     </span>
                   </div>
@@ -314,15 +314,15 @@ export default function ChatPage() {
                         type="button"
                         onClick={() => void react(msg.id, myReaction ?? grouped[0])}
                         aria-label="Реакции"
-                        className={`absolute -bottom-4 flex items-center gap-0.5 rounded-full border-2 border-[#0c1014] bg-[#25292e] px-1.5 py-0.5 text-sm leading-none ${mine ? "right-2" : "left-2"}`}
+                        className={`absolute -bottom-4 flex items-center gap-0.5 rounded-full border-2 border-background bg-surface px-1.5 py-0.5 text-sm leading-none ${mine ? "right-2" : "left-2"}`}
                       >
                         {grouped.slice(0, 3).map((e) => <span key={e}>{e}</span>)}
-                        {reactions.length > 1 && <span className="ml-0.5 text-xs text-[#a8a8a8]">{reactions.length}</span>}
+                        {reactions.length > 1 && <span className="ml-0.5 text-xs text-muted">{reactions.length}</span>}
                       </button>
                     )}
                   </div>
                   {/* Desktop hover actions, like instagram.com */}
-                  <div className="hidden items-center gap-1 self-center text-[#a8a8a8] opacity-0 transition-opacity group-hover:opacity-100 md:flex">
+                  <div className="hidden items-center gap-1 self-center text-muted opacity-0 transition-opacity group-hover:opacity-100 md:flex">
                     <button type="button" onClick={() => setMenuId(msg.id)} aria-label="Реакция" className="grid size-7 place-items-center rounded-full hover:text-white"><Smile size={18} /></button>
                     <button type="button" onClick={() => startReply(msg)} aria-label="Ответить" className="grid size-7 place-items-center rounded-full hover:text-white"><Reply size={18} /></button>
                     <button type="button" onClick={() => setMenuId(msg.id)} aria-label="Ещё" className="grid size-7 place-items-center rounded-full hover:text-white"><MoreHorizontal size={18} /></button>
@@ -353,12 +353,12 @@ export default function ChatPage() {
       )}
 
       {replyTo && (
-        <div className="mx-4 flex items-center gap-3 border-t border-[#25292e] pt-2">
+        <div className="mx-4 flex items-center gap-3 border-t border-stroke pt-2">
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold">Ответ {replyTo.sender.id === user.id ? "себе" : replyTo.sender.username}</p>
-            <p className="truncate text-xs text-[#a8a8a8]">{previewText(replyTo)}</p>
+            <p className="truncate text-xs text-muted">{previewText(replyTo)}</p>
           </div>
-          <button type="button" onClick={() => setReplyTo(null)} aria-label="Отменить ответ" className="grid size-8 place-items-center text-[#a8a8a8] hover:text-white"><X size={18} /></button>
+          <button type="button" onClick={() => setReplyTo(null)} aria-label="Отменить ответ" className="grid size-8 place-items-center text-muted hover:text-white"><X size={18} /></button>
         </div>
       )}
 
@@ -374,14 +374,14 @@ export default function ChatPage() {
             onError={(m) => { setRecording(false); setError(m); }}
           />
         ) : (
-        <div className="flex min-h-11 items-center gap-3 rounded-full border border-[#363636] px-4">
+        <div className="flex min-h-11 items-center gap-3 rounded-full border border-stroke px-4">
           <Smile size={24} className="shrink-0" aria-hidden />
           <input
             ref={inputRef}
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Напишите сообщение..."
-            className="min-w-0 flex-1 bg-transparent py-2.5 text-[15px] outline-none placeholder:text-[#a8a8a8]"
+            className="min-w-0 flex-1 bg-transparent py-2.5 text-[15px] outline-none placeholder:text-muted"
           />
           {text.trim() ? (
             <button type="submit" disabled={sending} className="shrink-0 font-semibold text-[#4a5df9] hover:text-white disabled:opacity-50">

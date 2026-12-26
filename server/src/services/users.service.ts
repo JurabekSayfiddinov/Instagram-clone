@@ -25,8 +25,9 @@ export async function searchUsers(query: string, limit: number, viewerId: string
   })
 }
 
-export async function getUserProfile(username: string, viewerId: string) {
+export async function getUserProfile(username: string, viewerId: string, includeMutualFollowers = true) {
   const user = await prisma.user.findUnique({
+    relationLoadStrategy: "join",
     where: { username },
     select: {
       id: true,
@@ -48,7 +49,9 @@ export async function getUserProfile(username: string, viewerId: string) {
     return { id: user.id, username: user.username, fullName: null, avatarUrl: null, bio: null, postsCount: 0, followersCount: 0, followingCount: 0, isFollowing: false, isBlocked: true }
   }
 
-  const mutualFollowers = await listMutualFollowersByProfile(user.id, viewerId, 1, 2)
+  const mutualFollowers = includeMutualFollowers && user._count.followers > 0
+    ? await listMutualFollowersByProfile(user.id, viewerId, 1, 2)
+    : null
 
   return {
     id: user.id,
@@ -62,8 +65,8 @@ export async function getUserProfile(username: string, viewerId: string) {
     followingCount: user._count.following,
     isFollowing: user.followers.length > 0,
     isRestricted: user.restrictedBy.length > 0,
-    mutualFollowersCount: mutualFollowers.pagination.total,
-    mutualFollowers: mutualFollowers.data,
+    mutualFollowersCount: mutualFollowers?.pagination.total ?? 0,
+    mutualFollowers: mutualFollowers?.data ?? [],
   }
 }
 

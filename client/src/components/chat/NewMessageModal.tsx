@@ -83,23 +83,23 @@ export default function NewMessageModal({ onClose, onCreated }: { onClose: () =>
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Поиск..."
-            className="min-w-24 flex-1 bg-transparent py-2 text-sm outline-none placeholder:text-[#a8a8a8]"
+            className="min-w-24 flex-1 bg-transparent py-2 text-sm outline-none placeholder:text-muted"
           />
         </div>
 
         <ul className="flex-1 overflow-y-auto py-2">
-          {searching && <li className="px-6 py-3 text-sm text-[#a8a8a8]">Поиск...</li>}
-          {!searching && query.trim() && users.length === 0 && <li className="px-6 py-3 text-sm text-[#a8a8a8]">Аккаунт не найден.</li>}
-          {!query.trim() && <li className="px-6 py-3 text-sm text-[#a8a8a8]">Аккаунт не найден.</li>}
+          {searching && <li className="px-6 py-3 text-sm text-muted">Поиск...</li>}
+          {!searching && query.trim() && users.length === 0 && <li className="px-6 py-3 text-sm text-muted">Аккаунт не найден.</li>}
+          {!query.trim() && <li className="px-6 py-3 text-sm text-muted">Аккаунт не найден.</li>}
           {users.map((u) => (
             <li key={u.id}>
               <button type="button" onClick={() => setSelected(u)} className="flex w-full items-center gap-3 px-6 py-2 text-left hover:bg-[#363636]">
                 <span className="size-11 shrink-0 overflow-hidden rounded-full [&>*]:size-11"><Avatar author={u} /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold">{u.fullName || u.username}</span>
-                  <span className="block truncate text-sm text-[#a8a8a8]">{u.username}</span>
+                  <span className="block truncate text-sm text-muted">{u.username}</span>
                 </span>
-                <span className={`grid size-6 place-items-center rounded-full border-2 ${selected?.id === u.id ? "border-white bg-white" : "border-[#a8a8a8]"}`}>
+                <span className={`grid size-6 place-items-center rounded-full border-2 ${selected?.id === u.id ? "border-white bg-white" : "border-muted"}`}>
                   {selected?.id === u.id && <span className="size-3 rounded-full bg-[#262626]" />}
                 </span>
               </button>
