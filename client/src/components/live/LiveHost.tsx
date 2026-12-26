@@ -1,6 +1,7 @@
 "use client"
 
 import { isAxiosError } from "axios"
+import { Eye, Mic, MicOff, Square } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { api } from "@/lib/api"
 import { usePreferences } from "@/context/PreferencesProvider"
@@ -89,20 +90,31 @@ export default function LiveHost({ id, stream, onClose }: { id: string; stream: 
   }
 
   return (
-    <section className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <p className="rounded-full bg-rose-700 px-3 py-1 text-sm font-semibold text-white">{t("onAir")}</p>
-        <p className="rounded-full bg-surface px-3 py-1 text-sm text-foreground">{t("liveViewers")} · {viewers}</p>
+    <section className="grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_minmax(250px,32%)]">
+      <div className="overflow-hidden rounded-2xl border border-stroke bg-panel text-foreground">
+        <div className="relative bg-black">
+          <video ref={video} aria-label={t("hostCamera")} autoPlay playsInline muted className="aspect-[4/3] max-h-[68dvh] w-full object-contain sm:aspect-video" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-3 bg-linear-to-b from-black/65 to-transparent p-3 sm:p-4">
+            <span className="inline-flex items-center gap-2 rounded-full bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white">
+              <span aria-hidden="true" className="size-1.5 rounded-full bg-white" />{t("onAir")}
+            </span>
+            <span aria-label={`${t("liveViewers")}: ${viewers}`} className="inline-flex min-w-12 items-center justify-center gap-1.5 rounded-full bg-black/65 px-2.5 py-1.5 text-sm font-semibold text-white tabular-nums">
+              <Eye size={16} aria-hidden="true" />{viewers}
+            </span>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 p-3">
+          <button type="button" onClick={toggleMicrophone} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-surface px-3 text-sm font-medium hover:bg-interaction">
+            {muted ? <MicOff size={17} aria-hidden="true" /> : <Mic size={17} aria-hidden="true" />}
+            {t(muted ? "micOn" : "micOff")}
+          </button>
+          <button type="button" onClick={() => onClose()} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-rose-700 px-3 text-sm font-semibold text-white hover:bg-rose-800">
+            <Square size={14} aria-hidden="true" />{t("endLive")}
+          </button>
+        </div>
+        {error && <p role="alert" className="px-3 pb-3 text-sm text-rose-500">{t(error)}</p>}
       </div>
-      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_280px]">
-        <video ref={video} aria-label={t("hostCamera")} autoPlay playsInline muted className="aspect-video w-full rounded-2xl bg-black object-contain" />
-        <LiveChat key={id} id={id} />
-      </div>
-      {error && <p role="alert" className="text-sm text-rose-500">{t(error)}</p>}
-      <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={toggleMicrophone} className="rounded-lg bg-surface px-4 py-2 text-foreground">{t(muted ? "micOn" : "micOff")}</button>
-        <button type="button" onClick={() => onClose()} className="rounded-lg bg-rose-700 px-4 py-2 font-semibold text-white">{t("endLive")}</button>
-      </div>
+      <LiveChat key={id} id={id} />
     </section>
   )
 }

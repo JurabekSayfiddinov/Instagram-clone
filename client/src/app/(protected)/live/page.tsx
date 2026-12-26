@@ -1,7 +1,7 @@
 "use client"
 
 import { isAxiosError } from "axios"
-import { Radio } from "lucide-react"
+import { Eye, Radio } from "lucide-react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Suspense, useCallback, useEffect, useRef, useState } from "react"
@@ -29,7 +29,7 @@ export default function LivePage() {
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <FeedNavigation user={user} active="live" />
-      <main className="mx-auto max-w-4xl px-4 py-7 pb-24 md:pl-24">
+      <main className="mx-auto max-w-6xl px-4 py-7 pb-24 md:pl-24">
         <header className="mb-6 flex items-center gap-3">
           <Link href="/" className="rounded-lg border border-stroke px-3 py-2 text-sm md:hidden">{t("home")}</Link>
           <h1 className="text-2xl font-semibold">{t("live")}</h1>
@@ -145,7 +145,9 @@ function BroadcastList({ items, error, disabled, onWatch }: { items: Broadcast[]
             <div className="shrink-0"><Avatar author={item.host} /></div>
             <div className="min-w-0 flex-1">
               <p className="truncate font-semibold">{item.host.username}</p>
-              <p className="text-xs text-muted">{t("liveViewers")} · {item.viewersCount}</p>
+              <p aria-label={`${t("liveViewers")}: ${item.viewersCount}`} className="flex items-center gap-1.5 text-xs text-muted tabular-nums">
+                <Eye size={14} aria-hidden="true" />{item.viewersCount}
+              </p>
             </div>
             <button type="button" disabled={disabled} onClick={() => onWatch(item)} className="rounded-lg bg-surface px-3 py-2 text-sm disabled:opacity-50">{t("watch")}</button>
           </li>

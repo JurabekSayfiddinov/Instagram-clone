@@ -1,6 +1,7 @@
 "use client"
 
 import { isAxiosError } from "axios"
+import { Volume2, VolumeX, X } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { api } from "@/lib/api"
 import { usePreferences } from "@/context/PreferencesProvider"
@@ -108,20 +109,31 @@ export default function LiveViewer({ id, username, onClose }: { id: string; user
   }
 
   return (
-    <section className="space-y-4">
-      <h2 className="font-semibold">{username} · {t("live")}</h2>
-      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_280px]">
-        <video ref={video} aria-label={t("live")} muted={muted} playsInline autoPlay className="aspect-video w-full rounded-2xl bg-black object-contain" />
-        {!status && <LiveChat key={id} id={id} />}
-      </div>
-      {status && <p role="status" className="text-sm text-muted">{t(status)}</p>}
-      <div className="flex flex-wrap gap-3">
-        {!status && <button type="button" onClick={toggleAudio} className="rounded-lg bg-surface px-4 py-2">{t(muted ? "soundOn" : "soundOff")}</button>}
-        {status && status !== "liveJoining" && status !== "liveMissing" && (
-          <button type="button" onClick={() => { setStatus("liveJoining"); setAttempt((current) => current + 1) }} className="rounded-lg bg-surface px-4 py-2">{t("retry")}</button>
+    <section className={`grid items-start gap-4 ${status ? "" : "md:grid-cols-[minmax(0,1fr)_minmax(250px,32%)]"}`}>
+      <div className="relative overflow-hidden rounded-2xl border border-stroke bg-black text-white">
+        <video ref={video} aria-label={t("live")} muted={muted} playsInline autoPlay className="aspect-[4/3] max-h-[68dvh] w-full object-contain sm:aspect-video" />
+        <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-3 bg-linear-to-b from-black/70 to-transparent p-3 sm:p-4">
+          <h2 className="flex min-w-0 items-center gap-2.5 text-sm font-semibold">
+            {!status && <span className="shrink-0 rounded-full bg-rose-600 px-2.5 py-1.5 text-xs">{t("onAir")}</span>}
+            <span className="truncate">{username}</span>
+          </h2>
+          <button type="button" onClick={onClose} aria-label={t("leaveLive")} className="grid size-10 shrink-0 place-items-center rounded-full bg-black/65 hover:bg-black/90"><X size={20} aria-hidden="true" /></button>
+        </div>
+        {!status && (
+          <button type="button" onClick={toggleAudio} aria-label={t(muted ? "soundOn" : "soundOff")} className="absolute right-3 bottom-3 grid size-10 place-items-center rounded-full bg-black/65 hover:bg-black/90">
+            {muted ? <VolumeX size={18} aria-hidden="true" /> : <Volume2 size={18} aria-hidden="true" />}
+          </button>
         )}
-        <button type="button" onClick={onClose} className="rounded-lg bg-surface px-4 py-2">{t("leaveLive")}</button>
+        {status && (
+          <div className="absolute inset-x-4 bottom-5 flex flex-wrap items-center justify-center gap-3 text-center">
+            <p role="status" className="text-sm text-white/85">{t(status)}</p>
+            {status !== "liveJoining" && status !== "liveMissing" && (
+              <button type="button" onClick={() => { setStatus("liveJoining"); setAttempt((current) => current + 1) }} className="rounded-full bg-white/15 px-4 py-2 text-sm hover:bg-white/25">{t("retry")}</button>
+            )}
+          </div>
+        )}
       </div>
+      {!status && <LiveChat key={id} id={id} />}
     </section>
   )
 }

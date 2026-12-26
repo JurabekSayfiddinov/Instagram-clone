@@ -356,7 +356,7 @@ function CameraScreen({ initialMode }: { initialMode: Mode }) {
     }
   }
 
-  if (live) return <main className="mx-auto min-h-dvh max-w-xl bg-black p-4 text-white"><LiveHost {...live} onClose={(reason) => endLive(reason === "liveMissing" ? t("liveMissing") : reason)} /></main>
+  if (live) return <main className="mx-auto min-h-dvh max-w-6xl bg-background p-4 text-foreground"><LiveHost {...live} onClose={(reason) => endLive(reason === "liveMissing" ? t("liveMissing") : reason)} /></main>
 
   return (
     <main className="relative mx-auto flex h-dvh max-w-lg flex-col overflow-hidden bg-black px-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white">
