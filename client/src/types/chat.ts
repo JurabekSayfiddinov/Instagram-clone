@@ -35,6 +35,14 @@ export type ChatMessage = {
   imageUrl: string | null;
   audioUrl?: string | null;
   audioDuration?: number | null;
+  reactions?: { emoji: string; userId: string }[];
+  replyTo?: {
+    id: string;
+    content: string;
+    imageUrl: string | null;
+    audioUrl: string | null;
+    sender: { id: string; username: string };
+  } | null;
   sender: Author;
   createdAt: string;
 };

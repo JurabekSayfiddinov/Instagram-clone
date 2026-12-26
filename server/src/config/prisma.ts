@@ -15,9 +15,18 @@ if (/[.-]postgres\.render\.com$/.test(database.hostname) && !database.searchPara
 
 const adapter = new PrismaPg({
   connectionString: database.href,
-  connectionTimeoutMillis: 4000,
-  idleTimeoutMillis: 60000,
+  connectionTimeoutMillis: 20000,
+  // Keep connections open: each new SSL connection to Render (USA) costs ~1 s
+  idleTimeoutMillis: 0,
+  keepAlive: true,
+  max: 10,
 });
+
+// Open a connection at startup so the first request doesn't wait
+void prisma_warmup();
+async function prisma_warmup() {
+  try { await prisma.$queryRawUnsafe("SELECT 1"); } catch { /* ignore */ }
+}
 
 export const prisma = new PrismaClient({
   adapter,
