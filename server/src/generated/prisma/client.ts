@@ -68,7 +68,7 @@ export type Comment = Prisma.CommentModel
 export type Follow = Prisma.FollowModel
 /**
  * Model ProfileRestriction
- *
+ * 
  */
 export type ProfileRestriction = Prisma.ProfileRestrictionModel
 /**
@@ -76,3 +76,28 @@ export type ProfileRestriction = Prisma.ProfileRestrictionModel
  * 
  */
 export type MediaCleanup = Prisma.MediaCleanupModel
+/**
+ * Model Story
+ * 
+ */
+export type Story = Prisma.StoryModel
+/**
+ * Model StoryView
+ * 
+ */
+export type StoryView = Prisma.StoryViewModel
+/**
+ * Model Conversation
+ * 
+ */
+export type Conversation = Prisma.ConversationModel
+/**
+ * Model ConversationParticipant
+ * 
+ */
+export type ConversationParticipant = Prisma.ConversationParticipantModel
+/**
+ * Model Message
+ * 
+ */
+export type Message = Prisma.MessageModel

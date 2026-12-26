@@ -57,7 +57,12 @@ export const ModelName = {
   Comment: 'Comment',
   Follow: 'Follow',
   ProfileRestriction: 'ProfileRestriction',
-  MediaCleanup: 'MediaCleanup'
+  MediaCleanup: 'MediaCleanup',
+  Story: 'Story',
+  StoryView: 'StoryView',
+  Conversation: 'Conversation',
+  ConversationParticipant: 'ConversationParticipant',
+  Message: 'Message'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -150,6 +155,59 @@ export const MediaCleanupScalarFieldEnum = {
 } as const
 
 export type MediaCleanupScalarFieldEnum = (typeof MediaCleanupScalarFieldEnum)[keyof typeof MediaCleanupScalarFieldEnum]
+
+
+export const StoryScalarFieldEnum = {
+  id: 'id',
+  imageUrl: 'imageUrl',
+  imagePublicId: 'imagePublicId',
+  userId: 'userId',
+  viewsCount: 'viewsCount',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type StoryScalarFieldEnum = (typeof StoryScalarFieldEnum)[keyof typeof StoryScalarFieldEnum]
+
+
+export const StoryViewScalarFieldEnum = {
+  userId: 'userId',
+  storyId: 'storyId',
+  viewedAt: 'viewedAt'
+} as const
+
+export type StoryViewScalarFieldEnum = (typeof StoryViewScalarFieldEnum)[keyof typeof StoryViewScalarFieldEnum]
+
+
+export const ConversationScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ConversationScalarFieldEnum = (typeof ConversationScalarFieldEnum)[keyof typeof ConversationScalarFieldEnum]
+
+
+export const ConversationParticipantScalarFieldEnum = {
+  userId: 'userId',
+  conversationId: 'conversationId',
+  joinedAt: 'joinedAt'
+} as const
+
+export type ConversationParticipantScalarFieldEnum = (typeof ConversationParticipantScalarFieldEnum)[keyof typeof ConversationParticipantScalarFieldEnum]
+
+
+export const MessageScalarFieldEnum = {
+  id: 'id',
+  content: 'content',
+  imageUrl: 'imageUrl',
+  imagePublicId: 'imagePublicId',
+  senderId: 'senderId',
+  conversationId: 'conversationId',
+  createdAt: 'createdAt'
+} as const
+
+export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
 
 
 export const SortOrder = {

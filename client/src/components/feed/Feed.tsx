@@ -2,13 +2,14 @@
 
 import { useEffect, useState, type CSSProperties } from "react"
 import Link from "next/link"
-import { Ellipsis, House, Menu, Plus, Search, SquarePlus } from "lucide-react"
+import { Ellipsis, Heart, House, Menu, MessageCircle, Plus, Search, SquarePlus } from "lucide-react"
 import { useAuth } from "@/context/AuthProvider"
 import { api } from "@/lib/api"
 import type { Post } from "@/types/post"
 import LogoutButton from "@/components/LogoutButton"
 import Avatar from "@/components/posts/Avatar"
 import PostCard from "@/components/posts/PostCard"
+import StoriesBar from "@/components/stories/StoriesBar"
 import styles from "./Feed.module.css"
 
 type FeedPage = {
@@ -28,12 +29,21 @@ export default function Feed() {
 
   return (
     <div className="min-h-dvh bg-[#0e1116] text-[#f5f5f5] md:bg-white md:text-[#0c1015]">
-      <header className="grid h-16 grid-cols-[44px_1fr_44px] items-center border-b border-[#26292e] px-2 md:hidden">
-        <Link href="/posts/new" aria-label="Создать публикацию" className="grid size-11 place-items-center"><Plus size={26} /></Link>
-        <Link href="/" className={`${styles.wordmark} justify-self-center text-[28px]`}>Moments</Link>
-        <AccountMenu mobile />
+      {/* Mobile header */}
+      <header className="grid h-14 grid-cols-[1fr_auto_1fr] items-center border-b border-[#26292e] px-4 md:hidden">
+        <Link href="/" className={`${styles.wordmark} text-[24px]`}>Moments</Link>
+        <div />
+        <div className="flex items-center justify-end gap-1">
+          <Link href="/direct" aria-label="Сообщения" className="grid size-10 place-items-center">
+            <MessageCircle size={24} />
+          </Link>
+          <Link href="/posts/new" aria-label="Создать" className="grid size-10 place-items-center">
+            <Plus size={26} />
+          </Link>
+        </div>
       </header>
 
+      {/* Desktop sidebar nav */}
       <nav aria-label="Основная навигация" className="fixed inset-x-0 bottom-0 z-10 flex min-h-14 items-center justify-around border-t border-[#26292e] bg-[#0e1116] pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-[73px] md:flex-col md:items-stretch md:justify-start md:gap-2 md:border-t-0 md:border-r md:border-[#dbdbdb] md:bg-white md:px-3 md:pt-8 xl:w-[245px]">
         <Link href="/" className={`${styles.wordmark} mb-5 hidden px-3 text-[23px] xl:block`}>Moments</Link>
         <Link href="/" aria-current="page" aria-label="Главная" className={navLink}>
@@ -41,6 +51,9 @@ export default function Feed() {
         </Link>
         <Link href="/search" aria-label="Поиск" className={navLink}>
           <Search size={24} /><span className="hidden xl:inline">Search</span>
+        </Link>
+        <Link href="/direct" aria-label="Сообщения" className={`${navLink} hidden md:flex`}>
+          <MessageCircle size={24} /><span className="hidden xl:inline">Messages</span>
         </Link>
         <Link href="/posts/new" aria-label="Создать" className={`${navLink} hidden md:flex`}>
           <SquarePlus size={24} /><span className="hidden xl:inline">Create</span>
@@ -52,9 +65,15 @@ export default function Feed() {
         <AccountMenu />
       </nav>
 
+      {/* Main content */}
       <main className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:ml-[73px] md:px-6 md:pt-10 md:pb-10 xl:ml-[245px]">
         <div className="mx-auto max-w-[980px] xl:grid xl:grid-cols-[minmax(0,612px)_minmax(0,280px)] xl:gap-14">
           <section aria-label="Лента" className="mx-auto w-full min-w-0 max-w-[470px]">
+            {/* Stories */}
+            <div className="border-b border-[#26292e] md:border-[#dbdbdb]">
+              <StoriesBar />
+            </div>
+            {/* Feed posts */}
             <FeedPosts key={`${user.id}:${version}`} viewerId={user.id} onReload={reload} />
           </section>
           <aside aria-label="Текущий аккаунт" className="hidden min-w-0 pt-3 xl:block">

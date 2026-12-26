@@ -1,0 +1,139 @@
+import { prisma } from "../config/prisma.js";
+
+export const chatService = {
+  async getConversations(userId: string) {
+    const participations = await prisma.conversationParticipant.findMany({
+      where: { userId },
+      include: {
+        conversation: {
+          include: {
+            participants: {
+              include: {
+                user: { select: { id: true, username: true, fullName: true, avatarUrl: true } },
+              },
+            },
+            messages: {
+              orderBy: { createdAt: "desc" },
+              take: 1,
+              include: {
+                sender: { select: { id: true, username: true, fullName: true, avatarUrl: true } },
+              },
+            },
+          },
+        },
+      },
+      orderBy: { conversation: { updatedAt: "desc" } },
+    });
+
+    return participations.map((p) => {
+      const conv = p.conversation;
+      const otherUsers = conv.participants
+        .filter((cp) => cp.userId !== userId)
+        .map((cp) => cp.user);
+      const lastMessage = conv.messages[0] || null;
+
+      return {
+        id: conv.id,
+        participants: otherUsers,
+        lastMessage: lastMessage
+          ? {
+              id: lastMessage.id,
+              content: lastMessage.content,
+              imageUrl: lastMessage.imageUrl,
+              sender: lastMessage.sender,
+              createdAt: lastMessage.createdAt,
+            }
+          : null,
+        updatedAt: conv.updatedAt,
+      };
+    });
+  },
+
+  async getOrCreateConversation(userId: string, otherUserId: string) {
+    // Find existing 1-on-1 conversation
+    const existing = await prisma.conversation.findFirst({
+      where: {
+        participants: {
+          every: { userId: { in: [userId, otherUserId] } },
+        },
+        AND: [
+          { participants: { some: { userId } } },
+          { participants: { some: { userId: otherUserId } } },
+        ],
+      },
+      include: {
+        participants: {
+          include: {
+            user: { select: { id: true, username: true, fullName: true, avatarUrl: true } },
+          },
+        },
+      },
+    });
+
+    if (existing) return existing;
+
+    return prisma.conversation.create({
+      data: {
+        participants: {
+          create: [{ userId }, { userId: otherUserId }],
+        },
+      },
+      include: {
+        participants: {
+          include: {
+            user: { select: { id: true, username: true, fullName: true, avatarUrl: true } },
+          },
+        },
+      },
+    });
+  },
+
+  async getMessages(conversationId: string, userId: string, page = 1, limit = 50) {
+    // Verify user is participant
+    const participant = await prisma.conversationParticipant.findUnique({
+      where: { userId_conversationId: { userId, conversationId } },
+    });
+    if (!participant) return null;
+
+    const [messages, total] = await Promise.all([
+      prisma.message.findMany({
+        where: { conversationId },
+        include: {
+          sender: { select: { id: true, username: true, fullName: true, avatarUrl: true } },
+        },
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      prisma.message.count({ where: { conversationId } }),
+    ]);
+
+    return {
+      data: messages.reverse(),
+      pagination: { page, limit, total, hasMore: page * limit < total },
+    };
+  },
+
+  async sendMessage(conversationId: string, senderId: string, content: string, imageUrl?: string, imagePublicId?: string) {
+    // Verify sender is participant
+    const participant = await prisma.conversationParticipant.findUnique({
+      where: { userId_conversationId: { userId: senderId, conversationId } },
+    });
+    if (!participant) return null;
+
+    const [message] = await prisma.$transaction([
+      prisma.message.create({
+        data: { conversationId, senderId, content, imageUrl, imagePublicId },
+        include: {
+          sender: { select: { id: true, username: true, fullName: true, avatarUrl: true } },
+        },
+      }),
+      prisma.conversation.update({
+        where: { id: conversationId },
+        data: { updatedAt: new Date() },
+      }),
+    ]);
+
+    return message;
+  },
+};
