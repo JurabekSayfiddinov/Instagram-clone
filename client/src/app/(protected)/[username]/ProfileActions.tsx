@@ -13,7 +13,7 @@ interface ProfileActionsProps {
   isRestricted?: boolean
 }
 
-const actionClass = "min-h-[50px] w-full rounded-lg px-4 text-left text-[17px] hover:bg-white/5 md:rounded-none md:border-b md:border-black/10 md:text-center md:text-sm md:hover:bg-black/5"
+const actionClass = "min-h-[50px] w-full rounded-lg px-4 text-left text-[17px] hover:bg-white/5 md:rounded-none md:border-b md:border-white/10 md:text-center md:text-sm md:hover:bg-white/5"
 const joinedMonthFormat = new Intl.DateTimeFormat("ru-RU", {
   month: "long",
   year: "numeric",
@@ -137,7 +137,7 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
         aria-label="Действия профиля"
         aria-haspopup="dialog"
         onClick={handleOpen}
-        className="absolute top-2 right-2 grid size-10 place-items-center rounded-lg hover:bg-white/5 md:static md:shrink-0 md:hover:bg-black/5"
+        className="absolute top-2 right-2 grid size-10 place-items-center rounded-lg hover:bg-white/5 md:static md:shrink-0 md:hover:bg-white/5"
       >
         <Ellipsis size={24} aria-hidden="true" className="rotate-90 md:rotate-0" />
       </button>
@@ -147,7 +147,7 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
         onCancel={(event) => {
           if (savingRestriction) event.preventDefault()
         }}
-        className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-full max-w-none overflow-auto rounded-t-[28px] bg-[#191e21] text-[#f5f5f5] backdrop:bg-black/60 md:inset-0 md:m-auto md:max-w-[400px] md:rounded-xl md:bg-white md:text-black"
+        className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-full max-w-none overflow-auto rounded-t-[28px] bg-[#262626] text-[#f5f5f5] backdrop:bg-black/60 md:inset-0 md:m-auto md:max-w-[400px] md:rounded-xl md:bg-[#0c1014] md:text-[#f5f5f5]"
       >
         <button
           type="button"
@@ -156,11 +156,11 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
           disabled={savingRestriction}
           className="grid h-8 w-full place-items-center md:hidden"
         >
-          <span aria-hidden="true" className="h-[3px] w-9 rounded-full bg-[#a8afb8]" />
+          <span aria-hidden="true" className="h-[3px] w-9 rounded-full bg-[#a8a8a8]" />
         </button>
         {view !== "menu" ? (
           <div className="pb-6 md:pb-4">
-            <header className="relative grid min-h-14 place-items-center border-b border-white/10 px-14 md:border-black/10">
+            <header className="relative grid min-h-14 place-items-center border-b border-white/10 px-14 md:border-white/10">
               <button
                 ref={backButton}
                 type="button"
@@ -176,11 +176,11 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
             {view === "account" && joinedMonth && (
               <dl className="space-y-4 px-7 py-4 text-sm">
                 <div>
-                  <dt className="text-[#a8afb8] md:text-[#65676b]">Имя пользователя</dt>
+                  <dt className="text-[#a8a8a8] md:text-[#a8a8a8]">Имя пользователя</dt>
                   <dd className="break-words font-semibold">{username}</dd>
                 </div>
                 <div>
-                  <dt className="text-[#a8afb8] md:text-[#65676b]">Дата регистрации</dt>
+                  <dt className="text-[#a8a8a8] md:text-[#a8a8a8]">Дата регистрации</dt>
                   <dd className="font-semibold">
                     <time dateTime={joinedMonth}>
                       {joinedMonthFormat.format(new Date(`${joinedMonth}-01T00:00:00.000Z`))}
@@ -276,7 +276,7 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
           </div>
         )}
         <form method="dialog" className="hidden md:block">
-          <button disabled={savingRestriction} className="min-h-[50px] w-full text-sm hover:bg-black/5">Отмена</button>
+          <button disabled={savingRestriction} className="min-h-[50px] w-full text-sm hover:bg-white/5">Отмена</button>
         </form>
       </dialog>
     </>

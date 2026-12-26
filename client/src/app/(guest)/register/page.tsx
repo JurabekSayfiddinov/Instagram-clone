@@ -55,7 +55,7 @@ function FormField({
     <div className="space-y-2">
       <label
         htmlFor={name}
-        className="block text-sm font-medium text-slate-300"
+        className="block text-sm font-medium text-[#dbdbdb]"
       >
         {label}
       </label>
@@ -75,14 +75,14 @@ function FormField({
           aria-describedby={
             error || hint ? `${name}-message` : undefined
           }
-          className={`w-full rounded-xl border bg-slate-900/60
+          className={`w-full rounded-xl border bg-black/60
             px-4 py-3.5 text-white outline-none transition
             placeholder:text-slate-500
             disabled:opacity-60
             ${
               error
                 ? "border-red-500"
-                : "border-slate-700 focus:border-violet-400"
+                : "border-[#262626] focus:border-[#a8a8a8]"
             }
             ${isPassword ? "pr-12" : ""}
           `}
@@ -97,7 +97,7 @@ function FormField({
               visible ? "Hide password" : "Show password"
             }
             className="absolute inset-y-0 right-4 flex
-              items-center text-slate-400 hover:text-white"
+              items-center text-[#a8a8a8] hover:text-white"
           >
             {visible ? <EyeOff size={20} /> : <Eye size={20} />}
           </button>
@@ -108,7 +108,7 @@ function FormField({
         <p
           id={`${name}-message`}
           className={`text-xs ${
-            error ? "text-red-400" : "text-slate-400"
+            error ? "text-red-400" : "text-[#a8a8a8]"
           }`}
         >
           {error || hint}
@@ -259,7 +259,7 @@ export default function RegisterPage() {
   const disabled = loading || created;
 
   return (
-    <main className="min-h-screen bg-[#11131b] text-white lg:grid lg:grid-cols-[45%_55%]">
+    <main className="min-h-screen bg-[#0c1014] text-white lg:grid lg:grid-cols-[45%_55%]">
       {/* Left section */}
 
       <section
@@ -274,7 +274,7 @@ export default function RegisterPage() {
         <div className="flex items-center gap-4">
           <div className="flex h-16 w-16 items-center
             justify-center rounded-2xl bg-linear-to-br
-            from-violet-600 via-fuchsia-500 to-orange-400">
+            from-[#4a5df9] via-fuchsia-500 to-orange-400">
             <Camera size={36} strokeWidth={2} />
           </div>
 
@@ -288,7 +288,7 @@ export default function RegisterPage() {
             Your world, one photo at a time.
           </h2>
 
-          <p className="mt-5 text-lg text-slate-300">
+          <p className="mt-5 text-lg text-[#dbdbdb]">
             Share moments with the people who matter.
           </p>
         </div>
@@ -304,7 +304,7 @@ export default function RegisterPage() {
           <div className="mb-8 flex items-center gap-3 lg:hidden">
             <div className="flex h-12 w-12 items-center
               justify-center rounded-xl bg-linear-to-br
-              from-violet-600 via-fuchsia-500 to-orange-400">
+              from-[#4a5df9] via-fuchsia-500 to-orange-400">
               <Camera size={28} />
             </div>
 
@@ -401,8 +401,8 @@ export default function RegisterPage() {
               type="submit"
               disabled={disabled}
               className="flex w-full items-center justify-center
-                gap-2 rounded-xl bg-violet-600 py-4
-                font-semibold transition hover:bg-violet-500
+                gap-2 rounded-xl bg-[#4a5df9] py-4
+                font-semibold transition hover:bg-[#3b4ee0]
                 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading && (
@@ -417,14 +417,14 @@ export default function RegisterPage() {
             </button>
           </form>
 
-          <div className="mt-7 border-t border-slate-700
-            pt-6 text-center text-sm text-slate-400">
+          <div className="mt-7 border-t border-[#262626]
+            pt-6 text-center text-sm text-[#a8a8a8]">
             Already have an account?{" "}
 
             <Link
               href="/login"
-              className="font-semibold text-violet-400
-                hover:text-violet-300"
+              className="font-semibold text-[#85a1ff]
+                hover:text-white"
             >
               Log in
             </Link>

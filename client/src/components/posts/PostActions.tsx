@@ -56,7 +56,7 @@ export default function PostActions({ post, onChange, onDelete }: Props) {
   };
 
   return (
-    <div className="flex flex-col gap-3 border-t border-slate-700 pt-4 text-sm">
+    <div className="flex flex-col gap-3 border-t border-[#262626] pt-4 text-sm">
       {isEditing ? (
         <form onSubmit={handleSave} className="flex flex-col gap-3">
           <label className="flex flex-col gap-2 font-medium">
@@ -67,7 +67,7 @@ export default function PostActions({ post, onChange, onDelete }: Props) {
               maxLength={1000}
               rows={3}
               disabled={isLoading}
-              className="rounded-xl border border-slate-700 bg-[#11131b] p-3 text-base font-normal outline-none focus:border-violet-500"
+              className="rounded-xl border border-[#262626] bg-[#0c1014] p-3 text-base font-normal outline-none focus:border-[#a8a8a8]"
             />
           </label>
 
@@ -75,7 +75,7 @@ export default function PostActions({ post, onChange, onDelete }: Props) {
             <button
               type="submit"
               disabled={isLoading}
-              className="rounded-lg bg-violet-600 px-4 py-2 font-semibold text-white transition hover:bg-violet-500 disabled:opacity-50"
+              className="rounded-lg bg-[#4a5df9] px-4 py-2 font-semibold text-white transition hover:bg-[#3b4ee0] disabled:opacity-50"
             >
               {isLoading ? "Saving..." : "Save"}
             </button>
@@ -83,7 +83,7 @@ export default function PostActions({ post, onChange, onDelete }: Props) {
               type="button"
               onClick={() => setIsEditing(false)}
               disabled={isLoading}
-              className="rounded-lg px-4 py-2 font-semibold transition hover:bg-slate-700 disabled:opacity-50"
+              className="rounded-lg px-4 py-2 font-semibold transition hover:bg-[#363636] disabled:opacity-50"
             >
               Cancel
             </button>
@@ -95,7 +95,7 @@ export default function PostActions({ post, onChange, onDelete }: Props) {
             type="button"
             onClick={openEdit}
             disabled={isLoading}
-            className="rounded-lg px-4 py-2 font-semibold text-violet-400 transition hover:bg-violet-500/10 disabled:opacity-50"
+            className="rounded-lg px-4 py-2 font-semibold text-[#85a1ff] transition hover:bg-white/5 disabled:opacity-50"
           >
             Edit
           </button>

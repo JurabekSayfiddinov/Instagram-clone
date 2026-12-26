@@ -1,8 +1,8 @@
 .shell {
   min-height: 100dvh;
   display: flex;
-  background: #fff;
-  color: #000;
+  background: #0c1014;
+  color: #f5f5f5;
   font-family: system-ui, sans-serif;
 }
 
@@ -13,7 +13,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  border-right: 1px solid #dbdbdb;
+  border-right: 1px solid #262626;
 }
 
 .rail a,
@@ -26,7 +26,7 @@
 }
 
 .rail a:first-child { margin-bottom: 13px; }
-.rail a:hover, .rail a[aria-current] { background: #f2f2f2; }
+.rail a:hover, .rail a[aria-current] { background: #1a1a1a; }
 
 .panel {
   width: 397px;
@@ -34,10 +34,10 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  border: 1px solid #dbdbdb;
+  border: 1px solid #262626;
   border-left: 0;
   border-radius: 0 16px 16px 0;
-  box-shadow: 4px 0 24px #0000001a;
+  box-shadow: 4px 0 24px #00000066;
 }
 
 .heading {
@@ -67,7 +67,7 @@
   height: 40px;
   padding: 0 12px 0 16px;
   border-radius: 8px;
-  background: #efefef;
+  background: #262626;
 }
 
 .field input {
@@ -82,15 +82,15 @@
 .field input::-webkit-search-cancel-button { appearance: none; }
 .field button { display: grid; place-items: center; flex: 0 0 24px; height: 32px; cursor: pointer; }
 .field .magnifier { flex-shrink: 0; color: #8e8e8e; }
-.placeholder { position: absolute; left: 46px; pointer-events: none; color: #737373; }
+.placeholder { position: absolute; left: 46px; pointer-events: none; color: #a8a8a8; }
 .field input:not(:placeholder-shown) + .placeholder { display: none; }
 .field:focus-within { box-shadow: inset 0 0 0 1px #8e8e8e; }
 
-.content { border-top: 1px solid #dbdbdb; }
+.content { border-top: 1px solid #262626; }
 .queryRow { display: none; }
 .recent h2 { padding: 16px 24px 4px; font-size: 16px; font-weight: 600; }
-.recent p { padding: 24px 16px; text-align: center; color: #737373; font-size: 14px; }
-.status { padding: 16px; color: #737373; font-size: 14px; }
+.recent p { padding: 24px 16px; text-align: center; color: #a8a8a8; font-size: 14px; }
+.status { padding: 16px; color: #a8a8a8; font-size: 14px; }
 
 .result {
   display: flex;
@@ -100,7 +100,7 @@
   min-height: 60px;
 }
 
-.result:hover, .result:focus-visible { background: #fafafa; }
+.result:hover, .result:focus-visible { background: #1a1a1a; }
 .avatar {
   display: grid;
   place-items: center;
@@ -108,35 +108,35 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: #efefef;
-  color: #737373;
+  background: #262626;
+  color: #a8a8a8;
   object-fit: cover;
 }
 
 .account { display: flex; min-width: 0; flex-direction: column; font-size: 14px; line-height: 18px; }
 .account strong { font-weight: 600; }
-.account span { color: #737373; }
+.account span { color: #a8a8a8; }
 .account strong, .account span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 @media (max-width: 767px) {
-  .shell { display: block; background: #0c0f14; color: #f5f5f5; }
+  .shell { display: block; background: #0c1014; color: #f5f5f5; }
   .rail, .heading, .content h2 span:first-child,
   .content p span:first-child, .placeholder span:first-child { display: none; }
   .panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
   .back { display: grid; width: 30px; height: 38px; flex-shrink: 0; }
   .searchBar { gap: 12px; padding: 14px 21px 13px 18px; }
-  .field { height: 38px; border-radius: 12px; background: #25282d; }
+  .field { height: 38px; border-radius: 12px; background: #262626; }
   .field input, .placeholder { font-size: 17px; }
-  .placeholder { color: #a8afb8; }
+  .placeholder { color: #a8a8a8; }
   .content { border: 0; }
   .queryRow { display: flex; align-items: center; gap: 16px; padding: 8px 18px; min-height: 78px; }
   .queryRow strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 600; }
-  .queryIcon { display: grid; place-items: center; flex: 0 0 60px; height: 60px; border: 1px solid #16191f; border-radius: 50%; }
+  .queryIcon { display: grid; place-items: center; flex: 0 0 60px; height: 60px; border: 1px solid #363636; border-radius: 50%; }
   .content h2 span + span, .content p span + span, .placeholder span + span { display: inline; }
   .recent h2 { padding: 2px 18px 8px; font-size: 18px; }
-  .recent p, .status, .account span { color: #a8afb8; }
+  .recent p, .status, .account span { color: #a8a8a8; }
   .result { padding: 8px 18px; min-height: 78px; gap: 16px; }
-  .result:hover, .result:focus-visible { background: #171b21; }
-  .avatar { width: 60px; height: 60px; background: #25282d; color: #a8afb8; }
+  .result:hover, .result:focus-visible { background: #1a1a1a; }
+  .avatar { width: 60px; height: 60px; background: #262626; color: #a8a8a8; }
   .account { font-size: 16px; line-height: 20px; }
 }

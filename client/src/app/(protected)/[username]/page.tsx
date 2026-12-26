@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from "react"
 import { isAxiosError } from "axios"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowLeft, Camera, Grid3X3, Home, Search } from "lucide-react"
+import { ArrowLeft, Camera, Grid3X3, Home, Search, MessageCircle, SquarePlus } from "lucide-react"
 import { useParams } from "next/navigation"
 import { useAuth } from "@/context/AuthProvider"
 import { api } from "@/lib/api"
@@ -32,8 +32,8 @@ type GridResponse = {
 
 export default function ProfilePage() {
   return (
-    <div className="min-h-dvh bg-[#0c0f14] text-[#f5f5f5] md:bg-white md:text-black">
-      <nav aria-label="Main navigation" className="fixed inset-y-0 left-0 hidden w-[73px] flex-col items-center gap-5 border-r border-[#dbdbdb] pt-8 md:flex xl:w-[245px] xl:items-stretch xl:gap-1 xl:px-3 xl:pt-24">
+    <div className="min-h-dvh bg-[#0c1014] text-[#f5f5f5] md:bg-[#0c1014] md:text-[#f5f5f5]">
+      <nav aria-label="Main navigation" className="fixed inset-y-0 left-0 hidden w-[73px] flex-col items-center gap-5 border-r border-[#262626] pt-8 md:flex xl:w-[245px] xl:items-stretch xl:gap-1 xl:px-3 xl:pt-24">
         <Link href="/" aria-label="Home" className="flex items-center gap-4 xl:min-h-[52px] xl:px-3">
           <Home size={24} />
           <span className="hidden text-sm xl:block">Home</span>
@@ -41,6 +41,14 @@ export default function ProfilePage() {
         <Link href="/search" aria-label="Search" className="flex items-center gap-4 xl:min-h-[52px] xl:px-3">
           <Search size={24} />
           <span className="hidden text-sm xl:block">Search</span>
+        </Link>
+        <Link href="/direct" aria-label="Messages" className="flex items-center gap-4 xl:min-h-[52px] xl:px-3">
+          <MessageCircle size={24} />
+          <span className="hidden text-sm xl:block">Messages</span>
+        </Link>
+        <Link href="/posts/new" aria-label="Create" className="flex items-center gap-4 xl:min-h-[52px] xl:px-3">
+          <SquarePlus size={24} />
+          <span className="hidden text-sm xl:block">Create</span>
         </Link>
       </nav>
       <main className="md:ml-[73px] xl:ml-[245px]">
@@ -135,13 +143,13 @@ function ProfileDetails({ username }: { username: string }) {
               </div>
             )}
             {user?.id === profile.id && (
-              <Link href="/settings/profile" className="col-span-2 mt-2 grid min-h-9 place-items-center rounded-lg bg-[#25282d] px-4 py-2 text-sm font-semibold md:col-span-1 md:col-start-3 md:row-start-1 md:mt-0 md:justify-self-start md:bg-[#efefef]">
+              <Link href="/settings/profile" className="col-span-2 mt-2 grid min-h-9 place-items-center rounded-lg bg-[#262626] px-4 py-2 text-sm font-semibold md:col-span-1 md:col-start-3 md:row-start-1 md:mt-0 md:justify-self-start md:bg-[#262626]">
                 Редактировать профиль
               </Link>
             )}
             {user && user.id !== profile.id && (
               <div className="col-span-2 mt-2 flex items-center gap-2 md:col-span-1 md:col-start-3 md:row-start-1 md:mt-0 md:justify-self-start">
-                <button type="button" disabled={saving} onClick={handleFollow} className={`min-h-9 flex-1 rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-60 md:flex-none ${profile.isFollowing ? "bg-[#25282d] md:bg-[#efefef]" : "bg-[#4a5df9] text-white"}`}>
+                <button type="button" disabled={saving} onClick={handleFollow} className={`min-h-9 flex-1 rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-60 md:flex-none ${profile.isFollowing ? "bg-[#262626] md:bg-[#262626]" : "bg-[#4a5df9] text-white"}`}>
                   {profile.isFollowing ? "Подписки" : "Подписаться"}
                 </button>
                 <ProfileActions
@@ -164,7 +172,7 @@ function ProfileDetails({ username }: { username: string }) {
 function ProfileStat({ label, count }: { label: string; count: number }) {
   return (
     <div className="flex flex-col md:flex-row md:items-baseline md:gap-1">
-      <dt className="text-[11px] text-[#c4c8ce] min-[380px]:text-xs md:text-sm md:text-[#262626]">{label}</dt>
+      <dt className="text-[11px] text-[#c4c8ce] min-[380px]:text-xs md:text-sm md:text-[#f5f5f5]">{label}</dt>
       <dd className="order-first text-base font-semibold">{count.toLocaleString("ru-RU")}</dd>
     </div>
   )
@@ -207,7 +215,7 @@ function ProfileGrid({ path }: { path: string }) {
 
   return (
     <section aria-label="Публикации">
-      <div className="flex h-12 justify-center border-b border-[#25282d] md:border-t md:border-[#dbdbdb]">
+      <div className="flex h-12 justify-center border-b border-[#262626] md:border-t md:border-[#262626]">
         <span className="grid w-12 place-items-center border-b-2 border-current md:border-b-0">
           <Grid3X3 size={23} aria-hidden="true" />
         </span>
@@ -224,7 +232,7 @@ function ProfileGrid({ path }: { path: string }) {
         <ul className="grid grid-cols-3 gap-0.5 md:gap-1">
           {grid.data.map((el) => (
             <li key={el.id}>
-              <Link href={`/posts/${el.id}`} className="relative block aspect-[3/4] bg-[#25282d] md:aspect-square md:bg-[#efefef]">
+              <Link href={`/posts/${el.id}`} className="relative block aspect-[3/4] bg-[#262626] md:aspect-square md:bg-[#262626]">
                 <Image src={el.imageUrl} alt={el.caption ?? "Публикация"} fill unoptimized className="object-cover" />
               </Link>
             </li>

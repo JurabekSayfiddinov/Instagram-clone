@@ -23,7 +23,7 @@ export default function PostCard({
   const { author } = post;
 
   return (
-    <article className="mx-auto w-full max-w-xl overflow-hidden rounded-2xl bg-[#1a1d29] text-white ring-1 ring-slate-700">
+    <article className="mx-auto w-full max-w-xl overflow-hidden rounded-2xl bg-[#262626] text-white ring-1 ring-[#262626]">
       <header className="flex items-center gap-3 p-4">
         <Avatar author={author} />
 
@@ -36,7 +36,7 @@ export default function PostCard({
 
         <time
           dateTime={post.createdAt}
-          className="ml-auto text-sm text-slate-400"
+          className="ml-auto text-sm text-[#a8a8a8]"
         >
           {new Date(post.createdAt).toLocaleDateString("en-GB")}
         </time>
@@ -48,7 +48,7 @@ export default function PostCard({
         width={600}
         height={600}
         unoptimized
-        className="h-auto max-h-[80vh] w-full bg-slate-800 object-contain"
+        className="h-auto max-h-[80vh] w-full bg-[#262626] object-contain"
       />
 
       <div className="flex flex-col gap-4 p-4">
@@ -56,7 +56,7 @@ export default function PostCard({
           <LikeButton post={post} onChange={onChange} />
           <Link
             href={`/posts/${post.id}`}
-            className="rounded-full bg-slate-800 px-4 py-2 text-sm font-semibold transition hover:bg-slate-700"
+            className="rounded-full bg-[#262626] px-4 py-2 text-sm font-semibold transition hover:bg-[#363636]"
           >
             💬 Comments · {post.commentsCount}
           </Link>

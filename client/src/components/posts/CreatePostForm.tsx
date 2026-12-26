@@ -73,15 +73,15 @@ export default function CreatePostForm({ onCreated }: Props) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mx-auto flex w-full max-w-xl flex-col gap-5 rounded-2xl bg-[#1a1d29] p-5 text-white ring-1 ring-slate-700"
+      className="mx-auto flex w-full max-w-xl flex-col gap-5 rounded-2xl bg-[#262626] p-5 text-white ring-1 ring-[#262626]"
     >
       <h2 className="text-xl font-bold">New post</h2>
 
-      <label className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed border-slate-700 bg-[#11131b] p-6 text-center transition focus-within:border-violet-500 hover:border-violet-500">
-        <span className="font-semibold text-violet-400">
+      <label className="flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 border-dashed border-[#262626] bg-[#0c1014] p-6 text-center transition focus-within:border-[#a8a8a8] hover:border-[#a8a8a8]">
+        <span className="font-semibold text-[#85a1ff]">
           {image ? "Change photo" : "Choose a photo"}
         </span>
-        <span className="text-sm break-all text-slate-400">
+        <span className="text-sm break-all text-[#a8a8a8]">
           {image ? image.name : "JPEG, PNG or WEBP, up to 5 MiB"}
         </span>
         <input
@@ -100,7 +100,7 @@ export default function CreatePostForm({ onCreated }: Props) {
           width={600}
           height={600}
           unoptimized
-          className="h-auto max-h-96 w-full rounded-xl bg-slate-800 object-contain"
+          className="h-auto max-h-96 w-full rounded-xl bg-[#262626] object-contain"
         />
       )}
 
@@ -112,7 +112,7 @@ export default function CreatePostForm({ onCreated }: Props) {
           maxLength={1000}
           rows={3}
           disabled={isLoading}
-          className="rounded-xl border border-slate-700 bg-[#11131b] p-3 text-base font-normal outline-none focus:border-violet-500"
+          className="rounded-xl border border-[#262626] bg-[#0c1014] p-3 text-base font-normal outline-none focus:border-[#a8a8a8]"
         />
       </label>
 
@@ -128,7 +128,7 @@ export default function CreatePostForm({ onCreated }: Props) {
       <button
         type="submit"
         disabled={isLoading}
-        className="rounded-xl bg-violet-600 px-4 py-3 font-semibold text-white transition hover:bg-violet-500 disabled:opacity-50"
+        className="rounded-xl bg-[#4a5df9] px-4 py-3 font-semibold text-white transition hover:bg-[#3b4ee0] disabled:opacity-50"
       >
         {isLoading ? "Uploading..." : "Share"}
       </button>

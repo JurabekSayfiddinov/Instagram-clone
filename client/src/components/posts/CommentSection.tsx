@@ -100,17 +100,17 @@ export default function CommentSection({
   };
 
   return (
-    <section className="mx-auto flex w-full max-w-xl flex-col gap-4 rounded-2xl bg-[#1a1d29] p-4 text-white ring-1 ring-slate-700">
+    <section className="mx-auto flex w-full max-w-xl flex-col gap-4 rounded-2xl bg-[#262626] p-4 text-white ring-1 ring-[#262626]">
       <h2 className="text-lg font-bold">Comments</h2>
 
       <ul className="flex flex-col gap-4">
         {comments.map((comment) => (
           <li key={comment.id} className="flex gap-3">
             <Avatar author={comment.author} />
-            <div className="min-w-0 flex-1 rounded-xl bg-slate-800 px-4 py-3">
+            <div className="min-w-0 flex-1 rounded-xl bg-[#262626] px-4 py-3">
               <div className="flex flex-wrap gap-x-3 text-sm">
                 <span className="font-semibold">{comment.author.username}</span>
-                <time dateTime={comment.createdAt} className="text-slate-400">
+                <time dateTime={comment.createdAt} className="text-[#a8a8a8]">
                   {new Date(comment.createdAt).toLocaleDateString("en-GB")}
                 </time>
 
@@ -131,12 +131,12 @@ export default function CommentSection({
               </p>
               {comment.pendingApproval && (
                 <div className="mt-2 flex flex-wrap items-center gap-x-3 text-sm">
-                  <span className="text-slate-300">Pending approval</span>
+                  <span className="text-[#dbdbdb]">Pending approval</span>
                   <button
                     type="button"
                     disabled={isLoading}
                     onClick={() => handleApprove(comment.id)}
-                    className="min-h-9 font-semibold text-violet-300 hover:underline disabled:opacity-60"
+                    className="min-h-9 font-semibold text-[#85a1ff] hover:underline disabled:opacity-60"
                   >
                     Approve
                   </button>
@@ -155,9 +155,9 @@ export default function CommentSection({
         />
       )}
 
-      {isLoading && <p className="text-slate-400">Loading...</p>}
+      {isLoading && <p className="text-[#a8a8a8]">Loading...</p>}
       {!isLoading && !error && comments.length === 0 && (
-        <p className="text-slate-400">No comments yet</p>
+        <p className="text-[#a8a8a8]">No comments yet</p>
       )}
 
       {hasMore && (
@@ -165,7 +165,7 @@ export default function CommentSection({
           type="button"
           onClick={handleMore}
           disabled={isLoading}
-          className="rounded-xl px-4 py-2 font-semibold text-violet-400 transition hover:bg-violet-500/10 disabled:opacity-50"
+          className="rounded-xl px-4 py-2 font-semibold text-[#85a1ff] transition hover:bg-white/5 disabled:opacity-50"
         >
           Load more
         </button>
@@ -188,13 +188,13 @@ export default function CommentSection({
             onChange={(event) => setContent(event.target.value)}
             maxLength={500}
             rows={2}
-            className="rounded-xl border border-slate-700 bg-[#11131b] p-3 text-base font-normal outline-none focus:border-violet-500"
+            className="rounded-xl border border-[#262626] bg-[#0c1014] p-3 text-base font-normal outline-none focus:border-[#a8a8a8]"
           />
         </label>
         <button
           type="submit"
           disabled={isLoading || !content.trim()}
-          className="rounded-xl bg-violet-600 px-4 py-3 font-semibold text-white transition hover:bg-violet-500 disabled:opacity-50"
+          className="rounded-xl bg-[#4a5df9] px-4 py-3 font-semibold text-white transition hover:bg-[#3b4ee0] disabled:opacity-50"
         >
           Send
         </button>

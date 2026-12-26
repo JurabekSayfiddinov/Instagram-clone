@@ -18,11 +18,11 @@ export default function ProfileAvatar({ avatarUrl, hasActiveStory = false }: Pro
           />
         </>
       )}
-      <div className={`relative size-full overflow-hidden rounded-full bg-[#25282d] md:bg-[#efefef] ${hasActiveStory ? "ring-[3px] ring-[#0c0f14] md:ring-white" : ""}`}>
+      <div className={`relative size-full overflow-hidden rounded-full bg-[#262626] md:bg-[#262626] ${hasActiveStory ? "ring-[3px] ring-[#0c1014] md:ring-[#0c1014]" : ""}`}>
         {avatarUrl ? (
           <Image src={avatarUrl} alt="" width={150} height={150} unoptimized className="size-full object-cover" />
         ) : (
-          <span className="grid size-full place-items-center text-[#a8afb8]">
+          <span className="grid size-full place-items-center text-[#a8a8a8]">
             <UserRound size={40} aria-hidden="true" />
           </span>
         )}

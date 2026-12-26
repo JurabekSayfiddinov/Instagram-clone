@@ -39,7 +39,7 @@ export default function LikeButton({ post, onChange }: Props) {
         onClick={handleClick}
         disabled={isLoading}
         aria-pressed={post.likedByMe}
-        className="rounded-full bg-slate-800 px-4 py-2 text-sm font-semibold transition hover:bg-slate-700 disabled:opacity-50 aria-pressed:bg-rose-500/20 aria-pressed:text-rose-300"
+        className="rounded-full bg-[#262626] px-4 py-2 text-sm font-semibold transition hover:bg-[#363636] disabled:opacity-50 aria-pressed:bg-rose-500/20 aria-pressed:text-rose-300"
       >
         {post.likedByMe ? "❤️" : "🤍"} Like · {post.likesCount}
       </button>

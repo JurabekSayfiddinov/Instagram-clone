@@ -16,7 +16,7 @@ type FeedPage = {
   pagination: { page: number; limit: number; total: number; hasMore: boolean }
 }
 
-const navLink = "flex min-h-11 items-center justify-center gap-4 rounded-lg px-2 hover:bg-black/5 md:px-3 xl:justify-start"
+const navLink = "flex min-h-11 items-center justify-center gap-4 rounded-lg px-2 hover:bg-white/5 md:px-3 xl:justify-start"
 
 export default function Feed() {
   const { user } = useAuth()
@@ -27,9 +27,9 @@ export default function Feed() {
   const reload = () => setVersion((current) => current + 1)
 
   return (
-    <div className="min-h-dvh bg-[#0e1116] text-[#f5f5f5] md:bg-white md:text-[#0c1015]">
+    <div className="min-h-dvh bg-[#0c1014] text-[#f5f5f5] md:bg-[#0c1014] md:text-[#f5f5f5]">
       {/* Mobile header */}
-      <header className="grid h-14 grid-cols-[1fr_auto_1fr] items-center border-b border-[#26292e] px-4 md:hidden">
+      <header className="grid h-14 grid-cols-[1fr_auto_1fr] items-center border-b border-[#262626] px-4 md:hidden">
         <Link href="/" className={`${styles.wordmark} text-[24px]`}>Moments</Link>
         <div />
         <div className="flex items-center justify-end gap-1">
@@ -43,7 +43,7 @@ export default function Feed() {
       </header>
 
       {/* Desktop sidebar nav */}
-      <nav aria-label="Основная навигация" className="fixed inset-x-0 bottom-0 z-10 flex min-h-14 items-center justify-around border-t border-[#26292e] bg-[#0e1116] pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-[73px] md:flex-col md:items-stretch md:justify-start md:gap-2 md:border-t-0 md:border-r md:border-[#dbdbdb] md:bg-white md:px-3 md:pt-8 xl:w-[245px]">
+      <nav aria-label="Основная навигация" className="fixed inset-x-0 bottom-0 z-10 flex min-h-14 items-center justify-around border-t border-[#262626] bg-[#0c1014] pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-[73px] md:flex-col md:items-stretch md:justify-start md:gap-2 md:border-t-0 md:border-r md:border-[#262626] md:bg-[#0c1014] md:px-3 md:pt-8 xl:w-[245px]">
         <Link href="/" className={`${styles.wordmark} mb-5 hidden px-3 text-[23px] xl:block`}>Moments</Link>
         <Link href="/" aria-current="page" aria-label="Главная" className={navLink}>
           <House size={24} className="fill-current [&>path]:last:fill-none" /><span className="hidden font-semibold xl:inline">Home</span>
@@ -92,7 +92,7 @@ function AccountMenu({ mobile = false }: { mobile?: boolean }) {
       <summary aria-label="Меню аккаунта" className={`${navLink} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
           {mobile ? <Ellipsis size={26} /> : <Menu size={23} />}<span className="hidden xl:inline">More</span>
       </summary>
-      <div className={`absolute z-20 w-max rounded-xl border p-2 shadow-md ${mobile ? "top-12 right-0 border-[#26292e] bg-[#1a1d29]" : "bottom-full left-0 border-[#dbdbdb] bg-white"}`}>
+      <div className={`absolute z-20 w-max rounded-xl border p-2 shadow-md ${mobile ? "top-12 right-0 border-[#262626] bg-[#262626]" : "bottom-full left-0 border-[#262626] bg-[#262626]"}`}>
         <LogoutButton />
       </div>
     </details>
@@ -154,7 +154,7 @@ function FeedPosts({ viewerId, onReload }: { viewerId: string; onReload: () => v
       {feed && feed.data.length === 0 && (
         <div className="grid justify-items-center gap-4 px-4 py-16 text-center">
           <p>В ленте пока нет публикаций.</p>
-          <Link href="/search" className="font-semibold text-[#8da4ff] md:text-[#006dab]">Найти пользователей</Link>
+          <Link href="/search" className="font-semibold text-[#85a1ff] md:text-[#85a1ff]">Найти пользователей</Link>
         </div>
       )}
       {!!feed?.data.length && (
@@ -173,7 +173,7 @@ function FeedPosts({ viewerId, onReload }: { viewerId: string; onReload: () => v
       {error && <p role="alert" className="px-4 pt-5 text-center text-sm">{error}</p>}
       {(error || feed?.pagination.hasMore) && (
         <div className="p-4">
-          <button type="button" disabled={loadingMore} onClick={feed ? handleLoadMore : onReload} className="mx-auto block min-h-10 rounded-lg border border-[#32383d] px-4 text-sm font-semibold disabled:opacity-60 md:border-[#dbdbdb]">
+          <button type="button" disabled={loadingMore} onClick={feed ? handleLoadMore : onReload} className="mx-auto block min-h-10 rounded-lg border border-[#363636] px-4 text-sm font-semibold disabled:opacity-60 md:border-[#262626]">
             {loadingMore ? "Загрузка…" : error ? "Повторить" : "Загрузить ещё"}
           </button>
         </div>

@@ -20,20 +20,20 @@ export default function ProtectedLayout({
 
   if (status === "loading") {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#11131b]">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-slate-700 border-t-violet-500" />
+      <main className="flex min-h-screen items-center justify-center bg-[#0c1014]">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#262626] border-t-white" />
       </main>
     );
   }
 
   if (status === "error") {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#11131b] text-white">
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#0c1014] text-white">
         <p>Unable to verify your session.</p>
 
         <button
           onClick={() => void refreshUser()}
-          className="rounded-xl bg-violet-600 px-6 py-3"
+          className="rounded-xl bg-[#4a5df9] px-6 py-3"
         >
           Try again
         </button>

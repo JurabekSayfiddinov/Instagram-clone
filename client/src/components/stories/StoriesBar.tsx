@@ -10,7 +10,7 @@ import StoryCamera from "./StoryCamera";
 import type { StoryGroup } from "@/types/chat";
 
 const RING_NEW = "bg-gradient-to-tr from-[#f9ce34] via-[#ee2a7b] to-[#6228d7]";
-const RING_SEEN = "bg-[#363940] md:bg-[#dbdbdb]";
+const RING_SEEN = "bg-[#363940] md:bg-[#363636]";
 
 export default function StoriesBar() {
   const { user } = useAuth();
@@ -49,7 +49,7 @@ export default function StoriesBar() {
               aria-label={own ? "Ваш снимок" : "Новый снимок"}
               className={`grid size-[68px] place-items-center rounded-full p-[3px] ${own ? (own.hasUnviewed ? RING_NEW : RING_SEEN) : ""}`}
             >
-              <span className="grid size-full place-items-center overflow-hidden rounded-full bg-[#0e1116] p-[2px] md:bg-white [&>*]:size-full [&>*]:text-lg">
+              <span className="grid size-full place-items-center overflow-hidden rounded-full bg-[#0c1014] p-[2px] md:bg-[#0c1014] [&>*]:size-full [&>*]:text-lg">
                 <Avatar author={user} />
               </span>
             </button>
@@ -57,12 +57,12 @@ export default function StoriesBar() {
               type="button"
               onClick={() => setCameraOpen(true)}
               aria-label="Добавить снимок"
-              className="absolute -right-0.5 -bottom-0.5 grid size-6 place-items-center rounded-full bg-white text-black ring-[3px] ring-[#0e1116] md:bg-[#0095f6] md:text-white md:ring-white"
+              className="absolute -right-0.5 -bottom-0.5 grid size-6 place-items-center rounded-full bg-white text-black ring-[3px] ring-[#0c1014] md:bg-[#4a5df9] md:text-white md:ring-[#0c1014]"
             >
               <Plus size={15} strokeWidth={3} />
             </button>
           </div>
-          <span className="w-full truncate text-center text-xs text-[#a8a8a8] md:text-[#737373]">Ваш снимок</span>
+          <span className="w-full truncate text-center text-xs text-[#a8a8a8] md:text-[#a8a8a8]">Ваш снимок</span>
         </div>
 
         {others.map(({ g, i }) => (
@@ -73,7 +73,7 @@ export default function StoriesBar() {
             className="flex w-[72px] shrink-0 flex-col items-center gap-1"
           >
             <span className={`grid size-[68px] place-items-center rounded-full p-[3px] ${g.hasUnviewed ? RING_NEW : RING_SEEN}`}>
-              <span className="grid size-full place-items-center overflow-hidden rounded-full bg-[#0e1116] p-[2px] md:bg-white [&>*]:size-full [&>*]:text-lg">
+              <span className="grid size-full place-items-center overflow-hidden rounded-full bg-[#0c1014] p-[2px] md:bg-[#0c1014] [&>*]:size-full [&>*]:text-lg">
                 <Avatar author={g.user} />
               </span>
             </span>
