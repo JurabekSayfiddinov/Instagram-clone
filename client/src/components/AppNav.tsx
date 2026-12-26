@@ -141,10 +141,10 @@ export default function AppNav() {
       {/* Desktop / tablet sidebar */}
       <nav
         aria-label="Основная навигация"
-        className={`fixed inset-y-0 left-0 z-30 hidden w-[73px] flex-col gap-1 overflow-y-auto border-r border-[#262626] bg-[#0c1014] px-3 pt-8 pb-5 text-[#f5f5f5] [scrollbar-width:none] md:flex ${compact ? "" : "xl:w-[245px]"}`}
+        className={`group/nav fixed inset-y-0 left-0 z-40 hidden flex-col gap-0.5 overflow-x-hidden overflow-y-auto border-r border-[#262626] bg-[#0c1014] px-3 pt-7 pb-5 text-[#f5f5f5] transition-[width,box-shadow] duration-200 ease-out [scrollbar-width:none] hover:w-[245px] hover:shadow-[8px_0_32px_rgba(0,0,0,.6)] md:flex ${moreOpen ? "w-[245px] shadow-[8px_0_32px_rgba(0,0,0,.6)]" : "w-[73px]"}`}
       >
-        <Link href="/" aria-label="Moments" className={`${row} mb-5`}>
-          <Camera size={28} strokeWidth={1.9} />
+        <Link href="/" aria-label="Moments" className={`${row} mb-6`}>
+          <span className="grid w-[26px] shrink-0 place-items-center"><Camera size={28} strokeWidth={1.9} /></span>
           <span className={`${label} font-semibold`}>Moments</span>
         </Link>
 
@@ -163,14 +163,13 @@ export default function AppNav() {
           <span className={`size-[26px] shrink-0 overflow-hidden rounded-full [&>*]:size-[26px] [&>*]:text-[11px] ${pathname === profileHref ? "ring-2 ring-white" : ""}`}><Avatar author={user} /></span>
         </NavItem>
 
-        <p className={`${compact ? "hidden" : "hidden xl:block"} px-3 pt-5 pb-2 text-[15px] text-[#a8a8a8]`}>Создать новое</p>
-        <span className={`mx-3 my-3 h-px bg-[#262626] ${compact ? "" : "xl:hidden"}`} />
+        <p className="px-3 pt-6 pb-1 text-[15px] whitespace-nowrap text-[#a8a8a8] opacity-0 transition-opacity duration-150 group-hover/nav:opacity-100">Создать новое</p>
         <NavItem compact={compact} onClick={() => setCreateOpen(true)} text="Публикация" active={createOpen}><ImagePlay size={26} /></NavItem>
         <NavItem compact={compact} onClick={soon("Live")} text="Live"><Radio size={26} /></NavItem>
 
-        <div ref={moreRef} className="relative mt-auto">
+        <div ref={moreRef} className="relative mt-auto" data-more-open={moreOpen ? "" : undefined}>
           {moreOpen && (
-            <div className="absolute bottom-full left-0 mb-2 w-[266px] rounded-2xl bg-[#262626] p-2 shadow-2xl">
+            <div className="absolute bottom-full left-0 mb-2 w-[221px] rounded-2xl bg-[#262626] p-2 shadow-2xl">
               <Link href="/settings/profile" onClick={() => setMoreOpen(false)} className="flex h-12 items-center gap-3 rounded-lg px-4 hover:bg-[#363636]">
                 <Settings size={20} /> Настройки
               </Link>
@@ -195,6 +194,9 @@ export default function AppNav() {
         </nav>
       )}
 
+      {/* Desktop "Сообщения" pill, bottom-right (not on Direct pages) */}
+      {!pathname.startsWith("/direct") && <MessagesPill unread={unread} />}
+
       {createOpen && (
         <CreatePostModal
           onClose={() => setCreateOpen(false)}
@@ -211,19 +213,56 @@ export default function AppNav() {
   );
 }
 
-const labelClass = (compact: boolean) => `${compact ? "hidden" : "hidden xl:inline"} truncate text-[16px]`;
-const rowClass = (compact: boolean) =>
-  `flex h-12 w-full items-center gap-4 rounded-xl px-3 text-left transition-colors hover:bg-[#1a1e23] ${compact ? "justify-center xl:w-12 xl:justify-center" : "justify-center xl:justify-start"}`;
+// The sidebar is icon-only and opens over the page on hover, like Instagram.
+// `compact` is kept in the signatures so other files that pass it keep working.
+const labelClass = (_compact: boolean) =>
+  "whitespace-nowrap text-[16px] opacity-0 transition-opacity duration-150 group-hover/nav:opacity-100 group-has-[[data-more-open]]/nav:opacity-100";
+const rowClass = (_compact: boolean) =>
+  "flex h-[52px] w-full shrink-0 items-center gap-4 rounded-lg px-3 text-left transition-colors hover:bg-white/10";
 
 type ItemProps = { href?: string; onClick?: () => void; text: string; active?: boolean; compact: boolean; children: ReactNode };
 
 function NavItem({ href, onClick, text, active, compact, children }: ItemProps) {
-  const cls = `${rowClass(compact)} ${active ? "bg-[#25292e] font-bold" : ""}`;
-  const body = <>{children}<span className={labelClass(compact)}>{text}</span></>;
+  const cls = `${rowClass(compact)} ${active ? "font-bold" : ""}`;
+  const body = <><span className="grid w-[26px] shrink-0 place-items-center">{children}</span><span className={labelClass(compact)}>{text}</span></>;
   return href ? (
     <Link href={href} aria-label={text} aria-current={active ? "page" : undefined} title={text} className={cls}>{body}</Link>
   ) : (
     <button type="button" onClick={onClick} aria-label={text} title={text} className={cls}>{body}</button>
+  );
+}
+
+type ChatPreview = { id: string; participants: { id: string; username: string; fullName: string | null; avatarUrl: string | null }[] };
+
+function MessagesPill({ unread }: { unread: number }) {
+  const [people, setPeople] = useState<ChatPreview["participants"]>([]);
+
+  useEffect(() => {
+    let alive = true;
+    const load = () =>
+      api.get<{ data: { conversations: ChatPreview[] } }>("/chat")
+        .then(({ data }) => { if (alive) setPeople(data.data.conversations.map((c) => c.participants[0]).filter(Boolean).slice(0, 3)); })
+        .catch(() => {});
+    const first = setTimeout(load, 0);
+    const id = setInterval(load, 30000);
+    return () => { alive = false; clearTimeout(first); clearInterval(id); };
+  }, []);
+
+  return (
+    <Link
+      href="/direct"
+      className="fixed right-6 bottom-6 z-30 hidden h-14 items-center gap-3 rounded-full border border-[#262626] bg-[#1c2025] pr-3 pl-5 text-[#f5f5f5] shadow-[0_8px_24px_rgba(0,0,0,.5)] transition-colors hover:bg-[#25292e] md:flex"
+    >
+      <Badge count={unread}><DirectIcon size={24} /></Badge>
+      <span className="pr-4 text-[16px] font-bold">Сообщения</span>
+      {people.length > 0 && (
+        <span className="flex -space-x-2.5">
+          {people.map((p) => (
+            <span key={p.id} className="size-8 overflow-hidden rounded-full ring-2 ring-[#1c2025] [&>*]:size-8 [&>*]:text-[11px]"><Avatar author={p} /></span>
+          ))}
+        </span>
+      )}
+    </Link>
   );
 }
 
@@ -233,7 +272,7 @@ function Badge({ count, children }: { count: number; children: ReactNode }) {
     <span className="relative inline-grid place-items-center">
       {children}
       {count > 0 && (
-        <span className="absolute -top-2 -right-2.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#ff3040] px-1 text-[11px] leading-none font-bold text-white ring-2 ring-[#0c1014]">
+        <span className="absolute -right-2 -bottom-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#ff3040] px-1 text-[11px] leading-none font-bold text-white ring-2 ring-[#0c1014]">
           {count > 9 ? "9+" : count}
         </span>
       )}

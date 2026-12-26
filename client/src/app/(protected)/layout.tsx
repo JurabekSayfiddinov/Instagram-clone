@@ -4,7 +4,7 @@ import { useEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense } from "react";
 import { useAuth } from "../../context/AuthProvider";
-import AppNav, { isCompactPath } from "../../components/AppNav";
+import AppNav from "../../components/AppNav";
 
 export default function ProtectedLayout({
   children,
@@ -56,13 +56,12 @@ export default function ProtectedLayout({
 /** Shared sidebar + page area. Reads the URL, so it lives inside <Suspense>. */
 function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const compact = isCompactPath(pathname);
   const inDirect = pathname === "/direct" || pathname.startsWith("/direct/");
 
   return (
     <div className="min-h-dvh bg-[#0c1014] text-[#f5f5f5]">
       <AppNav />
-      <div className={`md:pl-[73px] ${compact ? "" : "xl:pl-[245px]"} ${inDirect ? "" : "pb-[calc(88px+env(safe-area-inset-bottom))] md:pb-0"}`}>
+      <div className={`md:pl-[73px] ${inDirect ? "" : "pb-[calc(88px+env(safe-area-inset-bottom))] md:pb-0"}`}>
         {children}
       </div>
     </div>
