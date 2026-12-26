@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from "react"
 import { isAxiosError } from "axios"
 import Link from "next/link"
 import { ArrowLeft, AtSign, Bell, Bookmark, Camera, ContactRound, Grid3X3, Menu, Plus, Repeat2, Settings, SquarePlay, UserRoundPlus } from "lucide-react"
-import { useParams, useSearchParams } from "next/navigation"
+import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { useAuth } from "@/context/AuthProvider"
 import { api } from "@/lib/api"
 import type { Author, Post } from "@/types/post"
@@ -63,11 +63,14 @@ function ProfileRoute() {
 
 function ProfileDetails({ username }: { username: string }) {
   const { user } = useAuth()
+  const router = useRouter()
   const searchParams = useSearchParams()
   const [profile, setProfile] = useState<Profile | null>(null)
   const [error, setError] = useState("")
   const [followError, setFollowError] = useState("")
   const [saving, setSaving] = useState(false)
+  const [openingChat, setOpeningChat] = useState(false)
+  const [chatError, setChatError] = useState("")
   const [shareLink, setShareLink] = useState("")
   const [shareMessage, setShareMessage] = useState("")
   const [loadAttempt, setLoadAttempt] = useState(0)
@@ -129,6 +132,19 @@ function ProfileDetails({ username }: { username: string }) {
       setFollowError("Не удалось обновить подписку.")
     } finally {
       setSaving(false)
+    }
+  }
+
+  async function handleMessage() {
+    if (!user || !profile || user.id === profile.id || profile.isBlocked || openingChat) return
+    setOpeningChat(true)
+    setChatError("")
+    try {
+      const { data } = await api.post<{ data: { conversation: { id: string } } }>("/chat", { userId: profile.id })
+      router.push(`/direct/${data.data.conversation.id}`)
+    } catch {
+      setChatError("Не удалось открыть чат. Попробуйте ещё раз.")
+      setOpeningChat(false)
     }
   }
 
@@ -231,7 +247,9 @@ function ProfileDetails({ username }: { username: string }) {
                 <button type="button" disabled={saving} onClick={handleFollow} className={`min-h-9 flex-1 rounded-lg px-2 py-2 text-sm font-semibold disabled:opacity-60 md:min-h-11 ${profile.isFollowing ? "bg-[#25292e]" : "bg-[#4a5df9] text-white"}`}>
                   {profile.isFollowing ? "Подписки" : "Подписаться"}
                 </button>
-                <button type="button" disabled className="min-h-9 flex-1 rounded-lg bg-[#25292e] px-2 text-sm font-semibold md:min-h-11">Сообщение</button>
+                <button type="button" disabled={openingChat} onClick={handleMessage} className="min-h-9 flex-1 rounded-lg bg-[#25292e] px-2 text-sm font-semibold disabled:opacity-60 md:min-h-11">
+                  {openingChat ? "Открываем чат…" : "Сообщение"}
+                </button>
                 <button type="button" aria-expanded={showSuggestions} aria-label="Похожие аккаунты" onClick={() => setShowSuggestions(!showSuggestions)} className="grid size-9 place-items-center rounded-lg bg-[#25292e] md:size-11"><UserRoundPlus size={21} /></button>
                 <ProfileActions
                   userId={profile.id}
@@ -243,6 +261,7 @@ function ProfileDetails({ username }: { username: string }) {
               </div>
             )}
             {followError && <p role="alert" className="col-span-full text-sm md:col-start-2">{followError}</p>}
+            {chatError && <p role="alert" className="col-span-full text-sm md:col-start-2">{chatError}</p>}
           </section>
           <ProfileHighlights key={profile.id} username={profile.username} owner={ownsProfile} />
           {showSuggestions && user && <div className="mx-auto mb-6 max-w-[680px] px-4"><Recommendations viewerId={user.id} /></div>}
