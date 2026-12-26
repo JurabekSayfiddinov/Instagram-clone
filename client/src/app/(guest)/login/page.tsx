@@ -108,7 +108,7 @@ router.replace("/");
             </div>
 
             <h1 className="text-3xl font-bold">
-              Moments
+              Instagram
             </h1>
           </div>
 

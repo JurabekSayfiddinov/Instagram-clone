@@ -8,6 +8,8 @@ export type Author = {
 export type Post = {
   id: string;
   imageUrl: string;
+  videoUrl?: string | null;
+  followingAuthor?: boolean;
   caption: string | null;
   createdAt: string;
   updatedAt: string;
@@ -15,6 +17,10 @@ export type Post = {
   likesCount: number;
   commentsCount: number;
   likedByMe: boolean;
+  savedByMe: boolean;
+  repostedByMe?: boolean;
+  repostsCount?: number;
+  taggedUsernames?: string[];
 };
 
 export type Comment = {

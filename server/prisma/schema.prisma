@@ -1,6 +1,7 @@
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
+  previewFeatures = ["relationJoins"]
 }
 
 datasource db {
@@ -21,17 +22,66 @@ model User {
 
   posts     Post[]
   likes     Like[]
+  savedPosts SavedPost[]
   comments  Comment[]
   followers Follow[]  @relation("Following")
   following Follow[]  @relation("Follower")
   restrictions        ProfileRestriction[] @relation("RestrictionOwner")
   restrictedBy        ProfileRestriction[] @relation("RestrictedAccount")
+  blocks              ProfileBlock[] @relation("BlockOwner")
+  blockedBy           ProfileBlock[] @relation("BlockedAccount")
+  reports             ProfileReport[] @relation("ReportAuthor")
+  reportedBy          ProfileReport[] @relation("ReportedAccount")
+  reposts             Repost[]
+  postTags            PostTag[]
+  moments             Moment[]
+  highlights          Highlight[]
+  sharesSent          PostShare[] @relation("SharesSent")
+  sharesReceived      PostShare[] @relation("SharesReceived")
+}
+
+model Moment {
+  id        String   @id @default(uuid())
+  userId    String
+  kind      String
+  mimeType  String
+  media     Bytes
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  highlights HighlightStory[]
+
+  @@index([expiresAt])
+  @@index([userId, createdAt])
+}
+
+model Highlight {
+  id        String @id @default(uuid())
+  userId    String
+  title     String
+  createdAt DateTime @default(now())
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stories   HighlightStory[]
+
+  @@index([userId, createdAt])
+}
+
+model HighlightStory {
+  highlightId String
+  momentId    String
+  highlight   Highlight @relation(fields: [highlightId], references: [id], onDelete: Cascade)
+  moment      Moment @relation(fields: [momentId], references: [id], onDelete: Cascade)
+
+  @@id([highlightId, momentId])
+  @@index([momentId])
 }
 
 model Post {
   id            String   @id @default(uuid())
   imageUrl      String
   imagePublicId String
+  videoUrl      String?
+  isReel        Boolean  @default(false)
   caption       String?
   userId        String
   createdAt     DateTime @default(now())
@@ -39,9 +89,27 @@ model Post {
 
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   likes    Like[]
+  savedBy  SavedPost[]
   comments Comment[]
+  reposts  Repost[]
+  tags     PostTag[]
+  shares   PostShare[]
 
   @@index([userId, createdAt])
+}
+
+model PostShare {
+  senderId    String
+  recipientId String
+  postId      String
+  createdAt   DateTime @default(now())
+  sender      User @relation("SharesSent", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient   User @relation("SharesReceived", fields: [recipientId], references: [id], onDelete: Cascade)
+  post        Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([senderId, recipientId, postId])
+  @@index([recipientId, createdAt])
+  @@index([postId])
 }
 
 model Like {
@@ -53,6 +121,19 @@ model Like {
   post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   @@id([userId, postId])
+}
+
+model SavedPost {
+  userId    String
+  postId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+  @@index([userId, createdAt, postId])
+  @@index([postId])
 }
 
 model Comment {
@@ -95,5 +176,50 @@ model ProfileRestriction {
 
 model MediaCleanup {
   publicId  String   @id
+  isVideo   Boolean  @default(false)
   createdAt DateTime @default(now())
+}
+
+model ProfileBlock {
+  ownerId   String
+  blockedId String
+  owner     User @relation("BlockOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  blocked   User @relation("BlockedAccount", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@id([ownerId, blockedId])
+  @@index([blockedId])
+}
+
+model ProfileReport {
+  reporterId String
+  reportedId String
+  reason     String
+  createdAt  DateTime @default(now())
+  reporter   User @relation("ReportAuthor", fields: [reporterId], references: [id], onDelete: Cascade)
+  reported   User @relation("ReportedAccount", fields: [reportedId], references: [id], onDelete: Cascade)
+
+  @@id([reporterId, reportedId])
+  @@index([reportedId])
+}
+
+model Repost {
+  userId    String
+  postId    String
+  createdAt DateTime @default(now())
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post      Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+  @@index([userId, createdAt, postId])
+  @@index([postId])
+}
+
+model PostTag {
+  postId String
+  userId String
+  post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([postId, userId])
+  @@index([userId])
 }

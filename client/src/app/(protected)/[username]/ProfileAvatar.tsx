@@ -18,7 +18,7 @@ export default function ProfileAvatar({ avatarUrl, hasActiveStory = false }: Pro
           />
         </>
       )}
-      <div className={`relative size-full overflow-hidden rounded-full bg-[#25282d] md:bg-[#efefef] ${hasActiveStory ? "ring-[3px] ring-[#0c0f14] md:ring-white" : ""}`}>
+      <div className={`relative size-full overflow-hidden rounded-full bg-[#25282d] ${hasActiveStory ? "ring-[3px] ring-[#0c1014]" : ""}`}>
         {avatarUrl ? (
           <Image src={avatarUrl} alt="" width={150} height={150} unoptimized className="size-full object-cover" />
         ) : (

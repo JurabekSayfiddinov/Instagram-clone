@@ -23,15 +23,40 @@ export * from './enums.js';
  */
 export type User = Prisma.UserModel
 /**
+ * Model Moment
+ * 
+ */
+export type Moment = Prisma.MomentModel
+/**
+ * Model Highlight
+ * 
+ */
+export type Highlight = Prisma.HighlightModel
+/**
+ * Model HighlightStory
+ * 
+ */
+export type HighlightStory = Prisma.HighlightStoryModel
+/**
  * Model Post
  * 
  */
 export type Post = Prisma.PostModel
 /**
+ * Model PostShare
+ * 
+ */
+export type PostShare = Prisma.PostShareModel
+/**
  * Model Like
  * 
  */
 export type Like = Prisma.LikeModel
+/**
+ * Model SavedPost
+ * 
+ */
+export type SavedPost = Prisma.SavedPostModel
 /**
  * Model Comment
  * 
@@ -44,7 +69,7 @@ export type Comment = Prisma.CommentModel
 export type Follow = Prisma.FollowModel
 /**
  * Model ProfileRestriction
- *
+ * 
  */
 export type ProfileRestriction = Prisma.ProfileRestrictionModel
 /**
@@ -52,3 +77,23 @@ export type ProfileRestriction = Prisma.ProfileRestrictionModel
  * 
  */
 export type MediaCleanup = Prisma.MediaCleanupModel
+/**
+ * Model ProfileBlock
+ * 
+ */
+export type ProfileBlock = Prisma.ProfileBlockModel
+/**
+ * Model ProfileReport
+ * 
+ */
+export type ProfileReport = Prisma.ProfileReportModel
+/**
+ * Model Repost
+ * 
+ */
+export type Repost = Prisma.RepostModel
+/**
+ * Model PostTag
+ * 
+ */
+export type PostTag = Prisma.PostTagModel

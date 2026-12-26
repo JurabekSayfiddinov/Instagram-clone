@@ -1,9 +1,11 @@
 import { prisma } from "../config/prisma.js";
 import type { Prisma } from "../generated/prisma/client.js";
 import { AppError } from "../utils/app-error.js";
+import { unblockedBy } from "./profile-social.service.js";
 import { removeMedia, uploadMedia } from "./media.service.js";
 
 export const visibleCommentWhere = (viewerId: string): Prisma.CommentWhereInput => ({
+  user: unblockedBy(viewerId),
   OR: [
     { pendingApproval: false },
     { userId: viewerId },
@@ -15,15 +17,20 @@ export const getPostSelect = (userId: string) => {
   return {
     id: true,
     imageUrl: true,
+    videoUrl: true,
+    isReel: true,
     caption: true,
     createdAt: true,
     updatedAt: true,
     user: {
-      select: { id: true, username: true, fullName: true, avatarUrl: true },
+      select: { id: true, username: true, fullName: true, avatarUrl: true, followers: { where: { followerId: userId }, select: { followerId: true } } },
     },
     likes: { where: { userId }, select: { userId: true } },
+    reposts: { where: { userId }, select: { userId: true } },
+    tags: { where: { user: unblockedBy(userId) }, select: { user: { select: { username: true } } }, orderBy: { user: { username: "asc" } } },
+    savedBy: { where: { userId }, select: { userId: true } },
     _count: {
-      select: { likes: true, comments: { where: visibleCommentWhere(userId) } },
+      select: { likes: true, reposts: { where: { user: unblockedBy(userId) } }, comments: { where: visibleCommentWhere(userId) } },
     },
   } satisfies Prisma.PostSelect;
 };
@@ -33,16 +40,24 @@ type PostData = Prisma.PostGetPayload<{
 }>;
 
 export const formatPost = (post: PostData) => {
+  const { followers, ...author } = post.user;
   return {
     id: post.id,
     imageUrl: post.imageUrl,
+    videoUrl: post.videoUrl,
+    isReel: post.isReel,
     caption: post.caption,
     createdAt: post.createdAt,
     updatedAt: post.updatedAt,
-    author: post.user,
+    author,
+    followingAuthor: followers.length > 0,
     likesCount: post._count.likes,
     commentsCount: post._count.comments,
     likedByMe: post.likes.length > 0,
+    repostedByMe: post.reposts.length > 0,
+    repostsCount: post._count.reposts,
+    taggedUsernames: post.tags.map(({ user }) => user.username),
+    savedByMe: post.savedBy.length > 0,
   };
 };
 
@@ -63,23 +78,25 @@ const getOwnPost = async (postId: string, userId: string) => {
 export const createPost = async (
   userId: string,
   image: Buffer,
-  caption?: string
+  caption?: string,
+  isVideo = false,
+  isReel = isVideo,
 ) => {
-  const media = await uploadMedia(image);
+  const media = await uploadMedia(image, isReel ? "instagram-clone/reels" : undefined, isVideo);
 
   try {
     const post = await prisma.post.create({
-      data: { ...media, caption: caption || null, userId },
+      data: { ...media, isReel, caption: caption || null, userId },
       select: getPostSelect(userId),
     });
 
     return formatPost(post);
   } catch (error) {
-    const isRemoved = await removeMedia(media.imagePublicId);
+    const isRemoved = await removeMedia(media.imagePublicId, isVideo);
 
     if (!isRemoved) {
       await prisma.mediaCleanup.create({
-        data: { publicId: media.imagePublicId },
+        data: { publicId: media.imagePublicId, isVideo },
       });
     }
 
@@ -89,7 +106,7 @@ export const createPost = async (
 
 export const getPost = async (postId: string, userId: string) => {
   const post = await prisma.post.findUnique({
-    where: { id: postId },
+    where: { id: postId, user: unblockedBy(userId) },
     select: getPostSelect(userId),
   });
 
@@ -99,6 +116,14 @@ export const getPost = async (postId: string, userId: string) => {
 
   return formatPost(post);
 };
+
+export async function requireVisiblePost(postId: string, userId: string) {
+  const post = await prisma.post.findUnique({
+    where: { id: postId, user: unblockedBy(userId) },
+    select: { id: true },
+  });
+  if (!post) throw new AppError(404, "Post not found");
+}
 
 export const updatePost = async (
   postId: string,
@@ -119,15 +144,44 @@ export const updatePost = async (
 export const deletePost = async (postId: string, userId: string) => {
   const post = await getOwnPost(postId, userId);
   const publicId = post.imagePublicId;
+  const isVideo = Boolean(post.videoUrl);
 
   await prisma.$transaction([
-    prisma.mediaCleanup.create({ data: { publicId } }),
+    prisma.mediaCleanup.create({ data: { publicId, isVideo } }),
     prisma.post.delete({ where: { id: postId } }),
   ]);
 
-  const isRemoved = await removeMedia(publicId);
+  const isRemoved = await removeMedia(publicId, isVideo);
 
   if (isRemoved) {
     await prisma.mediaCleanup.delete({ where: { publicId } });
   }
 };
+
+export async function setRepost(postId: string, userId: string, reposted: boolean) {
+  await requireVisiblePost(postId, userId);
+  if (reposted) {
+    await prisma.repost.createMany({ data: [{ userId, postId }], skipDuplicates: true });
+  } else {
+    await prisma.repost.deleteMany({ where: { userId, postId } });
+  }
+  return getPost(postId, userId);
+}
+
+export async function replaceTags(postId: string, userId: string, usernames: string[]) {
+  await getOwnPost(postId, userId);
+  const users = await prisma.user.findMany({
+    where: { username: { in: usernames }, ...unblockedBy(userId) },
+    select: { id: true },
+  });
+  if (users.length !== usernames.length) throw new AppError(400, "One or more accounts are unavailable");
+
+  return prisma.$transaction(async (transaction) => {
+    const where = { id: postId, userId };
+    await transaction.post.update({ where, data: { updatedAt: new Date() }, select: { id: true } });
+    await transaction.postTag.deleteMany({ where: { postId } });
+    await transaction.postTag.createMany({ data: users.map((user) => ({ postId, userId: user.id })) });
+    const post = await transaction.post.findUniqueOrThrow({ where, select: getPostSelect(userId) });
+    return formatPost(post);
+  });
+}

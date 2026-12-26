@@ -11,9 +11,10 @@ interface ProfileActionsProps {
   username: string
   joinedMonth?: string | null
   isRestricted?: boolean
+  onBlock: () => void
 }
 
-const actionClass = "min-h-[50px] w-full rounded-lg px-4 text-left text-[17px] hover:bg-white/5 md:rounded-none md:border-b md:border-black/10 md:text-center md:text-sm md:hover:bg-black/5"
+const actionClass = "min-h-[50px] w-full rounded-lg px-4 text-left text-[17px] enabled:hover:bg-white/5 md:rounded-none md:border-b md:border-white/10 md:text-center md:text-sm"
 const joinedMonthFormat = new Intl.DateTimeFormat("ru-RU", {
   month: "long",
   year: "numeric",
@@ -23,10 +24,12 @@ const titles = {
   menu: "Действия профиля",
   account: "Об аккаунте",
   qr: "QR-код",
+  block: "Заблокировать аккаунт",
+  report: "Пожаловаться на аккаунт",
   restriction: "Установить ограничения",
 }
 
-export default function ProfileActions({ userId, username, joinedMonth, isRestricted }: ProfileActionsProps) {
+export default function ProfileActions({ userId, username, joinedMonth, isRestricted, onBlock }: ProfileActionsProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const accountButton = useRef<HTMLButtonElement>(null)
   const qrButton = useRef<HTMLButtonElement>(null)
@@ -34,6 +37,8 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
   const selectedAction = useRef<"account" | "qr" | "restriction" | null>(null)
   const backButton = useRef<HTMLButtonElement>(null)
   const [view, setView] = useState<keyof typeof titles>("menu")
+  const [reason, setReason] = useState("")
+  const [feedback, setFeedback] = useState("")
   const [qrImage, setQrImage] = useState("")
   const [link, setLink] = useState("")
   const [copied, setCopied] = useState(false)
@@ -66,6 +71,8 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
     setLink("")
     setCopied(false)
     setCopyError(false)
+    setFeedback("")
+    setReason("")
     dialog.current?.showModal()
   }
 
@@ -96,6 +103,27 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
       setView("menu")
     } catch {
       setRestrictionError("Не удалось изменить ограничение. Попробуйте ещё раз.")
+    } finally {
+      setSavingRestriction(false)
+    }
+  }
+
+  async function submitSocialAction() {
+    setSavingRestriction(true)
+    setFeedback("")
+    try {
+      const path = "/users/" + encodeURIComponent(userId)
+      if (view === "block") {
+        await api.put(path + "/block")
+        dialog.current?.close()
+        onBlock()
+      } else {
+        await api.post(path + "/reports", { reason: reason.trim() })
+        setView("menu")
+        setFeedback("Жалоба отправлена.")
+      }
+    } catch {
+      setFeedback("Не удалось выполнить действие. Попробуйте ещё раз.")
     } finally {
       setSavingRestriction(false)
     }
@@ -137,7 +165,7 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
         aria-label="Действия профиля"
         aria-haspopup="dialog"
         onClick={handleOpen}
-        className="absolute top-2 right-2 grid size-10 place-items-center rounded-lg hover:bg-white/5 md:static md:shrink-0 md:hover:bg-black/5"
+        className="absolute top-2 right-2 grid size-10 place-items-center rounded-lg hover:bg-white/5 md:static md:shrink-0"
       >
         <Ellipsis size={24} aria-hidden="true" className="rotate-90 md:rotate-0" />
       </button>
@@ -147,7 +175,7 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
         onCancel={(event) => {
           if (savingRestriction) event.preventDefault()
         }}
-        className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-full max-w-none overflow-auto rounded-t-[28px] bg-[#191e21] text-[#f5f5f5] backdrop:bg-black/60 md:inset-0 md:m-auto md:max-w-[400px] md:rounded-xl md:bg-white md:text-black"
+        className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-full max-w-none overflow-auto rounded-t-[28px] bg-[#191e21] text-[#f5f5f5] backdrop:bg-black/60 md:inset-0 md:m-auto md:max-w-[400px] md:rounded-xl"
       >
         <button
           type="button"
@@ -160,7 +188,7 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
         </button>
         {view !== "menu" ? (
           <div className="pb-6 md:pb-4">
-            <header className="relative grid min-h-14 place-items-center border-b border-white/10 px-14 md:border-black/10">
+            <header className="relative grid min-h-14 place-items-center border-b border-white/10 px-14">
               <button
                 ref={backButton}
                 type="button"
@@ -176,11 +204,11 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
             {view === "account" && joinedMonth && (
               <dl className="space-y-4 px-7 py-4 text-sm">
                 <div>
-                  <dt className="text-[#a8afb8] md:text-[#65676b]">Имя пользователя</dt>
+                  <dt className="text-[#a8afb8]">Имя пользователя</dt>
                   <dd className="break-words font-semibold">{username}</dd>
                 </div>
                 <div>
-                  <dt className="text-[#a8afb8] md:text-[#65676b]">Дата регистрации</dt>
+                  <dt className="text-[#a8afb8]">Дата регистрации</dt>
                   <dd className="font-semibold">
                     <time dateTime={joinedMonth}>
                       {joinedMonthFormat.format(new Date(`${joinedMonth}-01T00:00:00.000Z`))}
@@ -197,10 +225,19 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
                   width={240}
                   height={240}
                   unoptimized
-                  className="h-auto max-w-full rounded-lg [image-rendering:pixelated]"
+                  className="h-auto max-w-full rounded-lg bg-white [image-rendering:pixelated]"
                 />
                 <p className="max-w-full break-words text-sm font-semibold">{username}</p>
               </div>
+            )}
+            {(view === "report" || view === "block") && (
+              <form className="space-y-3 px-7 pt-4 text-sm" onSubmit={(event) => { event.preventDefault(); void submitSocialAction() }}>
+                {view === "report" ? (
+                  <label className="grid gap-2">Причина жалобы<textarea value={reason} onChange={(event) => setReason(event.target.value)} required maxLength={500} rows={3} className="rounded-lg border border-white/25 p-2" /></label>
+                ) : <p>Вы перестанете видеть публикации друг друга. Взаимные подписки будут удалены.</p>}
+                {feedback && <p role="alert">{feedback}</p>}
+                <button type="submit" disabled={savingRestriction || (view === "report" && !reason.trim())} className="min-h-10 w-full rounded-lg bg-rose-700 px-3 py-2 font-semibold disabled:opacity-50">{view === "report" ? "Отправить жалобу" : "Заблокировать"}</button>
+              </form>
             )}
             {view === "restriction" && (
               <div className="space-y-3 px-7 pt-4 text-sm">
@@ -237,6 +274,8 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
                 {restrictionTitle}
               </button>
             )}
+            <button type="button" className={actionClass} onClick={() => { setFeedback(""); setView("block") }}>Заблокировать</button>
+            <button type="button" className={`${actionClass} text-[#f36c82]`} onClick={() => { setFeedback(""); setView("report") }}>Пожаловаться</button>
             {joinedMonth && (
               <button
                 ref={accountButton}
@@ -250,6 +289,7 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
                 Об аккаунте
               </button>
             )}
+            <button type="button" disabled className={actionClass}>Скрыть мою историю</button>
             <button type="button" className={actionClass} onClick={handleCopy}>
               Скопировать URL профиля
             </button>
@@ -272,11 +312,12 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
               </div>
             )}
             {copyError && <p role="alert" className="px-4 pb-2 text-sm">Не удалось скопировать ссылку. Скопируйте её из поля.</p>}
+            {feedback && <p role="status" className="px-4 py-2 text-sm">{feedback}</p>}
             {copied && <p role="status" className="px-4 py-2 text-sm">Ссылка скопирована.</p>}
           </div>
         )}
         <form method="dialog" className="hidden md:block">
-          <button disabled={savingRestriction} className="min-h-[50px] w-full text-sm hover:bg-black/5">Отмена</button>
+          <button disabled={savingRestriction} className="min-h-[50px] w-full text-sm hover:bg-white/5">Отмена</button>
         </form>
       </dialog>
     </>

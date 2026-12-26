@@ -52,12 +52,21 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   User: 'User',
+  Moment: 'Moment',
+  Highlight: 'Highlight',
+  HighlightStory: 'HighlightStory',
   Post: 'Post',
+  PostShare: 'PostShare',
   Like: 'Like',
+  SavedPost: 'SavedPost',
   Comment: 'Comment',
   Follow: 'Follow',
   ProfileRestriction: 'ProfileRestriction',
-  MediaCleanup: 'MediaCleanup'
+  MediaCleanup: 'MediaCleanup',
+  ProfileBlock: 'ProfileBlock',
+  ProfileReport: 'ProfileReport',
+  Repost: 'Repost',
+  PostTag: 'PostTag'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -92,10 +101,51 @@ export const UserScalarFieldEnum = {
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
 
+export const RelationLoadStrategy = {
+  query: 'query',
+  join: 'join'
+} as const
+
+export type RelationLoadStrategy = (typeof RelationLoadStrategy)[keyof typeof RelationLoadStrategy]
+
+
+export const MomentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  kind: 'kind',
+  mimeType: 'mimeType',
+  media: 'media',
+  createdAt: 'createdAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type MomentScalarFieldEnum = (typeof MomentScalarFieldEnum)[keyof typeof MomentScalarFieldEnum]
+
+
+export const HighlightScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  createdAt: 'createdAt'
+} as const
+
+export type HighlightScalarFieldEnum = (typeof HighlightScalarFieldEnum)[keyof typeof HighlightScalarFieldEnum]
+
+
+export const HighlightStoryScalarFieldEnum = {
+  highlightId: 'highlightId',
+  momentId: 'momentId'
+} as const
+
+export type HighlightStoryScalarFieldEnum = (typeof HighlightStoryScalarFieldEnum)[keyof typeof HighlightStoryScalarFieldEnum]
+
+
 export const PostScalarFieldEnum = {
   id: 'id',
   imageUrl: 'imageUrl',
   imagePublicId: 'imagePublicId',
+  videoUrl: 'videoUrl',
+  isReel: 'isReel',
   caption: 'caption',
   userId: 'userId',
   createdAt: 'createdAt',
@@ -105,6 +155,16 @@ export const PostScalarFieldEnum = {
 export type PostScalarFieldEnum = (typeof PostScalarFieldEnum)[keyof typeof PostScalarFieldEnum]
 
 
+export const PostShareScalarFieldEnum = {
+  senderId: 'senderId',
+  recipientId: 'recipientId',
+  postId: 'postId',
+  createdAt: 'createdAt'
+} as const
+
+export type PostShareScalarFieldEnum = (typeof PostShareScalarFieldEnum)[keyof typeof PostShareScalarFieldEnum]
+
+
 export const LikeScalarFieldEnum = {
   userId: 'userId',
   postId: 'postId',
@@ -112,6 +172,15 @@ export const LikeScalarFieldEnum = {
 } as const
 
 export type LikeScalarFieldEnum = (typeof LikeScalarFieldEnum)[keyof typeof LikeScalarFieldEnum]
+
+
+export const SavedPostScalarFieldEnum = {
+  userId: 'userId',
+  postId: 'postId',
+  createdAt: 'createdAt'
+} as const
+
+export type SavedPostScalarFieldEnum = (typeof SavedPostScalarFieldEnum)[keyof typeof SavedPostScalarFieldEnum]
 
 
 export const CommentScalarFieldEnum = {
@@ -146,10 +215,46 @@ export type ProfileRestrictionScalarFieldEnum = (typeof ProfileRestrictionScalar
 
 export const MediaCleanupScalarFieldEnum = {
   publicId: 'publicId',
+  isVideo: 'isVideo',
   createdAt: 'createdAt'
 } as const
 
 export type MediaCleanupScalarFieldEnum = (typeof MediaCleanupScalarFieldEnum)[keyof typeof MediaCleanupScalarFieldEnum]
+
+
+export const ProfileBlockScalarFieldEnum = {
+  ownerId: 'ownerId',
+  blockedId: 'blockedId'
+} as const
+
+export type ProfileBlockScalarFieldEnum = (typeof ProfileBlockScalarFieldEnum)[keyof typeof ProfileBlockScalarFieldEnum]
+
+
+export const ProfileReportScalarFieldEnum = {
+  reporterId: 'reporterId',
+  reportedId: 'reportedId',
+  reason: 'reason',
+  createdAt: 'createdAt'
+} as const
+
+export type ProfileReportScalarFieldEnum = (typeof ProfileReportScalarFieldEnum)[keyof typeof ProfileReportScalarFieldEnum]
+
+
+export const RepostScalarFieldEnum = {
+  userId: 'userId',
+  postId: 'postId',
+  createdAt: 'createdAt'
+} as const
+
+export type RepostScalarFieldEnum = (typeof RepostScalarFieldEnum)[keyof typeof RepostScalarFieldEnum]
+
+
+export const PostTagScalarFieldEnum = {
+  postId: 'postId',
+  userId: 'userId'
+} as const
+
+export type PostTagScalarFieldEnum = (typeof PostTagScalarFieldEnum)[keyof typeof PostTagScalarFieldEnum]
 
 
 export const SortOrder = {

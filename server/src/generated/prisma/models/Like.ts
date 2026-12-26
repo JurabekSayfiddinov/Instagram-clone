@@ -549,7 +549,7 @@ export type $LikePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
 export type LikeGetPayload<S extends boolean | null | undefined | LikeDefaultArgs> = runtime.Types.Result.GetResult<Prisma.$LikePayload, S>
 
 export type LikeCountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> =
-  Omit<LikeFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+  Omit<LikeFindManyArgs, 'select' | 'include' | 'distinct' | 'omit' | 'relationLoadStrategy'> & {
     select?: LikeCountAggregateInputType | true
   }
 
@@ -994,6 +994,7 @@ export type LikeFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Filter, which Like to fetch.
    */
   where: Prisma.LikeWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1016,6 +1017,7 @@ export type LikeFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extensions.I
    * Filter, which Like to fetch.
    */
   where: Prisma.LikeWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1068,6 +1070,7 @@ export type LikeFindFirstArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    * Filter by unique combinations of Likes.
    */
   distinct?: Prisma.LikeScalarFieldEnum | Prisma.LikeScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1120,6 +1123,7 @@ export type LikeFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extensions.In
    * Filter by unique combinations of Likes.
    */
   distinct?: Prisma.LikeScalarFieldEnum | Prisma.LikeScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1172,6 +1176,7 @@ export type LikeFindManyArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * Filter by unique combinations of Likes.
    */
   distinct?: Prisma.LikeScalarFieldEnum | Prisma.LikeScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1194,6 +1199,7 @@ export type LikeCreateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
    * The data needed to create a Like.
    */
   data: Prisma.XOR<Prisma.LikeCreateInput, Prisma.LikeUncheckedCreateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1254,6 +1260,7 @@ export type LikeUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
    * Choose, which Like to update.
    */
   where: Prisma.LikeWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1332,6 +1339,7 @@ export type LikeUpsertArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
    * In case the Like was found with the provided `where` argument, update it with this data.
    */
   update: Prisma.XOR<Prisma.LikeUpdateInput, Prisma.LikeUncheckedUpdateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1354,6 +1362,7 @@ export type LikeDeleteArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
    * Filter which Like to delete.
    */
   where: Prisma.LikeWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**

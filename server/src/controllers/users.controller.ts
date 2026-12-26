@@ -1,5 +1,7 @@
+import { reportProfile, setBlocked } from "../services/profile-social.service.js"
+import { AppError } from "../utils/app-error.js"
 import type { Request, Response, NextFunction } from "express"
-import { searchUsers, followUser, unfollowUser, getUserProfile, getProfilePosts, updateOwnProfile, getMutualFollowers, setRestriction } from "../services/users.service.js"
+import { searchUsers, followUser, unfollowUser, getUserProfile, getProfilePosts, updateOwnProfile, getMutualFollowers, setRestriction, listRecommendations, getConnections } from "../services/users.service.js"
 import { searchUsersSchema, updateOwnProfileSchema } from "../validators/users.validator.js"
 import { sendErrors } from "../validators/post.validator.js"
 
@@ -23,7 +25,7 @@ export async function getUsersSearch(
       return
     }
 
-    const users = await searchUsers(result.data.q, result.data.limit)
+    const users = await searchUsers(result.data.q, result.data.limit, req.userId!)
     res.status(200).json({ data: users })
   } catch (error) {
     next(error)
@@ -50,10 +52,29 @@ export async function listProfilePosts(
 ) {
   try {
     const { page, limit } = res.locals.pagination
-    const result = await getProfilePosts(req.params.username, req.userId!, page, limit)
+    const result = await getProfilePosts(req.params.username, req.userId!, page, limit, typeof req.query.media === "string" ? req.query.media : undefined)
     res.status(200).json(result)
   } catch (error) {
     next(error)
+  }
+}
+
+export async function getRecommendations(req: Request, res: Response, next: NextFunction) {
+  try {
+    res.json({ data: await listRecommendations(req.userId!, 8) })
+  } catch (error) {
+    next(error)
+  }
+}
+
+export function listConnections(direction: "followers" | "following") {
+  return async (req: Request<{ username: string }>, res: Response, next: NextFunction) => {
+    try {
+      const { page, limit } = res.locals.pagination
+      res.json(await getConnections(req.params.username, direction, req.userId!, page, limit))
+    } catch (error) {
+      next(error)
+    }
   }
 }
 
@@ -133,4 +154,21 @@ export async function changeRestriction(
   } catch (error) {
     next(error)
   }
+}
+
+export async function changeBlock(req: Request<{ id: string }>, res: Response, next: NextFunction) {
+  try {
+    const blocked = req.method === "PUT"
+    await setBlocked(req.userId!, req.params.id, blocked)
+    res.json({ data: { blocked } })
+  } catch (error) { next(error) }
+}
+
+export async function createProfileReport(req: Request<{ id: string }>, res: Response, next: NextFunction) {
+  try {
+    const reason = typeof req.body?.reason === "string" ? req.body.reason.trim() : ""
+    if (!reason || reason.length > 500) throw new AppError(400, "Provide a reason of up to 500 characters")
+    await reportProfile(req.userId!, req.params.id, reason)
+    res.status(204).end()
+  } catch (error) { next(error) }
 }
