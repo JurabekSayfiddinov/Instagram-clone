@@ -148,7 +148,7 @@ export function VoiceBubble({ src, duration, mine, id }: { src: string; duration
   const shown = playing || progress > 0 ? progress * total : total;
 
   return (
-    <div className={`flex w-[230px] items-center gap-2.5 rounded-[22px] px-3 py-2 ${mine ? "bg-[#4a5df9] text-white" : "bg-[#25292e]"}`}>
+    <div className={`flex w-[230px] items-center gap-2.5 rounded-[22px] px-3 py-2 ${mine ? "bg-[#4a5df9] text-white" : "bg-surface"}`}>
       <audio
         ref={audio}
         data-voice

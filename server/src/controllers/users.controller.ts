@@ -38,7 +38,7 @@ export async function getProfile(
   next: NextFunction
 ) {
   try {
-    const user = await getUserProfile(req.params.username, req.userId!)
+    const user = await getUserProfile(req.params.username, req.userId!, req.query.view !== "summary")
     res.status(200).json({ data: user })
   } catch (error) {
     next(error)

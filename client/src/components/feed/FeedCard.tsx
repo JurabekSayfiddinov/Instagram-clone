@@ -78,7 +78,7 @@ export default function FeedCard({ post, viewerId, active, onChange, onDelete }:
   }
 
   return (
-    <article className="relative border-b border-[#26292e] pb-3">
+    <article className="relative border-b border-stroke pb-3">
       <header className={`flex min-h-14 items-center gap-2 px-3 text-white ${videoPost ? "absolute inset-x-0 top-0 z-1 rounded-t-xl bg-linear-to-b from-black/75 to-transparent" : ""}`}>
         <Link href={authorHref} className={`${styles.accountAvatar} shrink-0 [&>*]:size-9 [&>*]:text-xs md:[&>*]:size-10`} aria-label={post.author.username}>
           <Avatar author={post.author} />
@@ -89,13 +89,13 @@ export default function FeedCard({ post, viewerId, active, onChange, onDelete }:
             <time dateTime={post.createdAt} className="shrink-0 text-xs text-white/85">· {formatPostAge(post.createdAt)}</time>
           </div>
         </div>
-        {!ownsPost && <button type="button" disabled={followingPending} onClick={() => void handleFollow()} className="shrink-0 rounded-lg border border-white/90 px-3 py-1.5 text-xs font-semibold md:border-transparent md:bg-[#25292e]">{post.followingAuthor ? "Подписки" : "Подписаться"}</button>}
+        {!ownsPost && <button type="button" disabled={followingPending} onClick={() => void handleFollow()} className="shrink-0 rounded-lg border border-white/90 px-3 py-1.5 text-xs font-semibold md:border-transparent md:bg-surface">{post.followingAuthor ? "Подписки" : "Подписаться"}</button>}
         <details className="relative ml-auto shrink-0">
           <summary aria-label="Post options" className="grid size-10 cursor-pointer list-none place-items-center [&::-webkit-details-marker]:hidden">
             <span aria-hidden="true" className="grid w-5 gap-1.5 md:hidden"><span className="h-0.5 rounded bg-current" /><span className="h-0.5 w-3 rounded bg-current" /></span>
             <Ellipsis size={23} className="hidden md:block" />
           </summary>
-          <div className="absolute top-full right-0 grid w-48 gap-1 rounded-lg border border-[#303239] bg-[#212328] p-2 text-sm shadow-md">
+          <div className="absolute top-full right-0 grid w-48 gap-1 rounded-lg border border-[#303239] bg-panel p-2 text-sm shadow-md">
             <Link href={postHref} className="rounded px-2 py-2 hover:bg-current/5">Open post</Link>
             <SharePost href={postHref} postId={post.id} label="Поделиться публикацией" menu />
             {ownsPost && (
@@ -133,7 +133,7 @@ export default function FeedCard({ post, viewerId, active, onChange, onDelete }:
           </p>
         )}
         {post.commentsCount > 0 && (
-          <Link href={postHref} className="mt-1.5 block text-sm text-[#a8a8a8] hover:underline">
+          <Link href={postHref} className="mt-1.5 block text-sm text-muted hover:underline">
             View all {post.commentsCount.toLocaleString("en-US")} comments
           </Link>
         )}
@@ -144,10 +144,10 @@ export default function FeedCard({ post, viewerId, active, onChange, onDelete }:
             maxLength={500}
             value={content}
             onChange={(event) => setContent(event.target.value)}
-            className="min-h-9 min-w-0 flex-1 text-sm outline-offset-2 placeholder:text-[#a8a8a8]"
+            className="min-h-9 min-w-0 flex-1 text-sm outline-offset-2 placeholder:text-muted"
           />
           {content.trim() && (
-            <button type="submit" disabled={saving} className="min-h-9 cursor-pointer text-sm font-semibold text-[#8da4ff] disabled:opacity-50">
+            <button type="submit" disabled={saving} className="min-h-9 cursor-pointer text-sm font-semibold text-accent disabled:opacity-50">
               {saving ? "Posting…" : "Post"}
             </button>
           )}

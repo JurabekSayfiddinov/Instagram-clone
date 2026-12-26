@@ -33,12 +33,12 @@ export default function PostCard({
   const authorHref = `/${encodeURIComponent(author.username)}`;
   return (
     <>
-      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-white/10 bg-[#0c1014] px-3 md:hidden">
+      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-white/10 bg-background px-3 md:hidden">
         <Link href="/" aria-label="Назад" className="grid size-10 place-items-center"><ArrowLeft size={24} /></Link>
         <span className="font-semibold">Публикация</span>
         <Link href="/posts/new" aria-label="Создать публикацию" className="grid size-10 place-items-center"><Plus size={22} /></Link>
       </header>
-      <article className="mx-auto grid w-full max-w-[1160px] bg-[#0c1014] md:max-h-[calc(100dvh-6rem)] md:min-h-[480px] md:grid-cols-[minmax(0,1.4fr)_minmax(280px,1fr)] md:grid-rows-[auto_minmax(0,1fr)] md:overflow-hidden md:rounded-lg md:border md:border-white/10">
+      <article className="mx-auto grid w-full max-w-[1160px] bg-background md:max-h-[calc(100dvh-6rem)] md:min-h-[480px] md:grid-cols-[minmax(0,1.4fr)_minmax(280px,1fr)] md:grid-rows-[auto_minmax(0,1fr)] md:overflow-hidden md:rounded-lg md:border md:border-white/10">
         <div className="flex min-h-0 items-center justify-center bg-black md:row-span-2">
           {post.videoUrl ? <PostVideo src={post.videoUrl} poster={post.imageUrl} className="block max-h-[68dvh] w-full object-contain md:h-full md:max-h-[calc(100dvh-6rem)]" /> : <Image
             src={post.imageUrl}
@@ -55,7 +55,7 @@ export default function PostCard({
           <Link href={authorHref} className="min-w-0 truncate text-sm font-semibold hover:underline">{author.username}</Link>
           <details className="relative ml-auto shrink-0">
             <summary aria-label="Действия с публикацией" className="grid size-10 cursor-pointer list-none place-items-center [&::-webkit-details-marker]:hidden"><Ellipsis size={23} /></summary>
-            <div className="absolute top-full right-0 z-10 grid w-48 gap-2 rounded-xl border border-white/10 bg-[#212328] p-2 text-sm">
+            <div className="absolute top-full right-0 z-10 grid w-48 gap-2 rounded-xl border border-white/10 bg-panel p-2 text-sm">
               <SharePost href={"/posts/" + post.id} postId={post.id} label="Поделиться публикацией" menu />
               {author.id === currentUserId && (
                 <PostActions
@@ -87,7 +87,7 @@ export default function PostCard({
               </div>
               {!!post.taggedUsernames?.length && <ul aria-label="Отмеченные пользователи" className="flex flex-wrap gap-2 text-sm">{post.taggedUsernames.map((username) => <li key={username}><Link href={"/" + encodeURIComponent(username)} className="hover:underline">@{username}</Link></li>)}</ul>}
               <p className="text-sm font-semibold">Отметки «Нравится» · {post.likesCount.toLocaleString("ru-RU")}</p>
-              <time dateTime={post.createdAt} className="text-xs text-[#a8afb8]">{new Date(post.createdAt).toLocaleDateString("ru-RU")}</time>
+              <time dateTime={post.createdAt} className="text-xs text-muted">{new Date(post.createdAt).toLocaleDateString("ru-RU")}</time>
             </>
           )}
         />

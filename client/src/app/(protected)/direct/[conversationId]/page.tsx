@@ -104,14 +104,14 @@ export default function ChatPage() {
   return (
     <div className="flex h-dvh min-h-0 flex-col">
       {/* Header */}
-      <header className="flex h-[75px] shrink-0 items-center gap-3 border-b border-[#25292e] px-3 md:px-4">
+      <header className="flex h-[75px] shrink-0 items-center gap-3 border-b border-surface px-3 md:px-4">
         <Link href="/direct" aria-label="Назад" className="grid size-10 place-items-center md:hidden"><ArrowLeft size={26} /></Link>
         {other && (
           <Link href={`/${encodeURIComponent(other.username)}`} className="flex min-w-0 items-center gap-3">
             <span className="size-11 shrink-0 overflow-hidden rounded-full [&>*]:size-11"><Avatar author={other} /></span>
             <span className="min-w-0">
               <span className="block truncate font-semibold">{other.fullName || other.username}</span>
-              <span className="block truncate text-xs text-[#a8a8a8]">{other.username}</span>
+              <span className="block truncate text-xs text-muted">{other.username}</span>
             </span>
           </Link>
         )}
@@ -128,14 +128,14 @@ export default function ChatPage() {
           <div className="flex flex-col items-center gap-1 pt-4 pb-10 text-center">
             <span className="size-24 overflow-hidden rounded-full [&>*]:size-24 [&>*]:text-3xl"><Avatar author={other} /></span>
             <p className="mt-3 text-xl font-semibold">{other.fullName || other.username}</p>
-            <p className="text-sm text-[#a8a8a8]">{other.username} · Moments</p>
-            <Link href={`/${encodeURIComponent(other.username)}`} className="mt-4 rounded-lg bg-[#25292e] px-4 py-2 text-sm font-semibold hover:bg-[#363636]">
+            <p className="text-sm text-muted">{other.username} · Moments</p>
+            <Link href={`/${encodeURIComponent(other.username)}`} className="mt-4 rounded-lg bg-surface px-4 py-2 text-sm font-semibold hover:bg-[#363636]">
               Смотреть профиль
             </Link>
           </div>
         )}
 
-        {loading && <p className="text-center text-sm text-[#a8a8a8]">Загрузка...</p>}
+        {loading && <p className="text-center text-sm text-muted">Загрузка...</p>}
 
         <div className="flex flex-col gap-0.5">
           {messages.map((msg, i) => {
@@ -152,7 +152,7 @@ export default function ChatPage() {
             return (
               <div key={msg.id}>
                 {showTime && (
-                  <p className="py-3 text-center text-xs font-semibold text-[#a8a8a8]">
+                  <p className="py-3 text-center text-xs font-semibold text-muted">
                     {new Date(msg.createdAt).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
                   </p>
                 )}
@@ -168,18 +168,18 @@ export default function ChatPage() {
                     <button
                       type="button"
                       onClick={() => call(callInfo.startsWith("Видео") || callInfo.includes("видео"))}
-                      className="flex items-center gap-3 rounded-[22px] bg-[#25292e] px-4 py-2.5 text-left hover:bg-[#2f3338]"
+                      className="flex items-center gap-3 rounded-[22px] bg-surface px-4 py-2.5 text-left hover:bg-[#2f3338]"
                     >
                       <span className={`grid size-9 place-items-center rounded-full ${/Пропущ|отклон/.test(callInfo) ? "bg-[#ed4956]/20 text-[#ed4956]" : "bg-white/10"}`}>
                         {/Пропущ|отклон/.test(callInfo) ? <PhoneMissed size={18} /> : callInfo.includes("идео") ? <Video size={18} /> : <PhoneIncoming size={18} />}
                       </span>
                       <span>
                         <span className="block text-[15px] font-semibold">{callInfo.split(" · ")[0]}</span>
-                        <span className="block text-xs text-[#a8a8a8]">{callInfo.split(" · ")[1] ?? "Нажмите, чтобы перезвонить"}</span>
+                        <span className="block text-xs text-muted">{callInfo.split(" · ")[1] ?? "Нажмите, чтобы перезвонить"}</span>
                       </span>
                     </button>
                   ) : sharedPost ? (
-                    <Link href={sharedPost} className="w-[220px] overflow-hidden rounded-2xl bg-[#25292e]">
+                    <Link href={sharedPost} className="w-[220px] overflow-hidden rounded-2xl bg-surface">
                       {msg.imageUrl && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={msg.imageUrl} alt="" className="aspect-square w-full object-cover" />
@@ -189,7 +189,7 @@ export default function ChatPage() {
                   ) : emojiOnly ? (
                     <span className="px-1 text-5xl leading-tight">{msg.content}</span>
                   ) : (
-                    <div className={`max-w-[75%] rounded-[22px] px-3.5 py-2 text-[15px] leading-5 break-words md:max-w-[60%] ${mine ? "bg-[#4a5df9] text-white" : "bg-[#25292e]"}`}>
+                    <div className={`max-w-[75%] rounded-[22px] px-3.5 py-2 text-[15px] leading-5 break-words md:max-w-[60%] ${mine ? "bg-[#4a5df9] text-white" : "bg-surface"}`}>
                       {msg.imageUrl && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={msg.imageUrl} alt="" className="mb-1 max-h-72 rounded-2xl object-cover" />
@@ -225,7 +225,7 @@ export default function ChatPage() {
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Напишите сообщение..."
-            className="min-w-0 flex-1 bg-transparent py-2.5 text-[15px] outline-none placeholder:text-[#a8a8a8]"
+            className="min-w-0 flex-1 bg-transparent py-2.5 text-[15px] outline-none placeholder:text-muted"
           />
           {text.trim() ? (
             <button type="submit" disabled={sending} className="shrink-0 font-semibold text-[#4a5df9] hover:text-white disabled:opacity-50">

@@ -128,7 +128,7 @@ export default function CommentSection({
               <div className="min-w-0 flex-1 pt-1 text-sm">
                 <div className="flex flex-wrap gap-x-3 text-sm">
                   <Link href={`/${encodeURIComponent(comment.author.username)}`} className="font-semibold hover:underline">{comment.author.username}</Link>
-                  <time dateTime={comment.createdAt} className="text-[#a8afb8]">
+                  <time dateTime={comment.createdAt} className="text-muted">
                     {new Date(comment.createdAt).toLocaleDateString("ru-RU")}
                   </time>
 
@@ -209,12 +209,12 @@ export default function CommentSection({
           value={content}
           onChange={(event) => setContent(event.target.value)}
           maxLength={500}
-          className="min-h-10 min-w-0 flex-1 rounded-full border border-white/15 px-3 text-sm outline-offset-2 placeholder:text-[#a8afb8]"
+          className="min-h-10 min-w-0 flex-1 rounded-full border border-white/15 px-3 text-sm outline-offset-2 placeholder:text-muted"
         />
         <button
           type="submit"
           disabled={isLoading || !content.trim()}
-          className="min-h-9 text-sm font-semibold text-[#8da4ff] disabled:opacity-50"
+          className="min-h-9 text-sm font-semibold text-accent disabled:opacity-50"
         >
           Опубликовать
         </button>

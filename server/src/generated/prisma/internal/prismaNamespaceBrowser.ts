@@ -52,6 +52,10 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   User: 'User',
+  UserPreference: 'UserPreference',
+  LiveBroadcast: 'LiveBroadcast',
+  LiveViewer: 'LiveViewer',
+  LiveComment: 'LiveComment',
   Moment: 'Moment',
   Highlight: 'Highlight',
   HighlightStory: 'HighlightStory',
@@ -113,6 +117,48 @@ export const RelationLoadStrategy = {
 } as const
 
 export type RelationLoadStrategy = (typeof RelationLoadStrategy)[keyof typeof RelationLoadStrategy]
+
+
+export const UserPreferenceScalarFieldEnum = {
+  userId: 'userId',
+  theme: 'theme',
+  locale: 'locale'
+} as const
+
+export type UserPreferenceScalarFieldEnum = (typeof UserPreferenceScalarFieldEnum)[keyof typeof UserPreferenceScalarFieldEnum]
+
+
+export const LiveBroadcastScalarFieldEnum = {
+  id: 'id',
+  hostId: 'hostId',
+  expiresAt: 'expiresAt'
+} as const
+
+export type LiveBroadcastScalarFieldEnum = (typeof LiveBroadcastScalarFieldEnum)[keyof typeof LiveBroadcastScalarFieldEnum]
+
+
+export const LiveViewerScalarFieldEnum = {
+  id: 'id',
+  broadcastId: 'broadcastId',
+  userId: 'userId',
+  offer: 'offer',
+  answer: 'answer',
+  connected: 'connected',
+  expiresAt: 'expiresAt'
+} as const
+
+export type LiveViewerScalarFieldEnum = (typeof LiveViewerScalarFieldEnum)[keyof typeof LiveViewerScalarFieldEnum]
+
+
+export const LiveCommentScalarFieldEnum = {
+  id: 'id',
+  broadcastId: 'broadcastId',
+  authorId: 'authorId',
+  text: 'text',
+  createdAt: 'createdAt'
+} as const
+
+export type LiveCommentScalarFieldEnum = (typeof LiveCommentScalarFieldEnum)[keyof typeof LiveCommentScalarFieldEnum]
 
 
 export const MomentScalarFieldEnum = {

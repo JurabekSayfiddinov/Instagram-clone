@@ -20,7 +20,7 @@ export default function Avatar({ author }: Props) {
   }
 
   return (
-    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#363636] font-semibold text-[#f5f5f5] uppercase">
+    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#363636] font-semibold text-foreground uppercase">
       {author.username[0]}
     </span>
   );

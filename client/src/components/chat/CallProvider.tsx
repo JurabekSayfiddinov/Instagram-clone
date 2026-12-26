@@ -290,7 +290,7 @@ function IncomingCall({ call, onAccept, onDecline }: { call: Incoming; onAccept:
         <BigAvatar peer={call.caller} size={52} />
         <div className="min-w-0 flex-1">
           <p className="truncate font-semibold">{call.caller.fullName || call.caller.username}</p>
-          <p className="text-sm text-[#a8a8a8]">{call.video ? "Входящий видеозвонок…" : "Входящий аудиозвонок…"}</p>
+          <p className="text-sm text-muted">{call.video ? "Входящий видеозвонок…" : "Входящий аудиозвонок…"}</p>
         </div>
         <button onClick={onDecline} aria-label="Отклонить" className="grid size-12 place-items-center rounded-full bg-[#ed4956] hover:brightness-110">
           <PhoneOff size={22} />

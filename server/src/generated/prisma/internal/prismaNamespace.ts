@@ -398,6 +398,10 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   User: 'User',
+  UserPreference: 'UserPreference',
+  LiveBroadcast: 'LiveBroadcast',
+  LiveViewer: 'LiveViewer',
+  LiveComment: 'LiveComment',
   Moment: 'Moment',
   Highlight: 'Highlight',
   HighlightStory: 'HighlightStory',
@@ -434,7 +438,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "moment" | "highlight" | "highlightStory" | "post" | "postShare" | "like" | "savedPost" | "comment" | "follow" | "profileRestriction" | "mediaCleanup" | "profileBlock" | "profileReport" | "repost" | "postTag" | "story" | "storyView" | "conversation" | "conversationParticipant" | "message" | "note"
+    modelProps: "user" | "userPreference" | "liveBroadcast" | "liveViewer" | "liveComment" | "moment" | "highlight" | "highlightStory" | "post" | "postShare" | "like" | "savedPost" | "comment" | "follow" | "profileRestriction" | "mediaCleanup" | "profileBlock" | "profileReport" | "repost" | "postTag" | "story" | "storyView" | "conversation" | "conversationParticipant" | "message" | "note"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -509,6 +513,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.UserCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UserCountAggregateOutputType> | number
+        }
+      }
+    }
+    UserPreference: {
+      payload: Prisma.$UserPreferencePayload<ExtArgs>
+      fields: Prisma.UserPreferenceFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.UserPreferenceFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPreferencePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.UserPreferenceFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPreferencePayload>
+        }
+        findFirst: {
+          args: Prisma.UserPreferenceFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPreferencePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.UserPreferenceFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPreferencePayload>
+        }
+        findMany: {
+          args: Prisma.UserPreferenceFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPreferencePayload>[]
+        }
+        create: {
+          args: Prisma.UserPreferenceCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPreferencePayload>
+        }
+        createMany: {
+          args: Prisma.UserPreferenceCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.UserPreferenceCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPreferencePayload>[]
+        }
+        delete: {
+          args: Prisma.UserPreferenceDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPreferencePayload>
+        }
+        update: {
+          args: Prisma.UserPreferenceUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPreferencePayload>
+        }
+        deleteMany: {
+          args: Prisma.UserPreferenceDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.UserPreferenceUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.UserPreferenceUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPreferencePayload>[]
+        }
+        upsert: {
+          args: Prisma.UserPreferenceUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$UserPreferencePayload>
+        }
+        aggregate: {
+          args: Prisma.UserPreferenceAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateUserPreference>
+        }
+        groupBy: {
+          args: Prisma.UserPreferenceGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserPreferenceGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.UserPreferenceCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.UserPreferenceCountAggregateOutputType> | number
+        }
+      }
+    }
+    LiveBroadcast: {
+      payload: Prisma.$LiveBroadcastPayload<ExtArgs>
+      fields: Prisma.LiveBroadcastFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LiveBroadcastFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveBroadcastPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LiveBroadcastFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveBroadcastPayload>
+        }
+        findFirst: {
+          args: Prisma.LiveBroadcastFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveBroadcastPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LiveBroadcastFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveBroadcastPayload>
+        }
+        findMany: {
+          args: Prisma.LiveBroadcastFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveBroadcastPayload>[]
+        }
+        create: {
+          args: Prisma.LiveBroadcastCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveBroadcastPayload>
+        }
+        createMany: {
+          args: Prisma.LiveBroadcastCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LiveBroadcastCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveBroadcastPayload>[]
+        }
+        delete: {
+          args: Prisma.LiveBroadcastDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveBroadcastPayload>
+        }
+        update: {
+          args: Prisma.LiveBroadcastUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveBroadcastPayload>
+        }
+        deleteMany: {
+          args: Prisma.LiveBroadcastDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LiveBroadcastUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LiveBroadcastUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveBroadcastPayload>[]
+        }
+        upsert: {
+          args: Prisma.LiveBroadcastUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveBroadcastPayload>
+        }
+        aggregate: {
+          args: Prisma.LiveBroadcastAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLiveBroadcast>
+        }
+        groupBy: {
+          args: Prisma.LiveBroadcastGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LiveBroadcastGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LiveBroadcastCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LiveBroadcastCountAggregateOutputType> | number
+        }
+      }
+    }
+    LiveViewer: {
+      payload: Prisma.$LiveViewerPayload<ExtArgs>
+      fields: Prisma.LiveViewerFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LiveViewerFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveViewerPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LiveViewerFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveViewerPayload>
+        }
+        findFirst: {
+          args: Prisma.LiveViewerFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveViewerPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LiveViewerFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveViewerPayload>
+        }
+        findMany: {
+          args: Prisma.LiveViewerFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveViewerPayload>[]
+        }
+        create: {
+          args: Prisma.LiveViewerCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveViewerPayload>
+        }
+        createMany: {
+          args: Prisma.LiveViewerCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LiveViewerCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveViewerPayload>[]
+        }
+        delete: {
+          args: Prisma.LiveViewerDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveViewerPayload>
+        }
+        update: {
+          args: Prisma.LiveViewerUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveViewerPayload>
+        }
+        deleteMany: {
+          args: Prisma.LiveViewerDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LiveViewerUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LiveViewerUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveViewerPayload>[]
+        }
+        upsert: {
+          args: Prisma.LiveViewerUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveViewerPayload>
+        }
+        aggregate: {
+          args: Prisma.LiveViewerAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLiveViewer>
+        }
+        groupBy: {
+          args: Prisma.LiveViewerGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LiveViewerGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LiveViewerCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LiveViewerCountAggregateOutputType> | number
+        }
+      }
+    }
+    LiveComment: {
+      payload: Prisma.$LiveCommentPayload<ExtArgs>
+      fields: Prisma.LiveCommentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LiveCommentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveCommentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LiveCommentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveCommentPayload>
+        }
+        findFirst: {
+          args: Prisma.LiveCommentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveCommentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LiveCommentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveCommentPayload>
+        }
+        findMany: {
+          args: Prisma.LiveCommentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveCommentPayload>[]
+        }
+        create: {
+          args: Prisma.LiveCommentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveCommentPayload>
+        }
+        createMany: {
+          args: Prisma.LiveCommentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LiveCommentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveCommentPayload>[]
+        }
+        delete: {
+          args: Prisma.LiveCommentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveCommentPayload>
+        }
+        update: {
+          args: Prisma.LiveCommentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveCommentPayload>
+        }
+        deleteMany: {
+          args: Prisma.LiveCommentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LiveCommentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LiveCommentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveCommentPayload>[]
+        }
+        upsert: {
+          args: Prisma.LiveCommentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LiveCommentPayload>
+        }
+        aggregate: {
+          args: Prisma.LiveCommentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLiveComment>
+        }
+        groupBy: {
+          args: Prisma.LiveCommentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LiveCommentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LiveCommentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LiveCommentCountAggregateOutputType> | number
         }
       }
     }
@@ -2129,6 +2429,48 @@ export const RelationLoadStrategy = {
 export type RelationLoadStrategy = (typeof RelationLoadStrategy)[keyof typeof RelationLoadStrategy]
 
 
+export const UserPreferenceScalarFieldEnum = {
+  userId: 'userId',
+  theme: 'theme',
+  locale: 'locale'
+} as const
+
+export type UserPreferenceScalarFieldEnum = (typeof UserPreferenceScalarFieldEnum)[keyof typeof UserPreferenceScalarFieldEnum]
+
+
+export const LiveBroadcastScalarFieldEnum = {
+  id: 'id',
+  hostId: 'hostId',
+  expiresAt: 'expiresAt'
+} as const
+
+export type LiveBroadcastScalarFieldEnum = (typeof LiveBroadcastScalarFieldEnum)[keyof typeof LiveBroadcastScalarFieldEnum]
+
+
+export const LiveViewerScalarFieldEnum = {
+  id: 'id',
+  broadcastId: 'broadcastId',
+  userId: 'userId',
+  offer: 'offer',
+  answer: 'answer',
+  connected: 'connected',
+  expiresAt: 'expiresAt'
+} as const
+
+export type LiveViewerScalarFieldEnum = (typeof LiveViewerScalarFieldEnum)[keyof typeof LiveViewerScalarFieldEnum]
+
+
+export const LiveCommentScalarFieldEnum = {
+  id: 'id',
+  broadcastId: 'broadcastId',
+  authorId: 'authorId',
+  text: 'text',
+  createdAt: 'createdAt'
+} as const
+
+export type LiveCommentScalarFieldEnum = (typeof LiveCommentScalarFieldEnum)[keyof typeof LiveCommentScalarFieldEnum]
+
+
 export const MomentScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -2403,6 +2745,13 @@ export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
 
 
 /**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
  * Reference to a field of type 'Bytes'
  */
 export type BytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes'>
@@ -2413,13 +2762,6 @@ export type BytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, '
  * Reference to a field of type 'Bytes[]'
  */
 export type ListBytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes[]'>
-    
-
-
-/**
- * Reference to a field of type 'Boolean'
- */
-export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 
@@ -2602,6 +2944,10 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
+  userPreference?: Prisma.UserPreferenceOmit
+  liveBroadcast?: Prisma.LiveBroadcastOmit
+  liveViewer?: Prisma.LiveViewerOmit
+  liveComment?: Prisma.LiveCommentOmit
   moment?: Prisma.MomentOmit
   highlight?: Prisma.HighlightOmit
   highlightStory?: Prisma.HighlightStoryOmit

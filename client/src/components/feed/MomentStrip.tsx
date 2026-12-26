@@ -57,7 +57,7 @@ export default function MomentStrip({ viewerId }: { viewerId: string }) {
             <li key={id} className="shrink-0">
               <button type="button" onClick={() => open(moments)} aria-label={(kind === "story" ? "История " : "Моментальный снимок ") + user.username} className="grid w-19 justify-items-center gap-1 text-xs">
                 <span className={`grid size-16 place-items-center rounded-full p-0.5 md:size-[76px] ${kind === "story" ? "bg-linear-to-tr from-amber-400 via-rose-500 to-fuchsia-600" : "bg-indigo-500"}`}>
-                  <span className="block rounded-full border-2 border-[#0c1014] [&>*]:size-[54px] md:[&>*]:size-[66px]"><Avatar author={user} /></span>
+                  <span className="block rounded-full border-2 border-background [&>*]:size-[54px] md:[&>*]:size-[66px]"><Avatar author={user} /></span>
                 </span>
                 <span className="w-full truncate">{user.username}</span>
               </button>

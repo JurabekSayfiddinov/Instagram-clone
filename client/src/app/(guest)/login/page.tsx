@@ -61,11 +61,11 @@ router.replace("/");
   const inputClass =
     "w-full rounded-xl border border-[#262626] " +
     "bg-black/60 px-5 py-4 text-white " +
-    "placeholder:text-[#a8a8a8] outline-none " +
-    "focus:border-[#a8a8a8] transition";
+    "placeholder:text-muted outline-none " +
+    "focus:border-muted transition";
 
   return (
-    <main className="min-h-screen bg-[#0c1014] text-white lg:grid lg:grid-cols-[45%_55%]">
+    <main className="min-h-screen bg-background text-foreground lg:grid lg:grid-cols-[45%_55%]">
 
       {/* Left section */}
       <section
@@ -116,7 +116,7 @@ router.replace("/");
             Welcome back
           </h2>
 
-          <p className="text-sm text-[#a8a8a8]">
+          <p className="text-sm text-muted">
             Log in to your account.
           </p>
 
@@ -158,7 +158,7 @@ router.replace("/");
                     ? "Hide password"
                     : "Show password"
                 }
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#a8a8a8] transition hover:text-white"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-muted transition hover:text-white"
               >
                 {showPassword ? (
                   <EyeOff size={20} />
@@ -194,7 +194,7 @@ router.replace("/");
 
             <Link
               href="/register"
-              className="block w-full rounded-xl border border-[#a8a8a8] py-4 text-center font-medium text-[#85a1ff] transition hover:bg-white/5"
+              className="block w-full rounded-xl border border-muted py-4 text-center font-medium text-[#85a1ff] transition hover:bg-white/5"
             >
               Create new account
             </Link>

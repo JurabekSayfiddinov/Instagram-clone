@@ -58,10 +58,10 @@ export default function Recommendations({ onFollow, viewerId }: { onFollow?: () 
               <span className="shrink-0"><Avatar author={person} /></span>
               <span className="min-w-0 text-sm">
                 <span className="block truncate font-semibold">{person.username}</span>
-                {person.fullName && <span className="block truncate text-xs text-[#a8a8a8]">{person.fullName}</span>}
+                {person.fullName && <span className="block truncate text-xs text-muted">{person.fullName}</span>}
               </span>
             </Link>
-            <button type="button" disabled={Boolean(pending)} onClick={() => void handleFollow(person.id)} className="shrink-0 text-xs font-semibold text-[#8da4ff] disabled:opacity-60">
+            <button type="button" disabled={Boolean(pending)} onClick={() => void handleFollow(person.id)} className="shrink-0 text-xs font-semibold text-accent disabled:opacity-60">
               {pending === person.id ? "…" : following.includes(person.id) ? "Отписаться" : "Подписаться"}
             </button>
           </li>

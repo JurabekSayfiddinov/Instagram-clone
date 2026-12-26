@@ -175,7 +175,7 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
         onCancel={(event) => {
           if (savingRestriction) event.preventDefault()
         }}
-        className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-full max-w-none overflow-auto rounded-t-[28px] bg-[#191e21] text-[#f5f5f5] backdrop:bg-black/60 md:inset-0 md:m-auto md:max-w-[400px] md:rounded-xl"
+        className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-full max-w-none overflow-auto rounded-t-[28px] bg-panel text-foreground backdrop:bg-black/60 md:inset-0 md:m-auto md:max-w-[400px] md:rounded-xl"
       >
         <button
           type="button"
@@ -184,7 +184,7 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
           disabled={savingRestriction}
           className="grid h-8 w-full place-items-center md:hidden"
         >
-          <span aria-hidden="true" className="h-[3px] w-9 rounded-full bg-[#a8afb8]" />
+          <span aria-hidden="true" className="h-[3px] w-9 rounded-full bg-muted" />
         </button>
         {view !== "menu" ? (
           <div className="pb-6 md:pb-4">
@@ -204,11 +204,11 @@ export default function ProfileActions({ userId, username, joinedMonth, isRestri
             {view === "account" && joinedMonth && (
               <dl className="space-y-4 px-7 py-4 text-sm">
                 <div>
-                  <dt className="text-[#a8afb8]">Имя пользователя</dt>
+                  <dt className="text-muted">Имя пользователя</dt>
                   <dd className="break-words font-semibold">{username}</dd>
                 </div>
                 <div>
-                  <dt className="text-[#a8afb8]">Дата регистрации</dt>
+                  <dt className="text-muted">Дата регистрации</dt>
                   <dd className="font-semibold">
                     <time dateTime={joinedMonth}>
                       {joinedMonthFormat.format(new Date(`${joinedMonth}-01T00:00:00.000Z`))}

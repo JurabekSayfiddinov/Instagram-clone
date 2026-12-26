@@ -50,7 +50,7 @@ export default function StoryArchive({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <div className="fixed inset-0 z-[60] flex flex-col bg-[#0c1014] text-white">
+    <div className="fixed inset-0 z-[60] flex flex-col bg-background text-foreground">
       <header className="grid h-14 shrink-0 grid-cols-[48px_1fr_48px] items-center px-2 pt-[env(safe-area-inset-top)]">
         <button type="button" onClick={onClose} aria-label="Назад" className="grid size-12 place-items-center"><ChevronLeft size={30} /></button>
         <h2 className="text-center text-lg font-bold">Ваши моментальные снимки</h2>
@@ -58,10 +58,10 @@ export default function StoryArchive({ onClose }: { onClose: () => void }) {
       </header>
 
       <div className="flex-1 overflow-y-auto px-4 pb-10">
-        {!stories && !error && <p className="p-10 text-center text-sm text-[#a8a8a8]">Загрузка...</p>}
+        {!stories && !error && <p className="p-10 text-center text-sm text-muted">Загрузка...</p>}
         {error && <p className="p-10 text-center text-sm text-[#ed4956]">Не удалось загрузить архив.</p>}
         {stories?.length === 0 && (
-          <p className="p-10 text-center text-sm text-[#a8a8a8]">У вас пока нет моментальных снимков.</p>
+          <p className="p-10 text-center text-sm text-muted">У вас пока нет моментальных снимков.</p>
         )}
 
         {sections.map(({ title, items }) =>
@@ -109,7 +109,7 @@ export default function StoryArchive({ onClose }: { onClose: () => void }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={open.imageUrl} alt="" className={`aspect-[3/4] w-full max-w-[420px] object-cover ${SHAPE}`} />
           </div>
-          <p className="pb-[max(2rem,env(safe-area-inset-bottom))] text-center text-sm text-[#a8a8a8]">
+          <p className="pb-[max(2rem,env(safe-area-inset-bottom))] text-center text-sm text-muted">
             {new Date(open.createdAt).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}
             {" · "}Просмотры: {open.viewsCount}
           </p>

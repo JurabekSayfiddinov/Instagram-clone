@@ -57,10 +57,10 @@ export default function DirectLayout({ children }: { children: ReactNode }) {
   return (
     <DirectContext.Provider value={ctx}>
       <FeedNavigation user={user} active="messages" showMobile={!inChat} />
-      <div className="flex h-dvh overflow-hidden bg-[#0c1014] text-[#f5f5f5] md:pl-[72px]">
+      <div className="flex h-dvh overflow-hidden bg-background text-foreground md:pl-[72px]">
 
         {/* Inbox column */}
-        <aside className={`${inChat ? "hidden md:flex" : "flex"} relative w-full shrink-0 flex-col md:w-[397px] md:border-r md:border-[#25292e]`}>
+        <aside className={`${inChat ? "hidden md:flex" : "flex"} relative w-full shrink-0 flex-col md:w-[397px] md:border-r md:border-surface`}>
           <header className="grid h-[60px] shrink-0 grid-cols-[88px_1fr_88px] items-center px-3 pt-[env(safe-area-inset-top)] md:mt-6">
             <span />
             <h1 className="flex items-center justify-center gap-1 truncate text-[22px] font-bold">
@@ -76,9 +76,9 @@ export default function DirectLayout({ children }: { children: ReactNode }) {
 
           <div className="flex-1 overflow-y-auto pb-28 md:pb-24">
             <div className="px-3 pt-2">
-              <label className="flex h-11 items-center gap-3 rounded-full bg-[#25292e] px-4">
-                <Search size={20} className="text-[#a8a8a8]" />
-                <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Поиск" className="min-w-0 flex-1 bg-transparent text-[17px] outline-none placeholder:text-[#a8a8a8]" />
+              <label className="flex h-11 items-center gap-3 rounded-full bg-surface px-4">
+                <Search size={20} className="text-muted" />
+                <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Поиск" className="min-w-0 flex-1 bg-transparent text-[17px] outline-none placeholder:text-muted" />
               </label>
             </div>
 
@@ -95,7 +95,7 @@ export default function DirectLayout({ children }: { children: ReactNode }) {
                   key={t}
                   type="button"
                   onClick={() => setTab(t)}
-                  className={`h-10 shrink-0 rounded-full px-4 text-[15px] font-semibold ${tab === t ? "bg-[#25292e]" : "border border-[#363a40]"}`}
+                  className={`h-10 shrink-0 rounded-full px-4 text-[15px] font-semibold ${tab === t ? "bg-surface" : "border border-[#363a40]"}`}
                 >
                   {t}
                 </button>
@@ -103,9 +103,9 @@ export default function DirectLayout({ children }: { children: ReactNode }) {
             </div>
 
             {loading ? (
-              <p className="p-8 text-center text-sm text-[#a8a8a8]">Загрузка...</p>
+              <p className="p-8 text-center text-sm text-muted">Загрузка...</p>
             ) : visible.length === 0 ? (
-              <p className="px-6 py-10 text-center text-sm text-[#a8a8a8]">{tab === "Запросы" ? "Нет запросов на переписку." : "Нет сообщений."}</p>
+              <p className="px-6 py-10 text-center text-sm text-muted">{tab === "Запросы" ? "Нет запросов на переписку." : "Нет сообщений."}</p>
             ) : (
               <ul>
                 {visible.map((conv) => {
@@ -117,11 +117,11 @@ export default function DirectLayout({ children }: { children: ReactNode }) {
                   const unread = !active && (conv.unreadCount ?? 0) > 0;
                   return (
                     <li key={conv.id}>
-                      <Link href={`/direct/${conv.id}`} className={`flex items-center gap-3.5 px-3 py-2.5 ${active ? "bg-[#25292e]" : "active:bg-[#1a1e23] md:hover:bg-[#1a1e23]"}`}>
+                      <Link href={`/direct/${conv.id}`} className={`flex items-center gap-3.5 px-3 py-2.5 ${active ? "bg-surface" : "active:bg-[#1a1e23] md:hover:bg-[#1a1e23]"}`}>
                         <span className="size-16 shrink-0 overflow-hidden rounded-full [&>*]:size-16 [&>*]:text-xl"><Avatar author={other} /></span>
                         <span className="min-w-0 flex-1">
                           <span className={`block truncate text-[16px] ${unread ? "font-bold" : ""}`}>{other.fullName || other.username}</span>
-                          <span className={`block truncate text-[15px] ${unread ? "font-semibold text-[#f5f5f5]" : "text-[#a8a8a8]"}`}>
+                          <span className={`block truncate text-[15px] ${unread ? "font-semibold text-foreground" : "text-muted"}`}>
                             {!last
                               ? "Начните переписку"
                               : unread && (conv.unreadCount ?? 0) > 1

@@ -45,7 +45,7 @@ export default function SavePostButton({ postId, saved, onChange }: SavePostButt
       >
         <Bookmark size={24} strokeWidth={1.8} className={saved ? "fill-current" : undefined} />
       </button>
-      {error && <p role="alert" className="absolute right-0 bottom-full z-10 w-52 rounded-lg bg-[#212328] p-2 text-xs text-red-300">{error}</p>}
+      {error && <p role="alert" className="absolute right-0 bottom-full z-10 w-52 rounded-lg bg-panel p-2 text-xs text-red-300">{error}</p>}
     </div>
   )
 }

@@ -23,6 +23,26 @@ export * from './enums.js';
  */
 export type User = Prisma.UserModel
 /**
+ * Model UserPreference
+ *
+ */
+export type UserPreference = Prisma.UserPreferenceModel
+/**
+ * Model LiveBroadcast
+ *
+ */
+export type LiveBroadcast = Prisma.LiveBroadcastModel
+/**
+ * Model LiveViewer
+ *
+ */
+export type LiveViewer = Prisma.LiveViewerModel
+/**
+ * Model LiveComment
+ *
+ */
+export type LiveComment = Prisma.LiveCommentModel
+/**
  * Model Moment
  * 
  */

@@ -3,17 +3,21 @@
 import { isAxiosError } from "axios"
 import { useEffect, useRef, useState } from "react"
 import { api } from "@/lib/api"
+import { usePreferences } from "@/context/PreferencesProvider"
+import type { MessageKey } from "@/lib/interface-messages"
 import { gatherDescription, getLiveIceServers } from "./live-connection"
+import LiveChat from "./LiveChat"
 
 interface ViewerOffer {
   id: string
   offer: string
 }
 
-export default function LiveHost({ id, stream, onClose }: { id: string; stream: MediaStream; onClose: (message?: string) => void }) {
+export default function LiveHost({ id, stream, onClose }: { id: string; stream: MediaStream; onClose: (reason?: "liveMissing") => void }) {
   const video = useRef<HTMLVideoElement>(null)
+  const { t } = usePreferences()
   const [viewers, setViewers] = useState(0)
-  const [error, setError] = useState("")
+  const [error, setError] = useState<MessageKey | "">("")
   const [muted, setMuted] = useState(false)
 
   useEffect(() => {
@@ -62,10 +66,10 @@ export default function LiveHost({ id, stream, onClose }: { id: string; stream: 
         if (request.signal.aborted) return
         if (isAxiosError(reason) && reason.response?.status === 404) {
           request.abort()
-          onClose("Эфир завершён сервером. Можно начать новый эфир.")
+          onClose("liveMissing")
           return
         }
-        setError("Связь с сервером прервана. Пробуем подключиться снова.")
+        setError("liveReconnect")
       } finally {
         if (!request.signal.aborted) timer = setTimeout(() => void updateViewers(), 1_200)
       }
@@ -87,14 +91,17 @@ export default function LiveHost({ id, stream, onClose }: { id: string; stream: 
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="font-semibold text-rose-300">В эфире</p>
-        <p className="text-sm text-white/70">Зрители · {viewers}</p>
+        <p className="rounded-full bg-rose-700 px-3 py-1 text-sm font-semibold text-white">{t("onAir")}</p>
+        <p className="rounded-full bg-surface px-3 py-1 text-sm text-foreground">{t("liveViewers")} · {viewers}</p>
       </div>
-      <video ref={video} aria-label="Камера ведущего" autoPlay playsInline muted className="aspect-video w-full rounded-xl bg-black object-contain" />
-      {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
+      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_280px]">
+        <video ref={video} aria-label={t("hostCamera")} autoPlay playsInline muted className="aspect-video w-full rounded-2xl bg-black object-contain" />
+        <LiveChat key={id} id={id} />
+      </div>
+      {error && <p role="alert" className="text-sm text-rose-500">{t(error)}</p>}
       <div className="flex flex-wrap gap-3">
-        <button type="button" onClick={toggleMicrophone} className="rounded-lg bg-white/10 px-4 py-2">{muted ? "Включить микрофон" : "Выключить микрофон"}</button>
-        <button type="button" onClick={() => onClose()} className="rounded-lg bg-rose-700 px-4 py-2 font-semibold">Завершить эфир</button>
+        <button type="button" onClick={toggleMicrophone} className="rounded-lg bg-surface px-4 py-2 text-foreground">{t(muted ? "micOn" : "micOff")}</button>
+        <button type="button" onClick={() => onClose()} className="rounded-lg bg-rose-700 px-4 py-2 font-semibold text-white">{t("endLive")}</button>
       </div>
     </section>
   )

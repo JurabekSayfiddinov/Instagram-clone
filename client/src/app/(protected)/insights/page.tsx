@@ -15,7 +15,7 @@ export default function InsightsPage() {
   const { user } = useAuth()
   if (!user) return null
   return (
-    <div className="min-h-dvh bg-[#0c1014] text-white">
+    <div className="min-h-dvh bg-background text-foreground">
       <FeedNavigation user={user} active="insights" />
       <Insights key={user.id} username={user.username} />
     </div>
@@ -48,8 +48,8 @@ function Insights({ username }: { username: string }) {
               { label: "Подписчики", count: stats.followersCount },
               { label: "Подписки", count: stats.followingCount },
             ].map(({ label, count }) => (
-              <div key={label} className="rounded-xl border border-white/10 bg-[#191e21] p-5">
-                <dt className="text-sm text-[#a8afb8]">{label}</dt>
+              <div key={label} className="rounded-xl border border-white/10 bg-panel p-5">
+                <dt className="text-sm text-muted">{label}</dt>
                 <dd className="mt-1 text-2xl font-semibold">{count.toLocaleString("ru-RU")}</dd>
               </div>
             ))}

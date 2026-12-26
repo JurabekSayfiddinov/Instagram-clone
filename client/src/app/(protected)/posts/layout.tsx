@@ -7,7 +7,7 @@ export const instant = false;
 
 export default function PostsLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="relative min-h-dvh bg-[#0c1014] text-white">
+    <div className="relative min-h-dvh bg-background text-foreground">
       <div inert className="fixed inset-0 hidden overflow-hidden md:block"><Feed view="background" /></div>
       <Link href="/" aria-hidden="true" tabIndex={-1} className="fixed inset-0 z-10 hidden bg-black/70 md:block" />
       <Link href="/" aria-label="Закрыть публикацию" className="fixed top-3 right-4 z-30 hidden size-11 place-items-center rounded-full hover:bg-white/10 md:grid"><X size={26} /></Link>

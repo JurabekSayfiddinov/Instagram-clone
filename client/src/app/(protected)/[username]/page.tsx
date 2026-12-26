@@ -6,7 +6,9 @@ import Link from "next/link"
 import { ArrowLeft, AtSign, Bell, Bookmark, Camera, ContactRound, Grid3X3, Menu, Plus, Repeat2, Settings, SquarePlay, UserRoundPlus } from "lucide-react"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { useAuth } from "@/context/AuthProvider"
+import { usePreferences } from "@/context/PreferencesProvider"
 import { api } from "@/lib/api"
+import type { MessageKey } from "@/lib/interface-messages"
 import type { Author, Post } from "@/types/post"
 import { FeedNavigation } from "@/components/feed/Feed"
 import Recommendations from "@/components/feed/Recommendations"
@@ -25,8 +27,6 @@ type Profile = Author & {
   isFollowing: boolean
   isRestricted?: boolean
   isBlocked?: boolean
-  mutualFollowersCount?: number
-  mutualFollowers?: Author[]
 }
 
 type GridResponse = {
@@ -36,7 +36,7 @@ type GridResponse = {
 
 export default function ProfilePage() {
   return (
-    <div className="min-h-dvh bg-[#0c1014] text-[#f5f5f5]">
+    <div className="min-h-dvh bg-background text-foreground">
       <Suspense fallback={<p role="status" className="p-5">Загрузка…</p>}>
         <ProfileRoute />
       </Suspense>
@@ -63,10 +63,11 @@ function ProfileRoute() {
 
 function ProfileDetails({ username }: { username: string }) {
   const { user } = useAuth()
+  const { t, preferences } = usePreferences()
   const router = useRouter()
   const searchParams = useSearchParams()
   const [profile, setProfile] = useState<Profile | null>(null)
-  const [error, setError] = useState("")
+  const [error, setError] = useState<MessageKey | "">("")
   const [followError, setFollowError] = useState("")
   const [saving, setSaving] = useState(false)
   const [openingChat, setOpeningChat] = useState(false)
@@ -87,12 +88,12 @@ function ProfileDetails({ username }: { username: string }) {
     const controller = new AbortController()
     async function loadProfile() {
       try {
-        const { data } = await api.get<{ data: Profile }>(path, { signal: controller.signal })
+        const { data } = await api.get<{ data: Profile }>(path, { params: { view: "summary" }, signal: controller.signal })
         if (!controller.signal.aborted) setProfile(data.data)
       } catch (error) {
         if (controller.signal.aborted) return
         const missing = isAxiosError(error) && error.response?.status === 404
-        setError(missing ? "Пользователь не найден." : "Не удалось загрузить профиль.")
+        setError(missing ? "profileMissing" : "profileError")
       }
     }
 
@@ -126,7 +127,7 @@ function ProfileDetails({ username }: { username: string }) {
       } else {
         await api.post(followPath)
       }
-      const { data } = await api.get<{ data: Profile }>(path)
+      const { data } = await api.get<{ data: Profile }>(path, { params: { view: "summary" } })
       setProfile(data.data)
     } catch {
       setFollowError("Не удалось обновить подписку.")
@@ -188,8 +189,8 @@ function ProfileDetails({ username }: { username: string }) {
           <button type="button" disabled aria-label="Уведомления о публикациях" className="mr-9 grid size-9 place-items-center"><Bell size={22} /></button>
         )}
       </header>
-      {error && <div className="p-5"><p role="alert">{error}</p><button type="button" className="mt-3 rounded-lg border border-white/30 px-4 py-2" onClick={() => { setError(""); setLoadAttempt((current) => current + 1) }}>Повторить</button></div>}
-      {!profile && !error && <p role="status" className="p-5">Загрузка…</p>}
+      {error && <div className="p-5"><p role="alert">{t(error)}</p><button type="button" className="mt-3 rounded-lg border border-stroke px-4 py-2" onClick={() => { setError(""); setLoadAttempt((current) => current + 1) }}>{t("retry")}</button></div>}
+      {!profile && !error && <p role="status" className="p-5">{t("loading")}</p>}
       {profile?.isBlocked && <div className="grid justify-items-center gap-4 p-8"><p>Вы заблокировали этот аккаунт.</p><button type="button" disabled={saving} onClick={handleUnblock} className="rounded-lg bg-white/10 px-4 py-2">Разблокировать</button>{followError && <p role="alert">{followError}</p>}</div>}
       {profile && !profile.isBlocked && (
         <>
@@ -198,7 +199,7 @@ function ProfileDetails({ username }: { username: string }) {
               {user && <ProfileStory username={profile.username} avatarUrl={profile.avatarUrl} viewerId={user.id} ownsProfile={ownsProfile} />}
               {ownsProfile && (
                 <>
-                  <button type="button" disabled className="absolute -top-1 left-1/2 hidden -translate-x-1/2 rounded-xl bg-[#25292e] px-3 py-2 text-xs text-[#a8afb8] md:block">Заметка...</button>
+                  <button type="button" disabled className="absolute -top-1 left-1/2 hidden -translate-x-1/2 rounded-xl bg-surface px-3 py-2 text-xs text-muted md:block">Заметка...</button>
                 </>
               )}
             </div>
@@ -210,26 +211,22 @@ function ProfileDetails({ username }: { username: string }) {
               <p className="col-start-2 row-start-1 min-w-0 truncate text-sm font-semibold md:col-start-2 md:row-start-3 md:self-start md:text-base">{profile.fullName}</p>
             )}
             <dl className={`col-start-2 flex flex-wrap justify-between gap-x-2 gap-y-1 leading-tight md:col-start-2 md:row-start-2 md:justify-start md:gap-x-4 ${profile.fullName ? "row-start-2" : "row-span-2 row-start-1 md:row-span-1"}`}>
-              <ProfileStat label="публикации" count={profile.postsCount} />
-              <div><dt className="sr-only">Подписчики</dt><dd><MutualFollowers path={path} direction="followers" count={profile.followersCount}><strong>{profile.followersCount.toLocaleString("ru-RU")}</strong> подписчики</MutualFollowers></dd></div>
-              <div><dt className="sr-only">Подписки</dt><dd><MutualFollowers path={path} direction="following" count={profile.followingCount}><strong>{profile.followingCount.toLocaleString("ru-RU")}</strong> подписки</MutualFollowers></dd></div>
+              <ProfileStat label={t("posts")} count={profile.postsCount} />
+              <div><dt className="sr-only">{t("followers")}</dt><dd><MutualFollowers path={path} direction="followers" count={profile.followersCount}><strong>{profile.followersCount.toLocaleString(preferences.locale)}</strong> {t("followers")}</MutualFollowers></dd></div>
+              <div><dt className="sr-only">{t("following")}</dt><dd><MutualFollowers path={path} direction="following" count={profile.followingCount}><strong>{profile.followingCount.toLocaleString(preferences.locale)}</strong> {t("following")}</MutualFollowers></dd></div>
             </dl>
             {profile.bio && <p className="col-span-2 mt-1 whitespace-pre-wrap break-words text-sm md:col-span-1 md:col-start-2 md:mt-0">{profile.bio}</p>}
-            {user && user.id !== profile.id && !!profile.mutualFollowersCount && !!profile.mutualFollowers?.length && (
-              <div className="col-span-2 md:col-span-1 md:col-start-2">
-                <MutualFollowers path={path} preview={profile.mutualFollowers} count={profile.mutualFollowersCount} />
-              </div>
-            )}
+            {user && user.id !== profile.id && profile.followersCount > 0 && <ProfileMutualPreview path={path} />}
             {ownsProfile && (
               <div className="col-span-2 mt-2 grid grid-cols-2 gap-2 md:mt-3">
-                <Link href="/settings/profile" className="grid min-h-9 place-items-center rounded-lg bg-[#25292e] px-2 text-center text-sm font-semibold md:min-h-11">Редактировать профиль</Link>
-                <button type="button" onClick={handleShareOwnProfile} className="min-h-9 rounded-lg bg-[#25292e] px-2 text-sm font-semibold md:hidden">
+                <Link href="/settings/profile" className="grid min-h-9 place-items-center rounded-lg bg-surface px-2 text-center text-sm font-semibold md:min-h-11">{t("editProfile")}</Link>
+                <button type="button" onClick={handleShareOwnProfile} className="min-h-9 rounded-lg bg-surface px-2 text-sm font-semibold md:hidden">
                   Поделиться профилем
                 </button>
-                <button type="button" disabled className="hidden min-h-11 rounded-lg bg-[#25292e] px-2 text-sm font-semibold md:block">
+                <button type="button" disabled className="hidden min-h-11 rounded-lg bg-surface px-2 text-sm font-semibold md:block">
                   Посмотреть архив
                 </button>
-                {shareMessage && <p role="status" className="col-span-2 text-sm text-[#a8afb8]">{shareMessage}</p>}
+                {shareMessage && <p role="status" className="col-span-2 text-sm text-muted">{shareMessage}</p>}
                 {shareLink && (
                   <input
                     type="url"
@@ -244,13 +241,13 @@ function ProfileDetails({ username }: { username: string }) {
             )}
             {user && user.id !== profile.id && (
               <div className="col-span-2 mt-2 flex items-center gap-2 md:mt-3">
-                <button type="button" disabled={saving} onClick={handleFollow} className={`min-h-9 flex-1 rounded-lg px-2 py-2 text-sm font-semibold disabled:opacity-60 md:min-h-11 ${profile.isFollowing ? "bg-[#25292e]" : "bg-[#4a5df9] text-white"}`}>
-                  {profile.isFollowing ? "Подписки" : "Подписаться"}
+                <button type="button" disabled={saving} onClick={handleFollow} className={`min-h-9 flex-1 rounded-lg px-2 py-2 text-sm font-semibold disabled:opacity-60 md:min-h-11 ${profile.isFollowing ? "bg-surface" : "bg-[#4a5df9] text-white"}`}>
+                  {t(profile.isFollowing ? "followed" : "follow")}
                 </button>
-                <button type="button" disabled={openingChat} onClick={handleMessage} className="min-h-9 flex-1 rounded-lg bg-[#25292e] px-2 text-sm font-semibold disabled:opacity-60 md:min-h-11">
-                  {openingChat ? "Открываем чат…" : "Сообщение"}
+                <button type="button" disabled={openingChat} onClick={handleMessage} className="min-h-9 flex-1 rounded-lg bg-surface px-2 text-sm font-semibold disabled:opacity-60 md:min-h-11">
+                  {t(openingChat ? "openingChat" : "messageAction")}
                 </button>
-                <button type="button" aria-expanded={showSuggestions} aria-label="Похожие аккаунты" onClick={() => setShowSuggestions(!showSuggestions)} className="grid size-9 place-items-center rounded-lg bg-[#25292e] md:size-11"><UserRoundPlus size={21} /></button>
+                <button type="button" aria-expanded={showSuggestions} aria-label="Похожие аккаунты" onClick={() => setShowSuggestions(!showSuggestions)} className="grid size-9 place-items-center rounded-lg bg-surface md:size-11"><UserRoundPlus size={21} /></button>
                 <ProfileActions
                   userId={profile.id}
                   username={profile.username}
@@ -267,20 +264,38 @@ function ProfileDetails({ username }: { username: string }) {
           {showSuggestions && user && <div className="mx-auto mb-6 max-w-[680px] px-4"><Recommendations viewerId={user.id} /></div>}
         </>
       )}
-      {!error && !profile?.isBlocked && (
-        <div hidden={!profile}>
-          <ProfileGrid key={gridPath} path={gridPath} profileHref={profileHref} ownsProfile={ownsProfile} savedView={savedView} media={media} />
-        </div>
+      {!error && profile && !profile.isBlocked && (
+        <ProfileGrid key={gridPath} path={gridPath} profileHref={profileHref} ownsProfile={ownsProfile} savedView={savedView} media={media} />
       )}
     </div>
   )
 }
 
+function ProfileMutualPreview({ path }: { path: string }) {
+  const [preview, setPreview] = useState<{ data: Author[]; pagination: { total: number } } | null>(null)
+
+  useEffect(() => {
+    const request = new AbortController()
+    void api.get<NonNullable<typeof preview>>(path + "/mutual-followers", { params: { limit: 2 }, signal: request.signal })
+      .then(({ data }) => { if (!request.signal.aborted) setPreview(data) })
+      .catch(() => {})
+    return () => request.abort()
+  }, [path])
+
+  if (!preview?.data.length) return null
+  return (
+    <div className="col-span-2 md:col-span-1 md:col-start-2">
+      <MutualFollowers path={path} preview={preview.data} count={preview.pagination.total} />
+    </div>
+  )
+}
+
 function ProfileStat({ label, count }: { label: string; count: number }) {
+  const { preferences } = usePreferences()
   return (
     <div className="flex flex-col md:flex-row md:items-baseline md:gap-1">
-      <dt className="text-[11px] text-[#c4c8ce] min-[380px]:text-xs md:text-sm">{label}</dt>
-      <dd className="order-first text-base font-semibold">{count.toLocaleString("ru-RU")}</dd>
+      <dt className="text-[11px] text-muted min-[380px]:text-xs md:text-sm">{label}</dt>
+      <dd className="order-first text-base font-semibold">{count.toLocaleString(preferences.locale)}</dd>
     </div>
   )
 }
@@ -327,17 +342,17 @@ function ProfileGrid({ path, profileHref, ownsProfile, savedView, media }: { pat
   return (
     <section aria-label={savedView ? "Сохранённое" : "Публикации"}>
       <div aria-label="Разделы профиля" className="mx-auto flex h-12 max-w-[780px] justify-around">
-        <Link href={profileHref} scroll={false} aria-label="Публикации" aria-current={savedView || media ? undefined : "page"} className="grid w-14 place-items-center text-[#a8afb8] aria-[current=page]:border-b-2 aria-[current=page]:border-current aria-[current=page]:text-white">
+        <Link href={profileHref} scroll={false} aria-label="Публикации" aria-current={savedView || media ? undefined : "page"} className="grid w-14 place-items-center text-muted aria-[current=page]:border-b-2 aria-[current=page]:border-current aria-[current=page]:text-white">
           <Grid3X3 size={23} aria-hidden="true" />
         </Link>
         {ownsProfile ? (
-          <Link href={`${profileHref}?tab=saved`} scroll={false} aria-label="Сохранённое" aria-current={savedView ? "page" : undefined} className="grid w-14 place-items-center text-[#a8afb8] aria-[current=page]:border-b-2 aria-[current=page]:border-current aria-[current=page]:text-white">
+          <Link href={`${profileHref}?tab=saved`} scroll={false} aria-label="Сохранённое" aria-current={savedView ? "page" : undefined} className="grid w-14 place-items-center text-muted aria-[current=page]:border-b-2 aria-[current=page]:border-current aria-[current=page]:text-white">
             <Bookmark size={22} />
           </Link>
         ) : null}
-        <Link href={`${profileHref}?tab=reels`} scroll={false} aria-label="Reels" aria-current={media === "reels" ? "page" : undefined} className="grid w-14 place-items-center text-[#a8afb8] aria-[current=page]:border-b-2 aria-[current=page]:text-white"><SquarePlay size={22} /></Link>
-        <Link href={profileHref + "?tab=reposts"} scroll={false} aria-label="Репосты" aria-current={media === "reposts" ? "page" : undefined} className="grid w-14 place-items-center text-[#a8afb8] aria-[current=page]:border-b-2 aria-[current=page]:text-white"><Repeat2 size={23} /></Link>
-        <Link href={profileHref + "?tab=tagged"} scroll={false} aria-label="Отметки" aria-current={media === "tagged" ? "page" : undefined} className="grid w-14 place-items-center text-[#a8afb8] aria-[current=page]:border-b-2 aria-[current=page]:text-white"><ContactRound size={23} /></Link>
+        <Link href={`${profileHref}?tab=reels`} scroll={false} aria-label="Reels" aria-current={media === "reels" ? "page" : undefined} className="grid w-14 place-items-center text-muted aria-[current=page]:border-b-2 aria-[current=page]:text-white"><SquarePlay size={22} /></Link>
+        <Link href={profileHref + "?tab=reposts"} scroll={false} aria-label="Репосты" aria-current={media === "reposts" ? "page" : undefined} className="grid w-14 place-items-center text-muted aria-[current=page]:border-b-2 aria-[current=page]:text-white"><Repeat2 size={23} /></Link>
+        <Link href={profileHref + "?tab=tagged"} scroll={false} aria-label="Отметки" aria-current={media === "tagged" ? "page" : undefined} className="grid w-14 place-items-center text-muted aria-[current=page]:border-b-2 aria-[current=page]:text-white"><ContactRound size={23} /></Link>
       </div>
       <div className="border-t border-[#25282d]" />
       {error && <div role="alert" className="p-4">{error} <button type="button" className="ml-2 underline" onClick={() => {
@@ -361,7 +376,7 @@ function ProfileGrid({ path, profileHref, ownsProfile, savedView, media }: { pat
           {photoPrompt && (
             <>
               <p className="max-w-xs text-center text-sm">Фото, которыми вы делитесь, будут показываться в вашем профиле.</p>
-              <Link href="/posts/new" className="text-center text-sm font-semibold text-[#8da4ff]">Поделитесь своим первым фото</Link>
+              <Link href="/posts/new" className="text-center text-sm font-semibold text-accent">Поделитесь своим первым фото</Link>
             </>
           )}
         </div>

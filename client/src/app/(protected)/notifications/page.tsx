@@ -25,7 +25,7 @@ export default function NotificationsPage() {
   if (!user) return null
 
   return (
-    <div className="min-h-dvh bg-[#0c1014] text-white">
+    <div className="min-h-dvh bg-background text-foreground">
       <FeedNavigation user={user} active="notifications" />
       <Notifications key={user.id} />
     </div>
@@ -59,9 +59,9 @@ function Notifications() {
           </div>
         )}
         {!items && !error && <p role="status">Загрузка…</p>}
-        {items?.length === 0 && <p className="text-[#a8afb8]">Пока нет уведомлений.</p>}
+        {items?.length === 0 && <p className="text-muted">Пока нет уведомлений.</p>}
         {items && items.length > 0 && (
-          <ul className="divide-y divide-white/10 rounded-xl border border-white/10 bg-[#191e21]">
+          <ul className="divide-y divide-white/10 rounded-xl border border-white/10 bg-panel">
             {items.map((item) => (
               <li key={item.id}>
                 <Link href={item.type === "follow" ? "/" + encodeURIComponent(item.actor.username) : "/posts/" + item.postId} className="flex items-center gap-3 p-4 hover:bg-white/5">
@@ -69,7 +69,7 @@ function Notifications() {
                   <div className="min-w-0 flex-1 text-sm">
                     <p className="wrap-break-word font-semibold">{item.actor.username}</p>
                     <p className="text-[#c1c7cf]">{activity[item.type]}</p>
-                    <time dateTime={item.createdAt} className="mt-1 block text-xs text-[#a8afb8]">{dateFormat.format(new Date(item.createdAt))}</time>
+                    <time dateTime={item.createdAt} className="mt-1 block text-xs text-muted">{dateFormat.format(new Date(item.createdAt))}</time>
                   </div>
                 </Link>
               </li>

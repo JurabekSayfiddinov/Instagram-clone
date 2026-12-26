@@ -14,7 +14,7 @@ export default function DirectEmptyPage() {
           <Send size={44} strokeWidth={1.4} className="-translate-x-0.5 translate-y-0.5" />
         </span>
         <h2 className="mt-1 text-xl">Ваши сообщения</h2>
-        <p className="text-sm text-[#a8a8a8]">Отправляйте личные фото и сообщения другу или группе</p>
+        <p className="text-sm text-muted">Отправляйте личные фото и сообщения другу или группе</p>
         <button type="button" onClick={openCompose} className="mt-2 rounded-lg bg-[#4a5df9] px-4 py-2 text-sm font-semibold text-white hover:bg-[#3b4ee0]">
           Отправить сообщение
         </button>
