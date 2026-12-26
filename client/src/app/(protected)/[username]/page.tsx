@@ -10,6 +10,7 @@ import { useAuth } from "@/context/AuthProvider"
 import { api } from "@/lib/api"
 import type { Author, Post } from "@/types/post"
 import ProfileAvatar from "./ProfileAvatar"
+import FollowListModal from "./FollowListModal"
 import MutualFollowers from "./MutualFollowers"
 import ProfileActions from "./ProfileActions"
 
@@ -55,6 +56,7 @@ function ProfileDetails({ username }: { username: string }) {
   const [error, setError] = useState("")
   const [followError, setFollowError] = useState("")
   const [saving, setSaving] = useState(false)
+  const [listKind, setListKind] = useState<"followers" | "following" | null>(null)
   const path = `/users/${encodeURIComponent(username)}`
 
   useEffect(() => {
@@ -115,8 +117,8 @@ function ProfileDetails({ username }: { username: string }) {
             )}
             <dl className={`col-start-2 flex flex-wrap justify-between gap-x-2 gap-y-1 leading-tight md:col-span-2 md:col-start-2 md:row-start-2 md:justify-start md:gap-x-8 ${profile.fullName ? "row-start-2" : "row-span-2 row-start-1 md:row-span-1"}`}>
               <ProfileStat label="публикации" count={profile.postsCount} />
-              <ProfileStat label="подписчики" count={profile.followersCount} />
-              <ProfileStat label="подписки" count={profile.followingCount} />
+              <ProfileStat label="подписчики" count={profile.followersCount} onClick={() => setListKind("followers")} />
+              <ProfileStat label="подписки" count={profile.followingCount} onClick={() => setListKind("following")} />
             </dl>
             {profile.bio && <p className="col-span-2 mt-1 whitespace-pre-wrap break-words text-sm md:col-start-2 md:row-start-4 md:mt-0 md:text-base">{profile.bio}</p>}
             {user && user.id !== profile.id && !!profile.mutualFollowersCount && !!profile.mutualFollowers?.length && (
@@ -145,17 +147,33 @@ function ProfileDetails({ username }: { username: string }) {
             {followError && <p role="alert" className="col-span-full text-sm md:col-start-2">{followError}</p>}
           </section>
           <ProfileGrid path={path} />
+          {listKind && (
+            <FollowListModal
+              username={profile.username}
+              kind={listKind}
+              onClose={() => setListKind(null)}
+              onFollowChange={(delta) => {
+                if (user?.id === profile.id) setProfile((p) => p && { ...p, followingCount: Math.max(0, p.followingCount + delta) })
+              }}
+            />
+          )}
         </>
       )}
     </div>
   )
 }
 
-function ProfileStat({ label, count }: { label: string; count: number }) {
-  return (
-    <div className="flex flex-col md:flex-row md:items-baseline md:gap-1">
+function ProfileStat({ label, count, onClick }: { label: string; count: number; onClick?: () => void }) {
+  const body = (
+    <>
       <dt className="text-[11px] text-[#c4c8ce] min-[380px]:text-xs md:text-sm md:text-[#f5f5f5]">{label}</dt>
       <dd className="order-first text-base font-semibold">{count.toLocaleString("ru-RU")}</dd>
+    </>
+  )
+  if (!onClick) return <div className="flex flex-col md:flex-row md:items-baseline md:gap-1">{body}</div>
+  return (
+    <div role="button" tabIndex={0} onClick={onClick} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick() } }} className="flex cursor-pointer flex-col rounded md:flex-row md:items-baseline md:gap-1 hover:opacity-80">
+      {body}
     </div>
   )
 }
