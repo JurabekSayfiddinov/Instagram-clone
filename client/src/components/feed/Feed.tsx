@@ -9,7 +9,6 @@ import type { Post } from "@/types/post"
 import LogoutButton from "@/components/LogoutButton"
 import Avatar from "@/components/posts/Avatar"
 import PostCard from "@/components/posts/PostCard"
-import StoriesBar from "@/components/stories/StoriesBar"
 import styles from "./Feed.module.css"
 
 type FeedPage = {
@@ -69,10 +68,6 @@ export default function Feed() {
       <main className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:ml-[73px] md:px-6 md:pt-10 md:pb-10 xl:ml-[245px]">
         <div className="mx-auto max-w-[980px] xl:grid xl:grid-cols-[minmax(0,612px)_minmax(0,280px)] xl:gap-14">
           <section aria-label="Лента" className="mx-auto w-full min-w-0 max-w-[470px]">
-            {/* Stories */}
-            <div className="border-b border-[#26292e] md:border-[#dbdbdb]">
-              <StoriesBar />
-            </div>
             {/* Feed posts */}
             <FeedPosts key={`${user.id}:${version}`} viewerId={user.id} onReload={reload} />
           </section>

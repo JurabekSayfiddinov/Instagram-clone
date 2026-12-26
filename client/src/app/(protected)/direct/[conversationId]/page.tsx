@@ -1,200 +1,177 @@
 "use client";
 
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Image as ImageIcon, Send, Phone, Video, Info } from "lucide-react";
+import { ArrowLeft, Heart, Image as ImageIcon, Info, Mic, Phone, Smile, Video } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthProvider";
 import Avatar from "@/components/posts/Avatar";
-import type { ChatMessage, MessagesPage, ConversationPreview } from "@/types/chat";
+import { useDirect } from "@/components/chat/DirectContext";
+import type { ChatMessage } from "@/types/chat";
+
+const FIVE_MIN = 5 * 60 * 1000;
 
 export default function ChatPage() {
-  const params = useParams();
-  const conversationId = params.conversationId as string;
+  const { conversationId } = useParams<{ conversationId: string }>();
   const { user } = useAuth();
+  const { conversations, reload } = useDirect();
+  const other = conversations.find((c) => c.id === conversationId)?.participants[0] ?? null;
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [otherUser, setOtherUser] = useState<ConversationPreview["participants"][0] | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
-  const [loading, setLoading] = useState(true);
   const bottomRef = useRef<HTMLDivElement>(null);
-  const pollRef = useRef<ReturnType<typeof setInterval>>();
 
-  // Load conversation info and messages
-  useEffect(() => {
-    const controller = new AbortController();
-
-    async function load() {
-      try {
-        // Get conversations to find other user info
-        const [convRes, msgRes] = await Promise.all([
-          api.get<{ data: { conversations: ConversationPreview[] } }>("/chat", {
-            signal: controller.signal,
-          }),
-          api.get<{ status: string; data: ChatMessage[]; pagination: any }>(
-            `/chat/${conversationId}/messages`,
-            { signal: controller.signal },
-          ),
-        ]);
-
-        const conv = convRes.data.data.conversations.find((c) => c.id === conversationId);
-        if (conv) setOtherUser(conv.participants[0] || null);
-        setMessages(msgRes.data.data);
-        setLoading(false);
-      } catch {
-        setLoading(false);
-      }
+  const load = useCallback(async () => {
+    try {
+      const { data } = await api.get<{ data: ChatMessage[] }>(`/chat/${conversationId}/messages`);
+      setMessages(data.data);
+      setError("");
+    } catch {
+      setError("Не удалось загрузить сообщения.");
+    } finally {
+      setLoading(false);
     }
+  }, [conversationId]);
 
+  useEffect(() => {
+    setLoading(true);
+    setMessages([]);
     void load();
-    return () => controller.abort();
-  }, [conversationId]);
+    const id = setInterval(() => void load(), 3000);
+    return () => clearInterval(id);
+  }, [load]);
 
-  // Poll for new messages every 3 seconds
   useEffect(() => {
-    pollRef.current = setInterval(async () => {
-      try {
-        const { data } = await api.get<{ status: string; data: ChatMessage[] }>(
-          `/chat/${conversationId}/messages`,
-        );
-        setMessages(data.data);
-      } catch {}
-    }, 3000);
-    return () => clearInterval(pollRef.current);
-  }, [conversationId]);
-
-  // Scroll to bottom on new messages
-  useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    bottomRef.current?.scrollIntoView({ block: "end" });
   }, [messages.length]);
 
-  const handleSend = useCallback(async () => {
-    if (!text.trim() || sending) return;
+  const send = useCallback(async (content: string) => {
+    if (!content.trim() || sending) return;
     setSending(true);
     try {
-      const { data } = await api.post<{ data: { message: ChatMessage } }>(
-        `/chat/${conversationId}/messages`,
-        { content: text.trim() },
-      );
+      const { data } = await api.post<{ data: { message: ChatMessage } }>(`/chat/${conversationId}/messages`, { content: content.trim() });
       setMessages((prev) => [...prev, data.data.message]);
       setText("");
-    } catch {}
-    setSending(false);
-  }, [text, sending, conversationId]);
+      reload();
+    } catch {
+      setError("Сообщение не отправлено.");
+    } finally {
+      setSending(false);
+    }
+  }, [conversationId, sending, reload]);
 
   if (!user) return null;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-[#0e1116] text-[#f5f5f5]">
+    <div className="flex h-dvh min-h-0 flex-col">
       {/* Header */}
-      <header className="flex h-14 shrink-0 items-center gap-3 border-b border-[#26292e] px-2">
-        <Link href="/direct" aria-label="Back" className="grid size-10 place-items-center">
-          <ArrowLeft size={24} />
-        </Link>
-        {otherUser && (
-          <Link href={`/${otherUser.username}`} className="flex items-center gap-3">
-            <div className="size-9 overflow-hidden rounded-full [&>*]:size-9 [&>*]:text-xs">
-              <Avatar author={otherUser} />
-            </div>
-            <div className="min-w-0">
-              <p className="text-sm font-semibold">{otherUser.username}</p>
-              <p className="text-xs text-[#737373]">Активен(а)</p>
-            </div>
+      <header className="flex h-[75px] shrink-0 items-center gap-3 border-b border-[#25292e] px-3 md:px-4">
+        <Link href="/direct" aria-label="Назад" className="grid size-10 place-items-center md:hidden"><ArrowLeft size={26} /></Link>
+        {other && (
+          <Link href={`/${encodeURIComponent(other.username)}`} className="flex min-w-0 items-center gap-3">
+            <span className="size-11 shrink-0 overflow-hidden rounded-full [&>*]:size-11"><Avatar author={other} /></span>
+            <span className="min-w-0">
+              <span className="block truncate font-semibold">{other.fullName || other.username}</span>
+              <span className="block truncate text-xs text-[#a8a8a8]">{other.username}</span>
+            </span>
           </Link>
         )}
-        <div className="ml-auto flex items-center gap-1">
-          <button className="grid size-10 place-items-center" aria-label="Audio call">
-            <Phone size={22} />
-          </button>
-          <button className="grid size-10 place-items-center" aria-label="Video call">
-            <Video size={22} />
-          </button>
-          <button className="grid size-10 place-items-center" aria-label="Info">
-            <Info size={22} />
-          </button>
+        <div className="ml-auto flex items-center gap-2">
+          <span className="grid size-10 place-items-center" aria-hidden><Phone size={24} /></span>
+          <span className="grid size-10 place-items-center" aria-hidden><Video size={26} /></span>
+          <span className="grid size-10 place-items-center" aria-hidden><Info size={24} /></span>
         </div>
       </header>
 
       {/* Messages */}
-      <div className="flex flex-1 flex-col gap-1 overflow-y-auto px-4 py-4">
-        {loading && (
-          <p className="text-center text-sm text-[#737373]">Загрузка...</p>
-        )}
-
-        {!loading && messages.length === 0 && otherUser && (
-          <div className="mt-16 flex flex-col items-center gap-3 text-center">
-            <div className="size-20 overflow-hidden rounded-full [&>*]:size-20 [&>*]:text-xl">
-              <Avatar author={otherUser} />
-            </div>
-            <p className="text-lg font-bold">{otherUser.username}</p>
-            {otherUser.fullName && (
-              <p className="text-sm text-[#737373]">{otherUser.fullName}</p>
-            )}
-            <p className="text-xs text-[#737373]">Начните переписку</p>
+      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+        {other && (
+          <div className="flex flex-col items-center gap-1 pt-4 pb-10 text-center">
+            <span className="size-24 overflow-hidden rounded-full [&>*]:size-24 [&>*]:text-3xl"><Avatar author={other} /></span>
+            <p className="mt-3 text-xl font-semibold">{other.fullName || other.username}</p>
+            <p className="text-sm text-[#a8a8a8]">{other.username} · Moments</p>
+            <Link href={`/${encodeURIComponent(other.username)}`} className="mt-4 rounded-lg bg-[#25292e] px-4 py-2 text-sm font-semibold hover:bg-[#363636]">
+              Смотреть профиль
+            </Link>
           </div>
         )}
 
-        {messages.map((msg) => {
-          const isMine = msg.sender.id === user.id;
-          return (
-            <div
-              key={msg.id}
-              className={`flex ${isMine ? "justify-end" : "justify-start"}`}
-            >
-              {!isMine && (
-                <div className="mr-2 mt-auto size-7 shrink-0 overflow-hidden rounded-full [&>*]:size-7 [&>*]:text-[10px]">
-                  <Avatar author={msg.sender} />
-                </div>
-              )}
-              <div
-                className={`max-w-[70%] rounded-3xl px-4 py-2.5 text-sm ${
-                  isMine
-                    ? "bg-[#3797f0] text-white"
-                    : "bg-[#262626] text-[#f5f5f5]"
-                }`}
-              >
-                {msg.imageUrl && (
-                  <img
-                    src={msg.imageUrl}
-                    alt=""
-                    className="mb-1 max-h-60 rounded-2xl object-cover"
-                  />
+        {loading && <p className="text-center text-sm text-[#a8a8a8]">Загрузка...</p>}
+
+        <div className="flex flex-col gap-0.5">
+          {messages.map((msg, i) => {
+            const mine = msg.sender.id === user.id;
+            const prev = messages[i - 1];
+            const next = messages[i + 1];
+            const t = new Date(msg.createdAt).getTime();
+            const showTime = !prev || t - new Date(prev.createdAt).getTime() > FIVE_MIN;
+            const lastOfRun = !next || next.sender.id !== msg.sender.id || new Date(next.createdAt).getTime() - t > FIVE_MIN;
+            const emojiOnly = /^\p{Extended_Pictographic}{1,3}$/u.test(msg.content.replace(/\s|\uFE0F/g, ""));
+
+            return (
+              <div key={msg.id}>
+                {showTime && (
+                  <p className="py-3 text-center text-xs font-semibold text-[#a8a8a8]">
+                    {new Date(msg.createdAt).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+                  </p>
                 )}
-                {msg.content && <p>{msg.content}</p>}
+                <div className={`flex items-end gap-2 ${mine ? "justify-end" : "justify-start"}`}>
+                  {!mine && (
+                    <span className={`size-7 shrink-0 overflow-hidden rounded-full [&>*]:size-7 [&>*]:text-[10px] ${lastOfRun ? "" : "invisible"}`}>
+                      <Avatar author={msg.sender} />
+                    </span>
+                  )}
+                  {emojiOnly ? (
+                    <span className="px-1 text-5xl leading-tight">{msg.content}</span>
+                  ) : (
+                    <div className={`max-w-[75%] rounded-[22px] px-3.5 py-2 text-[15px] leading-5 break-words md:max-w-[60%] ${mine ? "bg-[#4a5df9] text-white" : "bg-[#25292e]"}`}>
+                      {msg.imageUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={msg.imageUrl} alt="" className="mb-1 max-h-72 rounded-2xl object-cover" />
+                      )}
+                      {msg.content}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
         <div ref={bottomRef} />
       </div>
 
-      {/* Input */}
-      <div className="shrink-0 border-t border-[#26292e] px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="flex items-center gap-2 rounded-full border border-[#363940] px-4 py-2">
-          <button className="shrink-0 text-[#0095f6]" aria-label="Add photo">
-            <ImageIcon size={24} />
-          </button>
+      {error && <p role="alert" className="px-4 pb-1 text-center text-xs text-[#ed4956]">{error}</p>}
+
+      {/* Composer */}
+      <form
+        onSubmit={(e) => { e.preventDefault(); void send(text); }}
+        className="shrink-0 px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]"
+      >
+        <div className="flex min-h-11 items-center gap-3 rounded-full border border-[#363636] px-4">
+          <Smile size={24} className="shrink-0" aria-hidden />
           <input
-            type="text"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void handleSend(); } }}
-            placeholder="Сообщение..."
-            className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#737373]"
+            placeholder="Напишите сообщение..."
+            className="min-w-0 flex-1 bg-transparent py-2.5 text-[15px] outline-none placeholder:text-[#a8a8a8]"
           />
-          {text.trim() && (
-            <button
-              onClick={() => void handleSend()}
-              disabled={sending}
-              className="shrink-0 font-semibold text-[#0095f6] disabled:opacity-50"
-            >
-              <Send size={20} />
+          {text.trim() ? (
+            <button type="submit" disabled={sending} className="shrink-0 font-semibold text-[#4a5df9] hover:text-white disabled:opacity-50">
+              Отправить
             </button>
+          ) : (
+            <span className="flex shrink-0 items-center gap-3">
+              <Mic size={24} aria-hidden />
+              <ImageIcon size={24} aria-hidden />
+              <button type="button" onClick={() => void send("❤️")} aria-label="Отправить сердечко"><Heart size={24} /></button>
+            </span>
           )}
         </div>
-      </div>
+      </form>
     </div>
   );
 }

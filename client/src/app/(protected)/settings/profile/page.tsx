@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react"
 import Image from "next/image"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
+import { isAxiosError } from "axios"
 import { ArrowLeft, Camera, Check, House, ImagePlus, Search, SquarePlus, UserRound } from "lucide-react"
 import { useAuth, type User } from "@/context/AuthProvider"
 import { api } from "@/lib/api"
@@ -41,7 +43,10 @@ export default function EditProfilePage() {
 }
 
 function EditProfileForm({ user }: { user: User }) {
+  const router = useRouter()
+  const { refreshUser } = useAuth()
   const [savedProfile, setSavedProfile] = useState(user)
+  const [username, setUsername] = useState(user.username)
   const [fullName, setFullName] = useState(user.fullName ?? "")
   const [bio, setBio] = useState(user.bio ?? "")
   const [avatar, setAvatar] = useState<File | null>(null)
@@ -53,7 +58,9 @@ function EditProfileForm({ user }: { user: User }) {
   const photoMenu = useRef<HTMLDialogElement>(null)
   const profileHref = `/${encodeURIComponent(user.username)}`
   const visibleAvatar = preview || savedProfile.avatarUrl
-  const changed = avatar !== null || fullName.trim() !== (savedProfile.fullName ?? "") || bio.trim() !== (savedProfile.bio ?? "")
+  const usernameValue = username.trim().toLowerCase()
+  const usernameValid = /^[a-z0-9_]{3,20}$/.test(usernameValue)
+  const changed = avatar !== null || usernameValue !== savedProfile.username || fullName.trim() !== (savedProfile.fullName ?? "") || bio.trim() !== (savedProfile.bio ?? "")
 
   useEffect(() => {
     if (!preview) return
@@ -79,8 +86,13 @@ function EditProfileForm({ user }: { user: User }) {
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (saving || !changed) return
+    if (!usernameValid) {
+      setError("Имя пользователя: 3–20 символов, только латинские буквы, цифры и _.")
+      return
+    }
 
-    const fields: { fullName?: string; bio?: string } = {}
+    const fields: { username?: string; fullName?: string; bio?: string } = {}
+    if (usernameValue !== savedProfile.username) fields.username = usernameValue
     if (fullName.trim() !== (savedProfile.fullName ?? "")) fields.fullName = fullName.trim()
     if (bio.trim() !== (savedProfile.bio ?? "")) fields.bio = bio.trim()
 
@@ -91,20 +103,28 @@ function EditProfileForm({ user }: { user: User }) {
       let payload: typeof fields | FormData = fields
       if (avatar) {
         const formData = new FormData()
+        if (fields.username !== undefined) formData.append("username", fields.username)
         if (fields.fullName !== undefined) formData.append("fullName", fields.fullName)
         if (fields.bio !== undefined) formData.append("bio", fields.bio)
         formData.append("avatar", avatar)
         payload = formData
       }
-      const { data } = await api.patch<{ data: Pick<User, "fullName" | "bio" | "avatarUrl"> }>("/users/me", payload)
+      const { data } = await api.patch<{ data: Pick<User, "username" | "fullName" | "bio" | "avatarUrl"> }>("/users/me", payload)
+      if (fields.username !== undefined) {
+        await refreshUser()
+        router.replace(`/${encodeURIComponent(data.data.username)}`)
+        return
+      }
       setSavedProfile({ ...savedProfile, ...data.data })
       setFullName(data.data.fullName ?? "")
       setBio(data.data.bio ?? "")
       setAvatar(null)
       setPreview("")
       setMessage("Изменения сохранены.")
-    } catch {
-      setError("Не удалось сохранить изменения. Попробуйте ещё раз.")
+    } catch (err) {
+      setError(isAxiosError(err) && err.response?.status === 409 && fields.username !== undefined
+        ? "Это имя пользователя уже занято."
+        : "Не удалось сохранить изменения. Попробуйте ещё раз.")
     } finally {
       setSaving(false)
     }
@@ -161,7 +181,7 @@ function EditProfileForm({ user }: { user: User }) {
           </label>
           <label className={fieldClass}>
             <span className={labelClass}><span className="md:hidden">Имя пользователя</span><span className="hidden md:inline">Username</span></span>
-            <input name="username" value={user.username} readOnly className={inputClass} />
+            <input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={20} value={username} onChange={(event) => setUsername(event.target.value.replace(/\s/g, ""))} disabled={saving} className={inputClass} />
           </label>
           <label className={fieldClass}>
             <span className={labelClass}><span className="md:hidden">Биография</span><span className="hidden md:inline">Bio</span></span>
