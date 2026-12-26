@@ -39,12 +39,18 @@ type PostData = Prisma.PostGetPayload<{
   select: ReturnType<typeof getPostSelect>;
 }>;
 
+function legacyVideoUrl(imageUrl: string) {
+  if (!/^https:\/\/res\.cloudinary\.com\/[^/]+\/video\/upload\/v\d+\/.+\.jpg(?:\?[^#]*)?$/i.test(imageUrl)) return null;
+  return imageUrl.replace(/\.jpg(?=\?|$)/i, ".mp4");
+}
+
 export const formatPost = (post: PostData) => {
   const { followers, ...author } = post.user;
+  const legacyVideo = post.videoUrl ? null : legacyVideoUrl(post.imageUrl);
   return {
     id: post.id,
-    imageUrl: post.imageUrl,
-    videoUrl: post.videoUrl,
+    imageUrl: legacyVideo ? post.imageUrl.replace("/video/upload/", "/video/upload/so_0/") : post.imageUrl,
+    videoUrl: post.videoUrl ?? legacyVideo,
     isReel: post.isReel,
     caption: post.caption,
     createdAt: post.createdAt,
@@ -144,7 +150,7 @@ export const updatePost = async (
 export const deletePost = async (postId: string, userId: string) => {
   const post = await getOwnPost(postId, userId);
   const publicId = post.imagePublicId;
-  const isVideo = Boolean(post.videoUrl);
+  const isVideo = Boolean(post.videoUrl || legacyVideoUrl(post.imageUrl));
 
   await prisma.$transaction([
     prisma.mediaCleanup.create({ data: { publicId, isVideo } }),

@@ -21,7 +21,13 @@ export const errorHandler: ErrorRequestHandler = (
     return;
   }
 
-  if (error instanceof Prisma.PrismaClientKnownRequestError && ["P1001", "P1017", "P2024"].includes(error.code)) {
+  const databaseUnavailable =
+    (error instanceof Prisma.PrismaClientKnownRequestError &&
+      (["P1001", "P1017", "P2024"].includes(error.code) ||
+        (error.code === "P2028" && /Unable to start a transaction|expired transaction/.test(error.message)))) ||
+    (error instanceof Error && error.message === "Connection terminated due to connection timeout");
+
+  if (databaseUnavailable) {
     res.status(503).json({ status: "error", message: "Database connection temporarily unavailable" });
     return;
   }
