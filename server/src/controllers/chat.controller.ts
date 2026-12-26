@@ -58,7 +58,7 @@ export const chatController = {
     try {
       const userId = req.userId!;
       const conversationId = String(req.params.conversationId);
-      const { content, imageUrl, imagePublicId } = req.body;
+      const { content, imageUrl, imagePublicId, replyToId } = req.body;
 
       if (!content && !imageUrl) throw new AppError(400, "content or imageUrl required");
 
@@ -68,6 +68,8 @@ export const chatController = {
         content || "",
         imageUrl,
         imagePublicId,
+        undefined,
+        typeof replyToId === "string" ? replyToId : undefined,
       );
       if (!message) throw new AppError(403, "Not a participant");
 
@@ -91,6 +93,30 @@ export const chatController = {
         audioDuration: duration,
       });
       res.status(201).json({ status: "success", data: { message } });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async react(req: Request, res: Response, next: NextFunction) {
+    try {
+      const raw = req.body?.emoji;
+      const emoji = typeof raw === "string" && raw.trim() ? raw.trim() : null;
+      // one emoji (may be several code points, e.g. ❤️ or 👍🏽)
+      if (emoji && (emoji.length > 16 || !/\p{Extended_Pictographic}/u.test(emoji))) throw new AppError(400, "Invalid emoji");
+      const reactions = await chatService.react(String(req.params.messageId), req.userId!, emoji);
+      if (!reactions) throw new AppError(404, "Message not found");
+      res.json({ status: "success", data: { reactions } });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async deleteMessage(req: Request, res: Response, next: NextFunction) {
+    try {
+      const ok = await chatService.deleteMessage(String(req.params.messageId), req.userId!);
+      if (!ok) throw new AppError(404, "Message not found");
+      res.json({ status: "success", data: { ok: true } });
     } catch (err) {
       next(err);
     }

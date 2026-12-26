@@ -14,6 +14,8 @@ export default function MomentsFab({ className = "" }: { className?: string }) {
   const [groups, setGroups] = useState<StoryGroup[]>([]);
   const [viewing, setViewing] = useState(false);
   const [cameraOpen, setCameraOpen] = useState(false);
+  // what the open viewer shows; fixed while it is open so a snapshot doesn't vanish mid-view
+  const [session, setSession] = useState<StoryGroup[] | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -28,18 +30,23 @@ export default function MomentsFab({ className = "" }: { className?: string }) {
     return () => { clearTimeout(first); clearInterval(id); };
   }, [load]);
 
-  // Unviewed first, so the viewer opens on fresh moments
-  const isMine = (g: StoryGroup) => g.user.id === user?.id;
-  const rank = (g: StoryGroup) => (isMine(g) ? 0 : g.hasUnviewed ? 2 : 1);
-  const ordered = [...groups].sort((a, b) => rank(b) - rank(a));
-  const unviewed = groups.filter((g) => !isMine(g)).reduce((n, g) => n + g.stories.filter((s) => !s.viewed).length, 0);
+  // View once, like Instagram: only other people's snapshots you haven't seen yet.
+  // Your own snapshots are not shown here, only in the archive (grid button in the camera).
+  const visible = groups
+    .filter((g) => g.user.id !== user?.id)
+    .map((g) => ({ ...g, stories: g.stories.filter((s) => !s.viewed) }))
+    .filter((g) => g.stories.length > 0);
+  const ordered = visible;
+  const unviewed = visible.reduce((n, g) => n + g.stories.length, 0);
   const thumbs = ordered.flatMap((g) => g.stories).slice(0, 2);
 
   return (
     <>
       <button
         type="button"
-        onClick={() => (groups.length ? setViewing(true) : setCameraOpen(true))}
+        onClick={() => {
+          if (ordered.length) { setSession(ordered); setViewing(true); } else setCameraOpen(true);
+        }}
         aria-label="Моментальные снимки"
         className={`fixed z-20 grid size-[62px] place-items-center ${className}`}
       >
@@ -64,13 +71,13 @@ export default function MomentsFab({ className = "" }: { className?: string }) {
         )}
       </button>
 
-      {viewing && ordered.length > 0 && (
+      {viewing && session && session.length > 0 && (
         <StoryViewer
-          groups={ordered}
+          groups={session}
           startGroup={0}
           startStory={0}
-          onClose={() => setViewing(false)}
-          onOpenCamera={() => { setViewing(false); setCameraOpen(true); }}
+          onClose={() => { setViewing(false); setSession(null); }}
+          onOpenCamera={() => { setViewing(false); setSession(null); setCameraOpen(true); }}
           onViewed={(storyId) => {
             api.post(`/stories/${storyId}/view`).catch(() => {});
             setGroups((prev) =>

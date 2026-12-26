@@ -1,5 +1,14 @@
 import { prisma } from "../config/prisma.js";
 
+const userSelect = { id: true, username: true, fullName: true, avatarUrl: true } as const;
+const messageInclude = {
+  sender: { select: userSelect },
+  reactions: { select: { emoji: true, userId: true }, orderBy: { createdAt: "asc" as const } },
+  replyTo: {
+    select: { id: true, content: true, imageUrl: true, audioUrl: true, sender: { select: { id: true, username: true } } },
+  },
+};
+
 export const chatService = {
   async getConversations(userId: string) {
     const participations = await prisma.conversationParticipant.findMany({
@@ -132,9 +141,7 @@ export const chatService = {
     const [messages, total] = await Promise.all([
       prisma.message.findMany({
         where: { conversationId },
-        include: {
-          sender: { select: { id: true, username: true, fullName: true, avatarUrl: true } },
-        },
+        include: messageInclude,
         orderBy: { createdAt: "desc" },
         skip: (page - 1) * limit,
         take: limit,
@@ -163,19 +170,23 @@ export const chatService = {
     imageUrl?: string,
     imagePublicId?: string,
     audio?: { audioUrl: string; audioDuration: number },
+    replyToId?: string,
   ) {
     // Verify sender is participant
     const participant = await prisma.conversationParticipant.findUnique({
       where: { userId_conversationId: { userId: senderId, conversationId } },
     });
     if (!participant) return null;
+    // a reply must point to a message of the same chat
+    if (replyToId) {
+      const target = await prisma.message.findFirst({ where: { id: replyToId, conversationId }, select: { id: true } });
+      if (!target) replyToId = undefined;
+    }
 
     const [message] = await prisma.$transaction([
       prisma.message.create({
-        data: { conversationId, senderId, content, imageUrl, imagePublicId, ...audio },
-        include: {
-          sender: { select: { id: true, username: true, fullName: true, avatarUrl: true } },
-        },
+        data: { conversationId, senderId, content, imageUrl, imagePublicId, replyToId: replyToId || undefined, ...audio },
+        include: messageInclude,
       }),
       prisma.conversation.update({
         where: { id: conversationId },
@@ -184,5 +195,32 @@ export const chatService = {
     ]);
 
     return message;
+  },
+
+  /** Sets the user's reaction on a message; the same emoji again removes it (like Instagram). */
+  async react(messageId: string, userId: string, emoji: string | null) {
+    const message = await prisma.message.findUnique({ where: { id: messageId }, select: { conversationId: true } });
+    if (!message || !(await this.isParticipant(message.conversationId, userId))) return null;
+    const current = await prisma.messageReaction.findUnique({ where: { messageId_userId: { messageId, userId } } });
+    if (!emoji || current?.emoji === emoji) {
+      if (current) await prisma.messageReaction.delete({ where: { id: current.id } });
+    } else {
+      await prisma.messageReaction.upsert({
+        where: { messageId_userId: { messageId, userId } },
+        create: { messageId, userId, emoji },
+        update: { emoji, createdAt: new Date() },
+      });
+    }
+    return prisma.messageReaction.findMany({
+      where: { messageId },
+      select: { emoji: true, userId: true },
+      orderBy: { createdAt: "asc" },
+    });
+  },
+
+  /** Unsend: only the sender can delete their message, for everyone. */
+  async deleteMessage(messageId: string, userId: string) {
+    const { count } = await prisma.message.deleteMany({ where: { id: messageId, senderId: userId } });
+    return count > 0;
   },
 };

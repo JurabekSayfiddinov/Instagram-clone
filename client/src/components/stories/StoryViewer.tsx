@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, LayoutGrid, Plus, Send, X } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Camera, LayoutGrid, Send, X } from "lucide-react";
+import { FloatingEmoji, ReactionBar } from "@/components/chat/EmojiReactions";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthProvider";
 import Avatar from "@/components/posts/Avatar";
@@ -17,21 +18,16 @@ type Props = {
   onOpenCamera?: () => void;
 };
 
-const DURATION = 6000;
-const REACTIONS = ["😂", "❤️", "😍", "🦔"];
 const SHAPE = "rounded-[38%/30%]";
 
 export default function StoryViewer({ groups, startGroup, startStory, onClose, onViewed, onOpenCamera }: Props) {
   const { user } = useAuth();
   const [groupIdx, setGroupIdx] = useState(startGroup);
   const [storyIdx, setStoryIdx] = useState(startStory);
-  const [progress, setProgress] = useState(0);
-  const [paused, setPaused] = useState(false);
   const [reply, setReply] = useState("");
   const [toast, setToast] = useState("");
   const [archiveOpen, setArchiveOpen] = useState(false);
-  const startRef = useRef(0);
-  const elapsedRef = useRef(0);
+  const [floating, setFloating] = useState<{ emoji: string; key: number } | null>(null);
 
   const group = groups[groupIdx];
   const story = group?.stories[storyIdx];
@@ -49,26 +45,11 @@ export default function StoryViewer({ groups, startGroup, startStory, onClose, o
     else if (groupIdx > 0) { setGroupIdx((i) => i - 1); setStoryIdx(groups[groupIdx - 1].stories.length - 1); }
   }, [storyIdx, groupIdx, groups]);
 
-  // New story: reset timer, mark viewed
+  // Mark viewed (no timer: like Instagram snapshots, you tap to go on)
   useEffect(() => {
-    elapsedRef.current = 0;
-    setProgress(0);
     if (story && !story.viewed) onViewed(story.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [story?.id]);
-
-  // Timer
-  useEffect(() => {
-    if (paused || archiveOpen || !story) return;
-    startRef.current = Date.now() - elapsedRef.current;
-    const id = setInterval(() => {
-      elapsedRef.current = Date.now() - startRef.current;
-      const p = Math.min(elapsedRef.current / DURATION, 1);
-      setProgress(p);
-      if (p >= 1) { clearInterval(id); goNext(); }
-    }, 50);
-    return () => clearInterval(id);
-  }, [paused, archiveOpen, story, goNext]);
 
   // Keyboard
   useEffect(() => {
@@ -82,11 +63,19 @@ export default function StoryViewer({ groups, startGroup, startStory, onClose, o
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose, goNext, goPrev]);
 
-  async function sendToAuthor(text: string) {
-    if (!group || isOwn || !text.trim()) return;
+  async function sendToAuthor(text: string, reaction = false) {
+    if (!group || !story || isOwn || !text.trim()) return;
+    if (reaction) {
+      setFloating({ emoji: text, key: Date.now() });
+      setTimeout(() => setFloating(null), 1100);
+    }
     try {
       const { data } = await api.post<{ data: { conversation: { id: string } } }>("/chat", { userId: group.user.id });
-      await api.post(`/chat/${data.data.conversation.id}/messages`, { content: text.trim() });
+      // like Instagram: the message carries the snapshot so the author sees what you reacted to
+      await api.post(`/chat/${data.data.conversation.id}/messages`, {
+        content: reaction ? `Отреагировал(а) на ваш снимок ${text}` : text.trim(),
+        imageUrl: story.imageUrl,
+      });
       setToast("Отправлено");
     } catch {
       setToast("Не удалось отправить");
@@ -116,8 +105,8 @@ export default function StoryViewer({ groups, startGroup, startStory, onClose, o
       </header>
 
       {/* Stacked card */}
-      <div className="relative flex flex-1 items-center justify-center px-6">
-        <div className="relative aspect-[3/4] w-full max-w-[420px]">
+      <div className="relative flex min-h-0 flex-1 items-center justify-center px-6 py-4">
+        <div className="relative aspect-[3/4] h-full max-h-[560px] max-w-full">
           {group.stories.length - storyIdx > 2 && (
             <div className={`absolute inset-0 -translate-y-5 scale-[0.9] bg-[#e8dccb]/80 ${SHAPE}`} />
           )}
@@ -126,24 +115,13 @@ export default function StoryViewer({ groups, startGroup, startStory, onClose, o
           )}
           <div
             className={`absolute inset-0 overflow-hidden bg-black ${SHAPE}`}
-            onPointerDown={() => setPaused(true)}
             onPointerUp={(e) => {
-              setPaused(false);
               const r = e.currentTarget.getBoundingClientRect();
               if (e.clientX - r.left < r.width / 3) goPrev(); else goNext();
             }}
-            onPointerLeave={() => setPaused(false)}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={story.imageUrl} alt="" draggable={false} className="size-full select-none object-cover" />
-            {/* progress */}
-            <div className="absolute inset-x-[18%] top-3 flex gap-1">
-              {group.stories.map((s, i) => (
-                <span key={s.id} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/35">
-                  <span className="block h-full bg-white" style={{ width: i < storyIdx ? "100%" : i === storyIdx ? `${progress * 100}%` : "0%" }} />
-                </span>
-              ))}
-            </div>
           </div>
           <span className="absolute -bottom-9 left-0 -rotate-[20deg] text-sm text-white/80">
             {storyIdx + 1} из {group.stories.length}
@@ -152,7 +130,7 @@ export default function StoryViewer({ groups, startGroup, startStory, onClose, o
       </div>
 
       {/* Author */}
-      <div className="flex items-center justify-center gap-3 pt-12">
+      <div className="flex items-center justify-center gap-3 pt-10">
         <span className="size-11 overflow-hidden rounded-full [&>*]:size-11"><Avatar author={group.user} /></span>
         <span className="text-base">
           <span className="font-semibold">{group.user.username}</span>
@@ -164,18 +142,8 @@ export default function StoryViewer({ groups, startGroup, startStory, onClose, o
       {/* Reactions + reply */}
       {!isOwn ? (
         <div className="grid gap-4 px-6 pt-6 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-          <div className="flex items-center justify-center gap-4">
-            {REACTIONS.map((emoji) => (
-              <button
-                key={emoji}
-                type="button"
-                onClick={() => void sendToAuthor(emoji)}
-                className="grid size-14 place-items-center rounded-full bg-[#2a2a2a] text-2xl transition-transform active:scale-90"
-              >
-                {emoji}
-              </button>
-            ))}
-            <span className="grid size-14 place-items-center rounded-full bg-[#2a2a2a]"><Plus size={26} /></span>
+          <div className="flex justify-center">
+            <ReactionBar onPick={(emoji) => void sendToAuthor(emoji, true)} />
           </div>
           <form
             onSubmit={(e) => { e.preventDefault(); void sendToAuthor(reply); setReply(""); }}
@@ -184,8 +152,6 @@ export default function StoryViewer({ groups, startGroup, startStory, onClose, o
             <input
               value={reply}
               onChange={(e) => setReply(e.target.value)}
-              onFocus={() => setPaused(true)}
-              onBlur={() => setPaused(false)}
               placeholder={`Ответьте ${group.user.username}...`}
               className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-white/60"
             />
@@ -197,6 +163,8 @@ export default function StoryViewer({ groups, startGroup, startStory, onClose, o
       ) : (
         <div className="pb-[max(2rem,env(safe-area-inset-bottom))]" />
       )}
+
+      {floating && <FloatingEmoji key={floating.key} emoji={floating.emoji} />}
 
       {archiveOpen && <StoryArchive onClose={() => setArchiveOpen(false)} />}
 

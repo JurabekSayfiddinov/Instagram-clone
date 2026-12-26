@@ -10,6 +10,8 @@ router.use(authMiddleware);
 router.get("/", chatController.getConversations);
 router.get("/unread-count", chatController.unreadCount);
 router.post("/", chatController.getOrCreate);
+router.put("/messages/:messageId/reaction", chatController.react);
+router.delete("/messages/:messageId", chatController.deleteMessage);
 router.get("/:conversationId/messages", chatController.getMessages);
 router.post("/:conversationId/messages", chatController.sendMessage);
 router.post("/:conversationId/voice", uploadVoice, chatController.sendVoice);

@@ -73,6 +73,7 @@ export const ModelName = {
   Call: 'Call',
   ConversationParticipant: 'ConversationParticipant',
   Message: 'Message',
+  MessageReaction: 'MessageReaction',
   Note: 'Note'
 } as const
 
@@ -330,12 +331,24 @@ export const MessageScalarFieldEnum = {
   imagePublicId: 'imagePublicId',
   audioUrl: 'audioUrl',
   audioDuration: 'audioDuration',
+  replyToId: 'replyToId',
   senderId: 'senderId',
   conversationId: 'conversationId',
   createdAt: 'createdAt'
 } as const
 
 export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
+
+
+export const MessageReactionScalarFieldEnum = {
+  id: 'id',
+  messageId: 'messageId',
+  userId: 'userId',
+  emoji: 'emoji',
+  createdAt: 'createdAt'
+} as const
+
+export type MessageReactionScalarFieldEnum = (typeof MessageReactionScalarFieldEnum)[keyof typeof MessageReactionScalarFieldEnum]
 
 
 export const NoteScalarFieldEnum = {

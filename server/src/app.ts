@@ -16,6 +16,16 @@ app.use(
 );
 
 app.use(express.json());
+
+// Logs slow requests (>400 ms) to find what is slow
+app.use((req, res, next) => {
+  const start = Date.now();
+  res.on("finish", () => {
+    const ms = Date.now() - start;
+    if (ms > 400) console.log(`[slow] ${req.method} ${req.originalUrl} ${res.statusCode} ${ms}ms`);
+  });
+  next();
+});
 app.use(cookieParser());
 
 app.get("/", (_req, res) => {
