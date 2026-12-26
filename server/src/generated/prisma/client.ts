@@ -137,6 +137,11 @@ export type StoryView = Prisma.StoryViewModel
  */
 export type Conversation = Prisma.ConversationModel
 /**
+ * Model Call
+ * Audio/video call signalling, stored in the DB so calls work between different servers
+ */
+export type Call = Prisma.CallModel
+/**
  * Model ConversationParticipant
  * 
  */

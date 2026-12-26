@@ -263,8 +263,30 @@ model Conversation {
 
   participants ConversationParticipant[]
   messages     Message[]
+  calls        Call[]
 
   @@index([updatedAt])
+}
+
+/// Audio/video call signalling, stored in the DB so calls work between different servers
+model Call {
+  id             String    @id @default(uuid())
+  conversationId String
+  callerId       String
+  calleeId       String
+  video          Boolean   @default(false)
+  offer          String
+  answer         String?
+  status         String    @default("ringing")
+  createdAt      DateTime  @default(now())
+  startedAt      DateTime?
+  callerSeenAt   DateTime  @default(now())
+  calleeSeenAt   DateTime?
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([calleeId, status])
+  @@index([callerId, status])
 }
 
 model ConversationParticipant {
