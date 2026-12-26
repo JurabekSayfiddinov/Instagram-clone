@@ -1,0 +1,6 @@
+// ===== ДОБАВЬТЕ ЭТИ СТРОКИ В model User (перед закрывающей }) =====
+
+  stories       Story[]
+  storyViews    StoryView[]
+  conversations ConversationParticipant[]
+  sentMessages  Message[]

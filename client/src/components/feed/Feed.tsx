@@ -82,7 +82,7 @@ export function FeedNavigation({ user, active, showMobile = true }: { user: Auth
           <House size={26} className={active === "feed" ? "fill-current [&>path:first-child]:fill-[#0c1014]" : undefined} />
         <span data-rail-label>Главная</span></Link>
         <Link href="/reels" aria-label="Reels" aria-current={active === "reels" ? "page" : undefined} className={navLink}><SquarePlay size={24} /><span data-rail-label>Reels</span></Link>
-        <Link href="/messages" aria-label="Сообщения" aria-current={active === "messages" ? "page" : undefined} className={navLink}><Send size={24} /><span data-rail-label>Сообщения</span></Link>
+        <Link href="/direct" aria-label="Сообщения" aria-current={active === "messages" ? "page" : undefined} className={navLink}><Send size={24} /><span data-rail-label>Сообщения</span></Link>
         <Link href="/search" aria-label="Поиск" aria-current={active === "search" ? "page" : undefined} className={`${navLink} aria-[current=page]:bg-white/10`}><Search size={25} /><span data-rail-label>Поиск</span></Link>
         <Link href="/notifications" aria-label="Уведомления" aria-current={active === "notifications" ? "page" : undefined} className={navLink + " hidden md:grid aria-[current=page]:bg-white/10"}>
           <Heart size={24} /><span data-rail-label>Уведомления</span>
@@ -100,7 +100,7 @@ export function FeedNavigation({ user, active, showMobile = true }: { user: Auth
         </Link>
         <AccountMenu />
       </nav>
-      {active !== "messages" && <Link href="/messages" aria-label="Сообщения" className="fixed right-5 bottom-5 z-10 hidden h-14 items-center gap-3 rounded-full border border-[#323438] bg-[#212328] px-4 text-base font-bold md:flex">
+      {active !== "messages" && <Link href="/direct" aria-label="Сообщения" className="fixed right-5 bottom-5 z-10 hidden h-14 items-center gap-3 rounded-full border border-[#323438] bg-[#212328] px-4 text-base font-bold md:flex">
         <Send size={23} />
         Сообщения
         <span aria-hidden="true" className="ml-3 flex -space-x-1">

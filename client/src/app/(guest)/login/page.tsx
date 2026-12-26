@@ -59,13 +59,13 @@ router.replace("/");
   };
 
   const inputClass =
-    "w-full rounded-xl border border-slate-700 " +
-    "bg-slate-900/60 px-5 py-4 text-white " +
-    "placeholder:text-slate-400 outline-none " +
-    "focus:border-violet-400 transition";
+    "w-full rounded-xl border border-[#262626] " +
+    "bg-black/60 px-5 py-4 text-white " +
+    "placeholder:text-[#a8a8a8] outline-none " +
+    "focus:border-[#a8a8a8] transition";
 
   return (
-    <main className="min-h-screen bg-[#11131b] text-white lg:grid lg:grid-cols-[45%_55%]">
+    <main className="min-h-screen bg-[#0c1014] text-white lg:grid lg:grid-cols-[45%_55%]">
 
       {/* Left section */}
       <section
@@ -76,7 +76,7 @@ router.replace("/");
         }}
       >
         <div className="flex items-center gap-4">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-linear-to-br from-violet-600 via-fuchsia-500 to-orange-400">
+          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-linear-to-br from-[#4a5df9] via-fuchsia-500 to-orange-400">
             <Camera size={36} strokeWidth={2} />
           </div>
 
@@ -90,7 +90,7 @@ router.replace("/");
             Your world, one photo at a time.
           </h2>
 
-          <p className="mt-5 text-lg text-slate-300">
+          <p className="mt-5 text-lg text-[#dbdbdb]">
             Share moments with the people who matter.
           </p>
         </div>
@@ -103,7 +103,7 @@ router.replace("/");
 
           {/* Mobile logo */}
           <div className="mb-10 flex items-center gap-3 lg:hidden">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-linear-to-br from-violet-600 via-fuchsia-500 to-orange-400">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-linear-to-br from-[#4a5df9] via-fuchsia-500 to-orange-400">
               <Camera size={28} />
             </div>
 
@@ -116,7 +116,7 @@ router.replace("/");
             Welcome back
           </h2>
 
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-[#a8a8a8]">
             Log in to your account.
           </p>
 
@@ -158,7 +158,7 @@ router.replace("/");
                     ? "Hide password"
                     : "Show password"
                 }
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-white"
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-[#a8a8a8] transition hover:text-white"
               >
                 {showPassword ? (
                   <EyeOff size={20} />
@@ -182,7 +182,7 @@ router.replace("/");
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-xl bg-violet-600 py-4 font-semibold transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-xl bg-[#4a5df9] py-4 font-semibold transition hover:bg-[#3b4ee0] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading ? "Logging in..." : "Log in"}
             </button>
@@ -190,11 +190,11 @@ router.replace("/");
           </form>
 
           {/* Register link */}
-          <div className="mt-8 border-t border-slate-700 pt-6">
+          <div className="mt-8 border-t border-[#262626] pt-6">
 
             <Link
               href="/register"
-              className="block w-full rounded-xl border border-violet-500 py-4 text-center font-medium text-violet-400 transition hover:bg-violet-500/10"
+              className="block w-full rounded-xl border border-[#a8a8a8] py-4 text-center font-medium text-[#85a1ff] transition hover:bg-white/5"
             >
               Create new account
             </Link>

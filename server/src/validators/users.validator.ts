@@ -9,6 +9,14 @@ export const searchUsersSchema = z.object({
 })
 
 export const updateOwnProfileSchema = z.strictObject({
+  username: z
+    .string()
+    .trim()
+    .min(3, "Username must contain at least 3 characters")
+    .max(20, "Username is too long")
+    .regex(/^[A-Za-z0-9_]+$/, "Username can contain only letters, numbers and underscores")
+    .transform((value) => value.toLowerCase())
+    .optional(),
   fullName: z.string().trim().max(80).optional(),
   bio: z.string().trim().max(160).optional(),
 })
