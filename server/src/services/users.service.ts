@@ -130,8 +130,9 @@ export async function getProfilePosts(
 
 const profileEditSelect = { id: true, username: true, fullName: true, bio: true, avatarUrl: true }
 
-export async function updateOwnProfile(userId: string, fields: { fullName?: string; bio?: string }, avatar?: Buffer) {
+export async function updateOwnProfile(userId: string, fields: { username?: string; fullName?: string; bio?: string }, avatar?: Buffer) {
   const data = {
+    ...(fields.username !== undefined && { username: fields.username }),
     ...(fields.fullName !== undefined && { fullName: fields.fullName || null }),
     ...(fields.bio !== undefined && { bio: fields.bio || null }),
   }
@@ -141,6 +142,9 @@ export async function updateOwnProfile(userId: string, fields: { fullName?: stri
   try {
     return await prisma.user.update({ where: { id: userId }, data, select: profileEditSelect })
   } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      throw new AppError(409, "Username is already taken")
+    }
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
       throw new AppError(404, "User not found")
     }
@@ -148,7 +152,7 @@ export async function updateOwnProfile(userId: string, fields: { fullName?: stri
   }
 }
 
-async function replaceProfileAvatar(userId: string, fields: { fullName?: string | null; bio?: string | null }, avatar: Buffer) {
+async function replaceProfileAvatar(userId: string, fields: { username?: string; fullName?: string | null; bio?: string | null }, avatar: Buffer) {
   const previous = await prisma.user.findUnique({
     where: { id: userId },
     select: { avatarPublicId: true },
@@ -174,6 +178,9 @@ async function replaceProfileAvatar(userId: string, fields: { fullName?: string 
       update: {},
       create: { publicId: media.imagePublicId },
     })
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      throw new AppError(409, "Username is already taken")
+    }
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
       throw new AppError(409, "Avatar changed. Try again")
     }

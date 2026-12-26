@@ -2,11 +2,10 @@
 
 import { useEffect, useState, type CSSProperties } from "react"
 import Link from "next/link"
-import { Ellipsis, Heart, House, Menu, MessageCircle, Plus, Search, SquarePlus } from "lucide-react"
+import { MessageCircle, Plus } from "lucide-react"
 import { useAuth } from "@/context/AuthProvider"
 import { api } from "@/lib/api"
 import type { Post } from "@/types/post"
-import LogoutButton from "@/components/LogoutButton"
 import Avatar from "@/components/posts/Avatar"
 import PostCard from "@/components/posts/PostCard"
 import styles from "./Feed.module.css"
@@ -16,7 +15,6 @@ type FeedPage = {
   pagination: { page: number; limit: number; total: number; hasMore: boolean }
 }
 
-const navLink = "flex min-h-11 items-center justify-center gap-4 rounded-lg px-2 hover:bg-white/5 md:px-3 xl:justify-start"
 
 export default function Feed() {
   const { user } = useAuth()
@@ -42,30 +40,9 @@ export default function Feed() {
         </div>
       </header>
 
-      {/* Desktop sidebar nav */}
-      <nav aria-label="Основная навигация" className="fixed inset-x-0 bottom-0 z-10 flex min-h-14 items-center justify-around border-t border-[#262626] bg-[#0c1014] pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-[73px] md:flex-col md:items-stretch md:justify-start md:gap-2 md:border-t-0 md:border-r md:border-[#262626] md:bg-[#0c1014] md:px-3 md:pt-8 xl:w-[245px]">
-        <Link href="/" className={`${styles.wordmark} mb-5 hidden px-3 text-[23px] xl:block`}>Moments</Link>
-        <Link href="/" aria-current="page" aria-label="Главная" className={navLink}>
-          <House size={24} className="fill-current [&>path]:last:fill-none" /><span className="hidden font-semibold xl:inline">Home</span>
-        </Link>
-        <Link href="/search" aria-label="Поиск" className={navLink}>
-          <Search size={24} /><span className="hidden xl:inline">Search</span>
-        </Link>
-        <Link href="/direct" aria-label="Сообщения" className={`${navLink} hidden md:flex`}>
-          <MessageCircle size={24} /><span className="hidden xl:inline">Messages</span>
-        </Link>
-        <Link href="/posts/new" aria-label="Создать" className={`${navLink} hidden md:flex`}>
-          <SquarePlus size={24} /><span className="hidden xl:inline">Create</span>
-        </Link>
-        <Link href={profileHref} aria-label="Профиль" className={navLink}>
-          <span className={`${styles.accountAvatar} grid size-7 place-items-center overflow-hidden rounded-full [&>*]:size-7 [&>*]:text-xs`}><Avatar author={user} /></span>
-          <span className="hidden xl:inline">Profile</span>
-        </Link>
-        <AccountMenu />
-      </nav>
 
       {/* Main content */}
-      <main className="pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:ml-[73px] md:px-6 md:pt-10 md:pb-10 xl:ml-[245px]">
+      <main className="md:px-6 md:pt-10 md:pb-10">
         <div className="mx-auto max-w-[980px] xl:grid xl:grid-cols-[minmax(0,612px)_minmax(0,280px)] xl:gap-14">
           <section aria-label="Лента" className="mx-auto w-full min-w-0 max-w-[470px]">
             {/* Feed posts */}
@@ -86,18 +63,6 @@ export default function Feed() {
   )
 }
 
-function AccountMenu({ mobile = false }: { mobile?: boolean }) {
-  return (
-    <details className={mobile ? "relative" : "relative mt-auto mb-5 hidden md:block"}>
-      <summary aria-label="Меню аккаунта" className={`${navLink} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}>
-          {mobile ? <Ellipsis size={26} /> : <Menu size={23} />}<span className="hidden xl:inline">More</span>
-      </summary>
-      <div className={`absolute z-20 w-max rounded-xl border p-2 shadow-md ${mobile ? "top-12 right-0 border-[#262626] bg-[#262626]" : "bottom-full left-0 border-[#262626] bg-[#262626]"}`}>
-        <LogoutButton />
-      </div>
-    </details>
-  )
-}
 
 function FeedPosts({ viewerId, onReload }: { viewerId: string; onReload: () => void }) {
   const [feed, setFeed] = useState<FeedPage | null>(null)

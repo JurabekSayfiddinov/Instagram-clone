@@ -70,21 +70,32 @@ export const storyService = {
     return result;
   },
 
+  async getArchive(userId: string) {
+    return prisma.story.findMany({
+      where: { userId },
+      select: { id: true, imageUrl: true, createdAt: true, expiresAt: true, viewsCount: true },
+      orderBy: { createdAt: "desc" },
+    });
+  },
+
   async viewStory(userId: string, storyId: string) {
     const story = await prisma.story.findUnique({ where: { id: storyId } });
     if (!story || story.expiresAt < new Date()) return null;
 
-    await prisma.$transaction([
-      prisma.storyView.upsert({
-        where: { userId_storyId: { userId, storyId } },
-        create: { userId, storyId },
-        update: { viewedAt: new Date() },
-      }),
-      prisma.story.update({
-        where: { id: storyId },
-        data: { viewsCount: { increment: 1 } },
-      }),
-    ]);
+    if (story.userId === userId) return story;
+
+    const seen = await prisma.storyView.findUnique({
+      where: { userId_storyId: { userId, storyId } },
+    });
+    if (!seen) {
+      await prisma.$transaction([
+        prisma.storyView.create({ data: { userId, storyId } }),
+        prisma.story.update({
+          where: { id: storyId },
+          data: { viewsCount: { increment: 1 } },
+        }),
+      ]);
+    }
 
     return story;
   },

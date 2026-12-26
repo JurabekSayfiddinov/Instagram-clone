@@ -84,8 +84,8 @@ export async function patchOwnProfile(req: Request, res: Response, next: NextFun
       return
     }
 
-    if (!req.file && result.data.fullName === undefined && result.data.bio === undefined) {
-      res.status(400).json({ status: "error", message: "Provide fullName, bio or avatar" })
+    if (!req.file && result.data.username === undefined && result.data.fullName === undefined && result.data.bio === undefined) {
+      res.status(400).json({ status: "error", message: "Provide username, fullName, bio or avatar" })
       return
     }
 

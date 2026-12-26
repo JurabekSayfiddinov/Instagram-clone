@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from "react"
 import { isAxiosError } from "axios"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowLeft, Camera, Grid3X3, Home, Search, MessageCircle, SquarePlus } from "lucide-react"
+import { ArrowLeft, Camera, Grid3X3 } from "lucide-react"
 import { useParams } from "next/navigation"
 import { useAuth } from "@/context/AuthProvider"
 import { api } from "@/lib/api"
@@ -33,25 +33,7 @@ type GridResponse = {
 export default function ProfilePage() {
   return (
     <div className="min-h-dvh bg-[#0c1014] text-[#f5f5f5] md:bg-[#0c1014] md:text-[#f5f5f5]">
-      <nav aria-label="Main navigation" className="fixed inset-y-0 left-0 hidden w-[73px] flex-col items-center gap-5 border-r border-[#262626] pt-8 md:flex xl:w-[245px] xl:items-stretch xl:gap-1 xl:px-3 xl:pt-24">
-        <Link href="/" aria-label="Home" className="flex items-center gap-4 xl:min-h-[52px] xl:px-3">
-          <Home size={24} />
-          <span className="hidden text-sm xl:block">Home</span>
-        </Link>
-        <Link href="/search" aria-label="Search" className="flex items-center gap-4 xl:min-h-[52px] xl:px-3">
-          <Search size={24} />
-          <span className="hidden text-sm xl:block">Search</span>
-        </Link>
-        <Link href="/direct" aria-label="Messages" className="flex items-center gap-4 xl:min-h-[52px] xl:px-3">
-          <MessageCircle size={24} />
-          <span className="hidden text-sm xl:block">Messages</span>
-        </Link>
-        <Link href="/posts/new" aria-label="Create" className="flex items-center gap-4 xl:min-h-[52px] xl:px-3">
-          <SquarePlus size={24} />
-          <span className="hidden text-sm xl:block">Create</span>
-        </Link>
-      </nav>
-      <main className="md:ml-[73px] xl:ml-[245px]">
+      <main>
         <div className="mx-auto max-w-[935px]">
           <Suspense fallback={<p role="status" className="p-5">Загрузка…</p>}>
             <ProfileRoute />

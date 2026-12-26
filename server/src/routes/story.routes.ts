@@ -1,13 +1,15 @@
 import { Router } from "express";
 import { storyController } from "../controllers/story.controller.js";
-import { requireAuth } from "../middlewares/auth.middleware.js";
+import { authMiddleware } from "../middlewares/auth.middleware.js";
+import { uploadImage } from "../middlewares/upload.middleware.js";
 
 const router = Router();
 
-router.use(requireAuth);
+router.use(authMiddleware);
 
 router.get("/", storyController.getFeed);
-router.post("/", storyController.create);
+router.get("/archive", storyController.archive);
+router.post("/", uploadImage, storyController.create);
 router.post("/:storyId/view", storyController.view);
 router.delete("/:storyId", storyController.delete);
 

@@ -5,7 +5,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { isAxiosError } from "axios"
-import { ArrowLeft, Camera, Check, House, ImagePlus, Search, SquarePlus, UserRound, MessageCircle } from "lucide-react"
+import { ArrowLeft, Camera, Check, ImagePlus, UserRound } from "lucide-react"
 import { useAuth, type User } from "@/context/AuthProvider"
 import { api } from "@/lib/api"
 
@@ -132,15 +132,7 @@ function EditProfileForm({ user }: { user: User }) {
 
   return (
     <div className="min-h-dvh bg-[#0c1014] text-[#f5f5f5] md:bg-[#0c1014] md:text-[#f5f5f5]">
-      <nav aria-label="Main navigation" className="fixed inset-y-0 left-0 hidden w-[72px] flex-col gap-1 border-r border-[#262626] bg-[#0c1014] px-3 pt-24 md:flex xl:w-[245px] xl:pt-8">
-        <Link href="/" className="mb-7 hidden pl-3 text-xl font-semibold xl:block">Moments</Link>
-        <Link href="/" aria-label="Home" className="flex h-[52px] items-center gap-4 px-3"><House size={24} /><span className="hidden xl:inline">Home</span></Link>
-        <Link href="/search" aria-label="Search" className="flex h-[52px] items-center gap-4 px-3"><Search size={24} /><span className="hidden xl:inline">Search</span></Link>
-        <Link href="/direct" aria-label="Messages" className="flex h-[52px] items-center gap-4 px-3"><MessageCircle size={24} /><span className="hidden xl:inline">Messages</span></Link>
-        <Link href="/posts/new" aria-label="Create" className="flex h-[52px] items-center gap-4 px-3"><SquarePlus size={24} /><span className="hidden xl:inline">Create</span></Link>
-        <Link href={profileHref} aria-label="Profile" className="flex h-[52px] items-center gap-4 px-3"><UserRound size={24} /><span className="hidden xl:inline">Profile</span></Link>
-      </nav>
-      <main className="md:ml-[72px] md:p-6 xl:ml-[245px] xl:pt-[30px]">
+      <main className="md:p-6 xl:pt-[30px]">
       <div className="mx-auto max-w-[935px] md:flex md:border md:border-[#262626] md:bg-[#0c1014]">
         <aside className="hidden w-[180px] shrink-0 border-r border-[#262626] md:block xl:w-[245px]">
           <Link href="/settings/profile" aria-current="page" className="-ml-px block border-l-2 border-[#262626] px-8 py-4 font-semibold">Edit profile</Link>

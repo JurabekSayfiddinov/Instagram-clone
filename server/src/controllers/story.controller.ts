@@ -1,19 +1,19 @@
 import type { Request, Response, NextFunction } from "express";
 import { storyService } from "../services/story.service.js";
+import { uploadMedia, removeMedia } from "../services/media.service.js";
 import { AppError } from "../utils/app-error.js";
 
 export const storyController = {
   async create(req: Request, res: Response, next: NextFunction) {
     try {
-      const userId = req.user!.id;
-      const { imageUrl, imagePublicId } = req.body;
-
-      if (!imageUrl || !imagePublicId) {
-        throw new AppError("imageUrl and imagePublicId are required", 400);
+      const media = await uploadMedia(req.file!.buffer, "instagram-clone/stories");
+      try {
+        const story = await storyService.create(req.userId!, media.imageUrl, media.imagePublicId);
+        res.status(201).json({ status: "success", data: { story } });
+      } catch (error) {
+        await removeMedia(media.imagePublicId);
+        throw error;
       }
-
-      const story = await storyService.create(userId, imageUrl, imagePublicId);
-      res.status(201).json({ status: "success", data: { story } });
     } catch (err) {
       next(err);
     }
@@ -21,37 +21,38 @@ export const storyController = {
 
   async getFeed(req: Request, res: Response, next: NextFunction) {
     try {
-      const userId = req.user!.id;
-      const stories = await storyService.getFeedStories(userId);
+      const stories = await storyService.getFeedStories(req.userId!);
       res.json({ status: "success", data: { stories } });
     } catch (err) {
       next(err);
     }
   },
 
-  async view(req: Request, res: Response, next: NextFunction) {
+  async archive(req: Request, res: Response, next: NextFunction) {
     try {
-      const userId = req.user!.id;
-      const { storyId } = req.params;
-
-      const story = await storyService.viewStory(userId, storyId);
-      if (!story) throw new AppError("Story not found or expired", 404);
-
-      res.json({ status: "success", data: { story } });
+      const stories = await storyService.getArchive(req.userId!);
+      res.json({ status: "success", data: { stories } });
     } catch (err) {
       next(err);
     }
   },
 
-  async delete(req: Request, res: Response, next: NextFunction) {
+  async view(req: Request<{ storyId: string }>, res: Response, next: NextFunction) {
     try {
-      const userId = req.user!.id;
-      const { storyId } = req.params;
+      const story = await storyService.viewStory(req.userId!, req.params.storyId);
+      if (!story) throw new AppError(404, "Story not found or expired");
+      res.json({ status: "success" });
+    } catch (err) {
+      next(err);
+    }
+  },
 
-      const story = await storyService.deleteStory(userId, storyId);
-      if (!story) throw new AppError("Story not found or not yours", 404);
-
-      res.json({ status: "success", message: "Story deleted" });
+  async delete(req: Request<{ storyId: string }>, res: Response, next: NextFunction) {
+    try {
+      const story = await storyService.deleteStory(req.userId!, req.params.storyId);
+      if (!story) throw new AppError(404, "Story not found");
+      await removeMedia(story.imagePublicId);
+      res.json({ status: "success" });
     } catch (err) {
       next(err);
     }

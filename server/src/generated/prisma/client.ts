@@ -101,3 +101,8 @@ export type ConversationParticipant = Prisma.ConversationParticipantModel
  * 
  */
 export type Message = Prisma.MessageModel
+/**
+ * Model Note
+ * 
+ */
+export type Note = Prisma.NoteModel
