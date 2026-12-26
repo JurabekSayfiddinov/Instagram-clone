@@ -8,6 +8,7 @@ import { api } from "@/lib/api"
 import type { Post } from "@/types/post"
 import Avatar from "@/components/posts/Avatar"
 import PostCard from "@/components/posts/PostCard"
+import StoriesBar from "@/components/stories/StoriesBar"
 import { NotificationsLink } from "@/components/AppNav"
 import styles from "./Feed.module.css"
 
@@ -48,6 +49,9 @@ export default function Feed() {
         <div className="mx-auto max-w-[980px] xl:grid xl:grid-cols-[minmax(0,612px)_minmax(0,280px)] xl:gap-14">
           <section aria-label="Лента" className="mx-auto w-full min-w-0 max-w-[470px]">
             {/* Feed posts */}
+            <div className="border-b border-[#262626] md:mb-2 md:border-0">
+              <StoriesBar />
+            </div>
             <FeedPosts key={`${user.id}:${version}`} viewerId={user.id} onReload={reload} />
           </section>
           <aside aria-label="Текущий аккаунт" className="hidden min-w-0 pt-3 xl:block">

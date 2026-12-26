@@ -10,7 +10,7 @@ import StoryCamera from "./StoryCamera";
 import type { StoryGroup } from "@/types/chat";
 
 const RING_NEW = "bg-gradient-to-tr from-[#f9ce34] via-[#ee2a7b] to-[#6228d7]";
-const RING_SEEN = "bg-[#363940] md:bg-[#363636]";
+const RING_SEEN = "bg-[#363636]";
 
 export default function StoriesBar() {
   const { user } = useAuth();
@@ -39,14 +39,14 @@ export default function StoriesBar() {
 
   return (
     <>
-      <div className="flex gap-4 overflow-x-auto px-3 py-3 [scrollbar-width:none] md:px-0 [&::-webkit-scrollbar]:hidden">
+      <div className="flex gap-2 overflow-x-auto px-2 py-3 [scrollbar-width:none] md:px-0 [&::-webkit-scrollbar]:hidden">
         {/* Own story */}
-        <div className="flex w-[72px] shrink-0 flex-col items-center gap-1">
+        <div className="flex w-[84px] shrink-0 flex-col items-center gap-1">
           <div className="relative">
             <button
               type="button"
               onClick={() => (own ? setViewing(ownIndex) : setCameraOpen(true))}
-              aria-label={own ? "Ваш снимок" : "Новый снимок"}
+              aria-label={own ? "Ваша история" : "Добавить историю"}
               className={`grid size-[68px] place-items-center rounded-full p-[3px] ${own ? (own.hasUnviewed ? RING_NEW : RING_SEEN) : ""}`}
             >
               <span className="grid size-full place-items-center overflow-hidden rounded-full bg-[#0c1014] p-[2px] md:bg-[#0c1014] [&>*]:size-full [&>*]:text-lg">
@@ -56,13 +56,13 @@ export default function StoriesBar() {
             <button
               type="button"
               onClick={() => setCameraOpen(true)}
-              aria-label="Добавить снимок"
+              aria-label="Добавить историю"
               className="absolute -right-0.5 -bottom-0.5 grid size-6 place-items-center rounded-full bg-white text-black ring-[3px] ring-[#0c1014] md:bg-[#4a5df9] md:text-white md:ring-[#0c1014]"
             >
               <Plus size={15} strokeWidth={3} />
             </button>
           </div>
-          <span className="w-full truncate text-center text-xs text-[#a8a8a8] md:text-[#a8a8a8]">Ваш снимок</span>
+          <span className="w-full truncate text-center text-xs text-[#a8a8a8] md:text-[#a8a8a8]">Ваша история</span>
         </div>
 
         {others.map(({ g, i }) => (
@@ -70,7 +70,7 @@ export default function StoriesBar() {
             key={g.user.id}
             type="button"
             onClick={() => setViewing(i)}
-            className="flex w-[72px] shrink-0 flex-col items-center gap-1"
+            className="flex w-[84px] shrink-0 flex-col items-center gap-1"
           >
             <span className={`grid size-[68px] place-items-center rounded-full p-[3px] ${g.hasUnviewed ? RING_NEW : RING_SEEN}`}>
               <span className="grid size-full place-items-center overflow-hidden rounded-full bg-[#0c1014] p-[2px] md:bg-[#0c1014] [&>*]:size-full [&>*]:text-lg">
