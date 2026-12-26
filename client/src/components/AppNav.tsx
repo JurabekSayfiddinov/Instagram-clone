@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Camera, Heart, House, ImagePlay, Menu, Radio, Search, Settings, SquarePlay } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
 import { api } from "@/lib/api";
 import Avatar from "@/components/posts/Avatar";
 import LogoutButton from "@/components/LogoutButton";
+import CreatePostModal from "@/components/posts/CreatePostModal";
 
 /** Paper-plane "Direct" icon. */
 export function DirectIcon({ size = 26, filled = false }: { size?: number; filled?: boolean }) {
@@ -86,6 +87,8 @@ export default function AppNav() {
   const pathname = usePathname();
   const [toast, setToast] = useState("");
   const [moreOpen, setMoreOpen] = useState(false);
+  const [createOpen, setCreateOpen] = useState(false);
+  const router = useRouter();
   const [unread, setUnread] = useState(0);
   const userId = user?.id;
   const newNotifications = useNewNotifications(userId);
@@ -162,7 +165,7 @@ export default function AppNav() {
 
         <p className={`${compact ? "hidden" : "hidden xl:block"} px-3 pt-5 pb-2 text-[15px] text-[#a8a8a8]`}>Создать новое</p>
         <span className={`mx-3 my-3 h-px bg-[#262626] ${compact ? "" : "xl:hidden"}`} />
-        <NavItem compact={compact} href="/posts/new" text="Публикация" active={is("/posts/new")}><ImagePlay size={26} /></NavItem>
+        <NavItem compact={compact} onClick={() => setCreateOpen(true)} text="Публикация" active={createOpen}><ImagePlay size={26} /></NavItem>
         <NavItem compact={compact} onClick={soon("Live")} text="Live"><Radio size={26} /></NavItem>
 
         <div ref={moreRef} className="relative mt-auto">
@@ -190,6 +193,13 @@ export default function AppNav() {
             <span className={`size-8 overflow-hidden rounded-full [&>*]:size-8 [&>*]:text-xs ${pathname === profileHref ? "ring-2 ring-white" : ""}`}><Avatar author={user} /></span>
           </TabLink>
         </nav>
+      )}
+
+      {createOpen && (
+        <CreatePostModal
+          onClose={() => setCreateOpen(false)}
+          onCreated={(post) => { setCreateOpen(false); router.push(`/posts/${post.id}`); }}
+        />
       )}
 
       {toast && (
