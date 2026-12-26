@@ -148,7 +148,22 @@ export const chatService = {
     };
   },
 
-  async sendMessage(conversationId: string, senderId: string, content: string, imageUrl?: string, imagePublicId?: string) {
+  async isParticipant(conversationId: string, userId: string) {
+    const p = await prisma.conversationParticipant.findUnique({
+      where: { userId_conversationId: { userId, conversationId } },
+      select: { userId: true },
+    });
+    return Boolean(p);
+  },
+
+  async sendMessage(
+    conversationId: string,
+    senderId: string,
+    content: string,
+    imageUrl?: string,
+    imagePublicId?: string,
+    audio?: { audioUrl: string; audioDuration: number },
+  ) {
     // Verify sender is participant
     const participant = await prisma.conversationParticipant.findUnique({
       where: { userId_conversationId: { userId: senderId, conversationId } },
@@ -157,7 +172,7 @@ export const chatService = {
 
     const [message] = await prisma.$transaction([
       prisma.message.create({
-        data: { conversationId, senderId, content, imageUrl, imagePublicId },
+        data: { conversationId, senderId, content, imageUrl, imagePublicId, ...audio },
         include: {
           sender: { select: { id: true, username: true, fullName: true, avatarUrl: true } },
         },

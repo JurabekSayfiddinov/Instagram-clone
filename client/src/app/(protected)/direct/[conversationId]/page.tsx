@@ -3,12 +3,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Heart, Image as ImageIcon, Info, Mic, Phone, Smile, Video } from "lucide-react";
+import { ArrowLeft, Heart, Image as ImageIcon, Info, Mic, Phone, PhoneIncoming, PhoneMissed, Smile, Video } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthProvider";
 import Avatar from "@/components/posts/Avatar";
 import { useDirect } from "@/components/chat/DirectContext";
 import type { ChatMessage } from "@/types/chat";
+import { useCall } from "@/components/chat/CallProvider";
+import { VoiceBubble, VoiceRecorder } from "@/components/chat/VoiceMessage";
 
 const FIVE_MIN = 5 * 60 * 1000;
 
@@ -23,6 +25,8 @@ export default function ChatPage() {
   const [error, setError] = useState("");
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
+  const [recording, setRecording] = useState(false);
+  const { startCall, inCall } = useCall();
   const bottomRef = useRef<HTMLDivElement>(null);
   const countRef = useRef(-1);
   const reloadRef = useRef(reload);
@@ -73,6 +77,28 @@ export default function ChatPage() {
     }
   }, [conversationId, sending, reload]);
 
+  const sendVoice = useCallback(async (blob: Blob, seconds: number) => {
+    setRecording(false);
+    setSending(true);
+    try {
+      const form = new FormData();
+      const ext = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
+      form.append("audio", blob, `voice.${ext}`);
+      form.append("duration", String(seconds));
+      const { data } = await api.post<{ data: { message: ChatMessage } }>(`/chat/${conversationId}/voice`, form);
+      setMessages((prev) => [...prev, data.data.message]);
+      reload();
+    } catch {
+      setError("Голосовое сообщение не отправлено.");
+    } finally {
+      setSending(false);
+    }
+  }, [conversationId, reload]);
+
+  const call = (video: boolean) => {
+    if (other && !inCall) startCall(conversationId, other, video);
+  };
+
   if (!user) return null;
 
   return (
@@ -90,8 +116,8 @@ export default function ChatPage() {
           </Link>
         )}
         <div className="ml-auto flex items-center gap-2">
-          <span className="grid size-10 place-items-center" aria-hidden><Phone size={24} /></span>
-          <span className="grid size-10 place-items-center" aria-hidden><Video size={26} /></span>
+          <button type="button" onClick={() => call(false)} disabled={!other} aria-label="Аудиозвонок" className="grid size-10 place-items-center rounded-full hover:bg-white/10 disabled:opacity-40"><Phone size={24} /></button>
+          <button type="button" onClick={() => call(true)} disabled={!other} aria-label="Видеозвонок" className="grid size-10 place-items-center rounded-full hover:bg-white/10 disabled:opacity-40"><Video size={26} /></button>
           <span className="grid size-10 place-items-center" aria-hidden><Info size={24} /></span>
         </div>
       </header>
@@ -120,6 +146,7 @@ export default function ChatPage() {
             const showTime = !prev || t - new Date(prev.createdAt).getTime() > FIVE_MIN;
             const lastOfRun = !next || next.sender.id !== msg.sender.id || new Date(next.createdAt).getTime() - t > FIVE_MIN;
             const sharedPost = /^\/posts\/[\w-]+$/.test(msg.content) ? msg.content : null;
+            const callInfo = msg.content.startsWith("📞 ") ? msg.content.slice(3) : null;
             const emojiOnly = /^\p{Extended_Pictographic}{1,3}$/u.test(msg.content.replace(/\s|\uFE0F/g, ""));
 
             return (
@@ -135,7 +162,23 @@ export default function ChatPage() {
                       <Avatar author={msg.sender} />
                     </span>
                   )}
-                  {sharedPost ? (
+                  {msg.audioUrl ? (
+                    <VoiceBubble id={msg.id} src={msg.audioUrl} duration={msg.audioDuration ?? 0} mine={mine} />
+                  ) : callInfo ? (
+                    <button
+                      type="button"
+                      onClick={() => call(callInfo.startsWith("Видео") || callInfo.includes("видео"))}
+                      className="flex items-center gap-3 rounded-[22px] bg-[#25292e] px-4 py-2.5 text-left hover:bg-[#2f3338]"
+                    >
+                      <span className={`grid size-9 place-items-center rounded-full ${/Пропущ|отклон/.test(callInfo) ? "bg-[#ed4956]/20 text-[#ed4956]" : "bg-white/10"}`}>
+                        {/Пропущ|отклон/.test(callInfo) ? <PhoneMissed size={18} /> : callInfo.includes("идео") ? <Video size={18} /> : <PhoneIncoming size={18} />}
+                      </span>
+                      <span>
+                        <span className="block text-[15px] font-semibold">{callInfo.split(" · ")[0]}</span>
+                        <span className="block text-xs text-[#a8a8a8]">{callInfo.split(" · ")[1] ?? "Нажмите, чтобы перезвонить"}</span>
+                      </span>
+                    </button>
+                  ) : sharedPost ? (
                     <Link href={sharedPost} className="w-[220px] overflow-hidden rounded-2xl bg-[#25292e]">
                       {msg.imageUrl && (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -169,6 +212,13 @@ export default function ChatPage() {
         onSubmit={(e) => { e.preventDefault(); void send(text); }}
         className="shrink-0 px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]"
       >
+        {recording ? (
+          <VoiceRecorder
+            onSend={(blob, secs) => void sendVoice(blob, secs)}
+            onCancel={() => setRecording(false)}
+            onError={(m) => { setRecording(false); setError(m); }}
+          />
+        ) : (
         <div className="flex min-h-11 items-center gap-3 rounded-full border border-[#363636] px-4">
           <Smile size={24} className="shrink-0" aria-hidden />
           <input
@@ -183,12 +233,13 @@ export default function ChatPage() {
             </button>
           ) : (
             <span className="flex shrink-0 items-center gap-3">
-              <Mic size={24} aria-hidden />
+              <button type="button" onClick={() => { setError(""); setRecording(true); }} disabled={sending} aria-label="Записать голосовое" className="disabled:opacity-50"><Mic size={24} /></button>
               <ImageIcon size={24} aria-hidden />
               <button type="button" onClick={() => void send("❤️")} aria-label="Отправить сердечко"><Heart size={24} /></button>
             </span>
           )}
         </div>
+        )}
       </form>
     </div>
   );

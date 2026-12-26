@@ -549,7 +549,7 @@ export type $StoryViewPayload<ExtArgs extends runtime.Types.Extensions.InternalA
 export type StoryViewGetPayload<S extends boolean | null | undefined | StoryViewDefaultArgs> = runtime.Types.Result.GetResult<Prisma.$StoryViewPayload, S>
 
 export type StoryViewCountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> =
-  Omit<StoryViewFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+  Omit<StoryViewFindManyArgs, 'select' | 'include' | 'distinct' | 'omit' | 'relationLoadStrategy'> & {
     select?: StoryViewCountAggregateInputType | true
   }
 
@@ -994,6 +994,7 @@ export type StoryViewFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Filter, which StoryView to fetch.
    */
   where: Prisma.StoryViewWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1016,6 +1017,7 @@ export type StoryViewFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extensi
    * Filter, which StoryView to fetch.
    */
   where: Prisma.StoryViewWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1068,6 +1070,7 @@ export type StoryViewFindFirstArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Filter by unique combinations of StoryViews.
    */
   distinct?: Prisma.StoryViewScalarFieldEnum | Prisma.StoryViewScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1120,6 +1123,7 @@ export type StoryViewFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extensio
    * Filter by unique combinations of StoryViews.
    */
   distinct?: Prisma.StoryViewScalarFieldEnum | Prisma.StoryViewScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1172,6 +1176,7 @@ export type StoryViewFindManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Filter by unique combinations of StoryViews.
    */
   distinct?: Prisma.StoryViewScalarFieldEnum | Prisma.StoryViewScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1194,6 +1199,7 @@ export type StoryViewCreateArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * The data needed to create a StoryView.
    */
   data: Prisma.XOR<Prisma.StoryViewCreateInput, Prisma.StoryViewUncheckedCreateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1254,6 +1260,7 @@ export type StoryViewUpdateArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Choose, which StoryView to update.
    */
   where: Prisma.StoryViewWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1332,6 +1339,7 @@ export type StoryViewUpsertArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * In case the StoryView was found with the provided `where` argument, update it with this data.
    */
   update: Prisma.XOR<Prisma.StoryViewUpdateInput, Prisma.StoryViewUncheckedUpdateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1354,6 +1362,7 @@ export type StoryViewDeleteArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Filter which StoryView to delete.
    */
   where: Prisma.StoryViewWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**

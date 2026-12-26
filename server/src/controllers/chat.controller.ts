@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { chatService } from "../services/chat.service.js";
 import { AppError } from "../utils/app-error.js";
+import { uploadMedia } from "../services/media.service.js";
 
 export const chatController = {
   async getConversations(req: Request, res: Response, next: NextFunction) {
@@ -70,6 +71,25 @@ export const chatController = {
       );
       if (!message) throw new AppError(403, "Not a participant");
 
+      res.status(201).json({ status: "success", data: { message } });
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  async sendVoice(req: Request, res: Response, next: NextFunction) {
+    try {
+      const userId = req.userId!;
+      const conversationId = String(req.params.conversationId);
+      const duration = Math.max(1, Math.min(300, Math.round(Number(req.body.duration) || 1)));
+      if (!(await chatService.isParticipant(conversationId, userId))) throw new AppError(403, "Not a participant");
+
+      // Cloudinary stores audio as resource_type "video"
+      const media = await uploadMedia(req.file!.buffer, "instagram-clone/voice", true);
+      const message = await chatService.sendMessage(conversationId, userId, "🎤 Голосовое сообщение", undefined, media.imagePublicId, {
+        audioUrl: media.videoUrl!,
+        audioDuration: duration,
+      });
       res.status(201).json({ status: "success", data: { message } });
     } catch (err) {
       next(err);

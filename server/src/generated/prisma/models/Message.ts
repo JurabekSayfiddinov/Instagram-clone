@@ -20,8 +20,18 @@ export type MessageModel = runtime.Types.Result.DefaultSelection<Prisma.$Message
 
 export type AggregateMessage = {
   _count: MessageCountAggregateOutputType | null
+  _avg: MessageAvgAggregateOutputType | null
+  _sum: MessageSumAggregateOutputType | null
   _min: MessageMinAggregateOutputType | null
   _max: MessageMaxAggregateOutputType | null
+}
+
+export type MessageAvgAggregateOutputType = {
+  audioDuration: number | null
+}
+
+export type MessageSumAggregateOutputType = {
+  audioDuration: number | null
 }
 
 export type MessageMinAggregateOutputType = {
@@ -29,6 +39,8 @@ export type MessageMinAggregateOutputType = {
   content: string | null
   imageUrl: string | null
   imagePublicId: string | null
+  audioUrl: string | null
+  audioDuration: number | null
   senderId: string | null
   conversationId: string | null
   createdAt: Date | null
@@ -39,6 +51,8 @@ export type MessageMaxAggregateOutputType = {
   content: string | null
   imageUrl: string | null
   imagePublicId: string | null
+  audioUrl: string | null
+  audioDuration: number | null
   senderId: string | null
   conversationId: string | null
   createdAt: Date | null
@@ -49,6 +63,8 @@ export type MessageCountAggregateOutputType = {
   content: number
   imageUrl: number
   imagePublicId: number
+  audioUrl: number
+  audioDuration: number
   senderId: number
   conversationId: number
   createdAt: number
@@ -56,11 +72,21 @@ export type MessageCountAggregateOutputType = {
 }
 
 
+export type MessageAvgAggregateInputType = {
+  audioDuration?: true
+}
+
+export type MessageSumAggregateInputType = {
+  audioDuration?: true
+}
+
 export type MessageMinAggregateInputType = {
   id?: true
   content?: true
   imageUrl?: true
   imagePublicId?: true
+  audioUrl?: true
+  audioDuration?: true
   senderId?: true
   conversationId?: true
   createdAt?: true
@@ -71,6 +97,8 @@ export type MessageMaxAggregateInputType = {
   content?: true
   imageUrl?: true
   imagePublicId?: true
+  audioUrl?: true
+  audioDuration?: true
   senderId?: true
   conversationId?: true
   createdAt?: true
@@ -81,6 +109,8 @@ export type MessageCountAggregateInputType = {
   content?: true
   imageUrl?: true
   imagePublicId?: true
+  audioUrl?: true
+  audioDuration?: true
   senderId?: true
   conversationId?: true
   createdAt?: true
@@ -125,6 +155,18 @@ export type MessageAggregateArgs<ExtArgs extends runtime.Types.Extensions.Intern
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: MessageAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: MessageSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: MessageMinAggregateInputType
@@ -155,6 +197,8 @@ export type MessageGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   _count?: MessageCountAggregateInputType | true
+  _avg?: MessageAvgAggregateInputType
+  _sum?: MessageSumAggregateInputType
   _min?: MessageMinAggregateInputType
   _max?: MessageMaxAggregateInputType
 }
@@ -164,10 +208,14 @@ export type MessageGroupByOutputType = {
   content: string
   imageUrl: string | null
   imagePublicId: string | null
+  audioUrl: string | null
+  audioDuration: number | null
   senderId: string
   conversationId: string
   createdAt: Date
   _count: MessageCountAggregateOutputType | null
+  _avg: MessageAvgAggregateOutputType | null
+  _sum: MessageSumAggregateOutputType | null
   _min: MessageMinAggregateOutputType | null
   _max: MessageMaxAggregateOutputType | null
 }
@@ -195,6 +243,8 @@ export type MessageWhereInput = {
   content?: Prisma.StringFilter<"Message"> | string
   imageUrl?: Prisma.StringNullableFilter<"Message"> | string | null
   imagePublicId?: Prisma.StringNullableFilter<"Message"> | string | null
+  audioUrl?: Prisma.StringNullableFilter<"Message"> | string | null
+  audioDuration?: Prisma.IntNullableFilter<"Message"> | number | null
   senderId?: Prisma.StringFilter<"Message"> | string
   conversationId?: Prisma.StringFilter<"Message"> | string
   createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
@@ -207,6 +257,8 @@ export type MessageOrderByWithRelationInput = {
   content?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   imagePublicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  audioUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  audioDuration?: Prisma.SortOrderInput | Prisma.SortOrder
   senderId?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -222,6 +274,8 @@ export type MessageWhereUniqueInput = Prisma.AtLeast<{
   content?: Prisma.StringFilter<"Message"> | string
   imageUrl?: Prisma.StringNullableFilter<"Message"> | string | null
   imagePublicId?: Prisma.StringNullableFilter<"Message"> | string | null
+  audioUrl?: Prisma.StringNullableFilter<"Message"> | string | null
+  audioDuration?: Prisma.IntNullableFilter<"Message"> | number | null
   senderId?: Prisma.StringFilter<"Message"> | string
   conversationId?: Prisma.StringFilter<"Message"> | string
   createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
@@ -234,12 +288,16 @@ export type MessageOrderByWithAggregationInput = {
   content?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   imagePublicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  audioUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  audioDuration?: Prisma.SortOrderInput | Prisma.SortOrder
   senderId?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.MessageCountOrderByAggregateInput
+  _avg?: Prisma.MessageAvgOrderByAggregateInput
   _max?: Prisma.MessageMaxOrderByAggregateInput
   _min?: Prisma.MessageMinOrderByAggregateInput
+  _sum?: Prisma.MessageSumOrderByAggregateInput
 }
 
 export type MessageScalarWhereWithAggregatesInput = {
@@ -250,6 +308,8 @@ export type MessageScalarWhereWithAggregatesInput = {
   content?: Prisma.StringWithAggregatesFilter<"Message"> | string
   imageUrl?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
   imagePublicId?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
+  audioUrl?: Prisma.StringNullableWithAggregatesFilter<"Message"> | string | null
+  audioDuration?: Prisma.IntNullableWithAggregatesFilter<"Message"> | number | null
   senderId?: Prisma.StringWithAggregatesFilter<"Message"> | string
   conversationId?: Prisma.StringWithAggregatesFilter<"Message"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Message"> | Date | string
@@ -260,6 +320,8 @@ export type MessageCreateInput = {
   content: string
   imageUrl?: string | null
   imagePublicId?: string | null
+  audioUrl?: string | null
+  audioDuration?: number | null
   createdAt?: Date | string
   sender: Prisma.UserCreateNestedOneWithoutSentMessagesInput
   conversation: Prisma.ConversationCreateNestedOneWithoutMessagesInput
@@ -270,6 +332,8 @@ export type MessageUncheckedCreateInput = {
   content: string
   imageUrl?: string | null
   imagePublicId?: string | null
+  audioUrl?: string | null
+  audioDuration?: number | null
   senderId: string
   conversationId: string
   createdAt?: Date | string
@@ -280,6 +344,8 @@ export type MessageUpdateInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  audioDuration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sender?: Prisma.UserUpdateOneRequiredWithoutSentMessagesNestedInput
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutMessagesNestedInput
@@ -290,6 +356,8 @@ export type MessageUncheckedUpdateInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  audioDuration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   senderId?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -300,6 +368,8 @@ export type MessageCreateManyInput = {
   content: string
   imageUrl?: string | null
   imagePublicId?: string | null
+  audioUrl?: string | null
+  audioDuration?: number | null
   senderId: string
   conversationId: string
   createdAt?: Date | string
@@ -310,6 +380,8 @@ export type MessageUpdateManyMutationInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  audioDuration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -318,6 +390,8 @@ export type MessageUncheckedUpdateManyInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  audioDuration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   senderId?: Prisma.StringFieldUpdateOperationsInput | string
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -338,9 +412,15 @@ export type MessageCountOrderByAggregateInput = {
   content?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   imagePublicId?: Prisma.SortOrder
+  audioUrl?: Prisma.SortOrder
+  audioDuration?: Prisma.SortOrder
   senderId?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type MessageAvgOrderByAggregateInput = {
+  audioDuration?: Prisma.SortOrder
 }
 
 export type MessageMaxOrderByAggregateInput = {
@@ -348,6 +428,8 @@ export type MessageMaxOrderByAggregateInput = {
   content?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   imagePublicId?: Prisma.SortOrder
+  audioUrl?: Prisma.SortOrder
+  audioDuration?: Prisma.SortOrder
   senderId?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -358,9 +440,15 @@ export type MessageMinOrderByAggregateInput = {
   content?: Prisma.SortOrder
   imageUrl?: Prisma.SortOrder
   imagePublicId?: Prisma.SortOrder
+  audioUrl?: Prisma.SortOrder
+  audioDuration?: Prisma.SortOrder
   senderId?: Prisma.SortOrder
   conversationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type MessageSumOrderByAggregateInput = {
+  audioDuration?: Prisma.SortOrder
 }
 
 export type MessageCreateNestedManyWithoutSenderInput = {
@@ -447,11 +535,21 @@ export type MessageUncheckedUpdateManyWithoutConversationNestedInput = {
   deleteMany?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
 }
 
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type MessageCreateWithoutSenderInput = {
   id?: string
   content: string
   imageUrl?: string | null
   imagePublicId?: string | null
+  audioUrl?: string | null
+  audioDuration?: number | null
   createdAt?: Date | string
   conversation: Prisma.ConversationCreateNestedOneWithoutMessagesInput
 }
@@ -461,6 +559,8 @@ export type MessageUncheckedCreateWithoutSenderInput = {
   content: string
   imageUrl?: string | null
   imagePublicId?: string | null
+  audioUrl?: string | null
+  audioDuration?: number | null
   conversationId: string
   createdAt?: Date | string
 }
@@ -499,6 +599,8 @@ export type MessageScalarWhereInput = {
   content?: Prisma.StringFilter<"Message"> | string
   imageUrl?: Prisma.StringNullableFilter<"Message"> | string | null
   imagePublicId?: Prisma.StringNullableFilter<"Message"> | string | null
+  audioUrl?: Prisma.StringNullableFilter<"Message"> | string | null
+  audioDuration?: Prisma.IntNullableFilter<"Message"> | number | null
   senderId?: Prisma.StringFilter<"Message"> | string
   conversationId?: Prisma.StringFilter<"Message"> | string
   createdAt?: Prisma.DateTimeFilter<"Message"> | Date | string
@@ -509,6 +611,8 @@ export type MessageCreateWithoutConversationInput = {
   content: string
   imageUrl?: string | null
   imagePublicId?: string | null
+  audioUrl?: string | null
+  audioDuration?: number | null
   createdAt?: Date | string
   sender: Prisma.UserCreateNestedOneWithoutSentMessagesInput
 }
@@ -518,6 +622,8 @@ export type MessageUncheckedCreateWithoutConversationInput = {
   content: string
   imageUrl?: string | null
   imagePublicId?: string | null
+  audioUrl?: string | null
+  audioDuration?: number | null
   senderId: string
   createdAt?: Date | string
 }
@@ -553,6 +659,8 @@ export type MessageCreateManySenderInput = {
   content: string
   imageUrl?: string | null
   imagePublicId?: string | null
+  audioUrl?: string | null
+  audioDuration?: number | null
   conversationId: string
   createdAt?: Date | string
 }
@@ -562,6 +670,8 @@ export type MessageUpdateWithoutSenderInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  audioDuration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   conversation?: Prisma.ConversationUpdateOneRequiredWithoutMessagesNestedInput
 }
@@ -571,6 +681,8 @@ export type MessageUncheckedUpdateWithoutSenderInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  audioDuration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -580,6 +692,8 @@ export type MessageUncheckedUpdateManyWithoutSenderInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  audioDuration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   conversationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -589,6 +703,8 @@ export type MessageCreateManyConversationInput = {
   content: string
   imageUrl?: string | null
   imagePublicId?: string | null
+  audioUrl?: string | null
+  audioDuration?: number | null
   senderId: string
   createdAt?: Date | string
 }
@@ -598,6 +714,8 @@ export type MessageUpdateWithoutConversationInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  audioDuration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sender?: Prisma.UserUpdateOneRequiredWithoutSentMessagesNestedInput
 }
@@ -607,6 +725,8 @@ export type MessageUncheckedUpdateWithoutConversationInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  audioDuration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   senderId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -616,6 +736,8 @@ export type MessageUncheckedUpdateManyWithoutConversationInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   imagePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  audioUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  audioDuration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   senderId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -627,6 +749,8 @@ export type MessageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   content?: boolean
   imageUrl?: boolean
   imagePublicId?: boolean
+  audioUrl?: boolean
+  audioDuration?: boolean
   senderId?: boolean
   conversationId?: boolean
   createdAt?: boolean
@@ -639,6 +763,8 @@ export type MessageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   content?: boolean
   imageUrl?: boolean
   imagePublicId?: boolean
+  audioUrl?: boolean
+  audioDuration?: boolean
   senderId?: boolean
   conversationId?: boolean
   createdAt?: boolean
@@ -651,6 +777,8 @@ export type MessageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   content?: boolean
   imageUrl?: boolean
   imagePublicId?: boolean
+  audioUrl?: boolean
+  audioDuration?: boolean
   senderId?: boolean
   conversationId?: boolean
   createdAt?: boolean
@@ -663,12 +791,14 @@ export type MessageSelectScalar = {
   content?: boolean
   imageUrl?: boolean
   imagePublicId?: boolean
+  audioUrl?: boolean
+  audioDuration?: boolean
   senderId?: boolean
   conversationId?: boolean
   createdAt?: boolean
 }
 
-export type MessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "content" | "imageUrl" | "imagePublicId" | "senderId" | "conversationId" | "createdAt", ExtArgs["result"]["message"]>
+export type MessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "content" | "imageUrl" | "imagePublicId" | "audioUrl" | "audioDuration" | "senderId" | "conversationId" | "createdAt", ExtArgs["result"]["message"]>
 export type MessageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sender?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   conversation?: boolean | Prisma.ConversationDefaultArgs<ExtArgs>
@@ -693,6 +823,8 @@ export type $MessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     content: string
     imageUrl: string | null
     imagePublicId: string | null
+    audioUrl: string | null
+    audioDuration: number | null
     senderId: string
     conversationId: string
     createdAt: Date
@@ -703,7 +835,7 @@ export type $MessagePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
 export type MessageGetPayload<S extends boolean | null | undefined | MessageDefaultArgs> = runtime.Types.Result.GetResult<Prisma.$MessagePayload, S>
 
 export type MessageCountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> =
-  Omit<MessageFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+  Omit<MessageFindManyArgs, 'select' | 'include' | 'distinct' | 'omit' | 'relationLoadStrategy'> & {
     select?: MessageCountAggregateInputType | true
   }
 
@@ -1125,6 +1257,8 @@ export interface MessageFieldRefs {
   readonly content: Prisma.FieldRef<"Message", 'String'>
   readonly imageUrl: Prisma.FieldRef<"Message", 'String'>
   readonly imagePublicId: Prisma.FieldRef<"Message", 'String'>
+  readonly audioUrl: Prisma.FieldRef<"Message", 'String'>
+  readonly audioDuration: Prisma.FieldRef<"Message", 'Int'>
   readonly senderId: Prisma.FieldRef<"Message", 'String'>
   readonly conversationId: Prisma.FieldRef<"Message", 'String'>
   readonly createdAt: Prisma.FieldRef<"Message", 'DateTime'>
@@ -1152,6 +1286,7 @@ export type MessageFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Filter, which Message to fetch.
    */
   where: Prisma.MessageWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1174,6 +1309,7 @@ export type MessageFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extension
    * Filter, which Message to fetch.
    */
   where: Prisma.MessageWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1226,6 +1362,7 @@ export type MessageFindFirstArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Filter by unique combinations of Messages.
    */
   distinct?: Prisma.MessageScalarFieldEnum | Prisma.MessageScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1278,6 +1415,7 @@ export type MessageFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extensions
    * Filter by unique combinations of Messages.
    */
   distinct?: Prisma.MessageScalarFieldEnum | Prisma.MessageScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1330,6 +1468,7 @@ export type MessageFindManyArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Filter by unique combinations of Messages.
    */
   distinct?: Prisma.MessageScalarFieldEnum | Prisma.MessageScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1352,6 +1491,7 @@ export type MessageCreateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    * The data needed to create a Message.
    */
   data: Prisma.XOR<Prisma.MessageCreateInput, Prisma.MessageUncheckedCreateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1412,6 +1552,7 @@ export type MessageUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    * Choose, which Message to update.
    */
   where: Prisma.MessageWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1490,6 +1631,7 @@ export type MessageUpsertArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    * In case the Message was found with the provided `where` argument, update it with this data.
    */
   update: Prisma.XOR<Prisma.MessageUpdateInput, Prisma.MessageUncheckedUpdateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1512,6 +1654,7 @@ export type MessageDeleteArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    * Filter which Message to delete.
    */
   where: Prisma.MessageWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**

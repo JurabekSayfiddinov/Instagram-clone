@@ -285,6 +285,8 @@ model Message {
   content        String
   imageUrl       String?
   imagePublicId  String?
+  audioUrl       String?
+  audioDuration  Int?
   senderId       String
   conversationId String
   createdAt      DateTime @default(now())

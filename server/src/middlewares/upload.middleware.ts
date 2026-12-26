@@ -70,3 +70,22 @@ export const uploadReel = (req: Request, res: Response, next: NextFunction) => {
     next();
   });
 };
+
+const voiceUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+});
+
+/** Voice message: audio recorded in the browser (webm/ogg/mp4), max 5 MiB. */
+export const uploadVoice = (req: Request, res: Response, next: NextFunction) => {
+  voiceUpload.single("audio")(req, res, (error: unknown) => {
+    if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") {
+      return next(new AppError(413, "Voice message is too long"));
+    }
+    if (error || !req.file) return next(new AppError(400, "Send exactly one audio file"));
+    if (!/^(audio\/|video\/webm|video\/mp4)/.test(req.file.mimetype)) {
+      return next(new AppError(415, "Only audio is allowed"));
+    }
+    next();
+  });
+};

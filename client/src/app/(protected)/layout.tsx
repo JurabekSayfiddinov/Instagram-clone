@@ -3,6 +3,7 @@
 import { useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../../context/AuthProvider";
+import { CallProvider } from "@/components/chat/CallProvider";
 
 export default function ProtectedLayout({
   children,
@@ -45,5 +46,5 @@ export default function ProtectedLayout({
     return null;
   }
 
-  return <>{children}</>;
+  return <CallProvider>{children}</CallProvider>;
 }

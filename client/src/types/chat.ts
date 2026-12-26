@@ -33,6 +33,8 @@ export type ChatMessage = {
   id: string;
   content: string;
   imageUrl: string | null;
+  audioUrl?: string | null;
+  audioDuration?: number | null;
   sender: Author;
   createdAt: string;
 };
