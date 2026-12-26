@@ -34,3 +34,8 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# Прямой эфир
+
+Камера и микрофон доступны через HTTPS или localhost. Для локальной проверки откройте приложение с двумя аккаунтами и запустите эфир из меню. Второй аккаунт открывает «Прямой эфир» и нажимает «Смотреть».
+
+API хранит активные трансляции в памяти одного экземпляра сервера. После перезапуска эфир нужно начать заново. Один ведущий может подключить до шести зрителей. Для подключения между сетями в окружении backend можно задать `LIVE_STUN_URL`, `LIVE_TURN_URL` и `LIVE_TURN_SECRET`. Секрет должен совпадать со shared secret coturn в режиме `use-auth-secret`. API выдаёт вошедшим пользователям временные TURN credentials. Проверка через TURN требует работающего ретранслятора.

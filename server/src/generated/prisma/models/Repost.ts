@@ -549,7 +549,7 @@ export type $RepostPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
 export type RepostGetPayload<S extends boolean | null | undefined | RepostDefaultArgs> = runtime.Types.Result.GetResult<Prisma.$RepostPayload, S>
 
 export type RepostCountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> =
-  Omit<RepostFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+  Omit<RepostFindManyArgs, 'select' | 'include' | 'distinct' | 'omit' | 'relationLoadStrategy'> & {
     select?: RepostCountAggregateInputType | true
   }
 
@@ -994,6 +994,7 @@ export type RepostFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Filter, which Repost to fetch.
    */
   where: Prisma.RepostWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1016,6 +1017,7 @@ export type RepostFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extensions
    * Filter, which Repost to fetch.
    */
   where: Prisma.RepostWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1068,6 +1070,7 @@ export type RepostFindFirstArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Filter by unique combinations of Reposts.
    */
   distinct?: Prisma.RepostScalarFieldEnum | Prisma.RepostScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1120,6 +1123,7 @@ export type RepostFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extensions.
    * Filter by unique combinations of Reposts.
    */
   distinct?: Prisma.RepostScalarFieldEnum | Prisma.RepostScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1172,6 +1176,7 @@ export type RepostFindManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Filter by unique combinations of Reposts.
    */
   distinct?: Prisma.RepostScalarFieldEnum | Prisma.RepostScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1194,6 +1199,7 @@ export type RepostCreateArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * The data needed to create a Repost.
    */
   data: Prisma.XOR<Prisma.RepostCreateInput, Prisma.RepostUncheckedCreateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1254,6 +1260,7 @@ export type RepostUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * Choose, which Repost to update.
    */
   where: Prisma.RepostWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1332,6 +1339,7 @@ export type RepostUpsertArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * In case the Repost was found with the provided `where` argument, update it with this data.
    */
   update: Prisma.XOR<Prisma.RepostUpdateInput, Prisma.RepostUncheckedUpdateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1354,6 +1362,7 @@ export type RepostDeleteArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * Filter which Repost to delete.
    */
   where: Prisma.RepostWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**

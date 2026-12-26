@@ -3,6 +3,7 @@
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { api } from "@/lib/api";
 import { deletePost, getErrorMessage, updatePost } from "@/lib/post-api";
 import type { Post } from "@/types/post";
 import ConfirmDialog from "./ConfirmDialog";
@@ -15,6 +16,8 @@ type Props = {
 
 export default function PostActions({ post, onChange, onDelete }: Props) {
   const [isEditing, setIsEditing] = useState(false);
+  const [isTagging, setIsTagging] = useState(false);
+  const [tags, setTags] = useState("");
   const [isConfirming, setIsConfirming] = useState(false);
   const [caption, setCaption] = useState("");
   const [error, setError] = useState("");
@@ -41,6 +44,22 @@ export default function PostActions({ post, onChange, onDelete }: Props) {
     }
   };
 
+  async function saveTags(event: FormEvent) {
+    event.preventDefault();
+    setIsLoading(true);
+    setError("");
+    const usernames = tags.split(",").map((name) => name.trim().replace(/^@/, "")).filter(Boolean);
+    try {
+      const { data } = await api.put<{ data: Post }>("/posts/" + post.id + "/tags", { usernames });
+      onChange(data.data);
+      setIsTagging(false);
+    } catch (error) {
+      setError(getErrorMessage(error));
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
   const handleDelete = async () => {
     setIsConfirming(false);
     setIsLoading(true);
@@ -56,8 +75,14 @@ export default function PostActions({ post, onChange, onDelete }: Props) {
   };
 
   return (
-    <div className="flex flex-col gap-3 border-t border-[#262626] pt-4 text-sm">
-      {isEditing ? (
+    <div className="flex flex-col gap-3 border-t border-slate-700 pt-4 text-sm">
+      {isTagging ? (
+        <form onSubmit={saveTags} className="grid gap-2">
+          <label className="grid gap-2">Имена через запятую<input value={tags} onChange={(event) => setTags(event.target.value)} disabled={isLoading} className="min-w-0 rounded border border-white/25 p-2" /></label>
+          <button type="submit" disabled={isLoading} className="rounded bg-violet-600 p-2">Сохранить отметки</button>
+          <button type="button" onClick={() => setIsTagging(false)} disabled={isLoading}>Отмена</button>
+        </form>
+      ) : isEditing ? (
         <form onSubmit={handleSave} className="flex flex-col gap-3">
           <label className="flex flex-col gap-2 font-medium">
             Edit caption
@@ -67,7 +92,7 @@ export default function PostActions({ post, onChange, onDelete }: Props) {
               maxLength={1000}
               rows={3}
               disabled={isLoading}
-              className="rounded-xl border border-[#262626] bg-[#0c1014] p-3 text-base font-normal outline-none focus:border-[#a8a8a8]"
+              className="rounded-xl border border-slate-700 bg-[#11131b] p-3 text-base font-normal outline-none focus:border-violet-500"
             />
           </label>
 
@@ -75,7 +100,7 @@ export default function PostActions({ post, onChange, onDelete }: Props) {
             <button
               type="submit"
               disabled={isLoading}
-              className="rounded-lg bg-[#4a5df9] px-4 py-2 font-semibold text-white transition hover:bg-[#3b4ee0] disabled:opacity-50"
+              className="rounded-lg bg-violet-600 px-4 py-2 font-semibold text-white transition hover:bg-violet-500 disabled:opacity-50"
             >
               {isLoading ? "Saving..." : "Save"}
             </button>
@@ -83,19 +108,20 @@ export default function PostActions({ post, onChange, onDelete }: Props) {
               type="button"
               onClick={() => setIsEditing(false)}
               disabled={isLoading}
-              className="rounded-lg px-4 py-2 font-semibold transition hover:bg-[#363636] disabled:opacity-50"
+              className="rounded-lg px-4 py-2 font-semibold transition hover:bg-slate-700 disabled:opacity-50"
             >
               Cancel
             </button>
           </div>
         </form>
       ) : (
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => { setTags((post.taggedUsernames ?? []).join(", ")); setError(""); setIsTagging(true) }} disabled={isLoading} className="rounded-lg px-4 py-2 font-semibold hover:bg-white/10">Отметить людей</button>
           <button
             type="button"
             onClick={openEdit}
             disabled={isLoading}
-            className="rounded-lg px-4 py-2 font-semibold text-[#85a1ff] transition hover:bg-white/5 disabled:opacity-50"
+            className="rounded-lg px-4 py-2 font-semibold text-violet-400 transition hover:bg-violet-500/10 disabled:opacity-50"
           >
             Edit
           </button>

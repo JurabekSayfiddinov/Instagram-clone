@@ -1,0 +1,4 @@
+BEGIN;
+ALTER TABLE "Post" ADD COLUMN "isReel" BOOLEAN NOT NULL DEFAULT false;
+UPDATE "Post" SET "isReel" = true WHERE "videoUrl" IS NOT NULL;
+COMMIT;

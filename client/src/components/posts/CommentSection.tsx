@@ -1,8 +1,9 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
+import { Smile, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, ReactNode } from "react";
+import Link from "next/link";
 import {
   approveComment,
   createComment,
@@ -10,7 +11,7 @@ import {
   getComments,
   getErrorMessage,
 } from "@/lib/post-api";
-import type { Comment, CommentsPage } from "@/types/post";
+import type { Author, Comment, CommentsPage } from "@/types/post";
 import Avatar from "./Avatar";
 import ConfirmDialog from "./ConfirmDialog";
 
@@ -18,12 +19,18 @@ type Props = {
   postId: string;
   currentUserId: string;
   onCountChange: (change: number) => void;
+  caption: string | null;
+  author: Author;
+  actions?: ReactNode;
 };
 
 export default function CommentSection({
   postId,
   currentUserId,
   onCountChange,
+  caption,
+  author,
+  actions,
 }: Props) {
   const [comments, setComments] = useState<Comment[]>([]);
   const [hasMore, setHasMore] = useState(false);
@@ -100,103 +107,116 @@ export default function CommentSection({
   };
 
   return (
-    <section className="mx-auto flex w-full max-w-xl flex-col gap-4 rounded-2xl bg-[#262626] p-4 text-white ring-1 ring-[#262626]">
-      <h2 className="text-lg font-bold">Comments</h2>
+    <section aria-label="Комментарии" className={actions ? "flex min-h-0 min-w-0 flex-col md:col-start-2 md:row-start-2" : "flex h-[min(60dvh,460px)] min-h-0 flex-col"}>
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
+        <h2 className="sr-only">Комментарии</h2>
 
-      <ul className="flex flex-col gap-4">
-        {comments.map((comment) => (
-          <li key={comment.id} className="flex gap-3">
-            <Avatar author={comment.author} />
-            <div className="min-w-0 flex-1 rounded-xl bg-[#262626] px-4 py-3">
-              <div className="flex flex-wrap gap-x-3 text-sm">
-                <span className="font-semibold">{comment.author.username}</span>
-                <time dateTime={comment.createdAt} className="text-[#a8a8a8]">
-                  {new Date(comment.createdAt).toLocaleDateString("en-GB")}
-                </time>
+        {caption && (
+          <div className="flex items-start gap-3 text-sm">
+            <Avatar author={author} />
+            <p className="min-w-0 pt-1 break-words whitespace-pre-wrap">
+              <Link href={`/${encodeURIComponent(author.username)}`} className="mr-2 font-semibold hover:underline">{author.username}</Link>
+              {caption}
+            </p>
+          </div>
+        )}
 
-                {comment.author.id === currentUserId && (
-                  <button
-                    type="button"
-                    onClick={() => setDeleteId(comment.id)}
-                    disabled={isLoading}
-                    aria-label="Delete comment"
-                    className="ml-auto rounded-lg p-1 text-red-400 transition hover:bg-red-500/10 disabled:opacity-50"
-                  >
-                    <Trash2 size={18} />
-                  </button>
+        <ul className="flex flex-col gap-4">
+          {comments.map((comment) => (
+            <li key={comment.id} className="flex gap-3">
+              <Avatar author={comment.author} />
+              <div className="min-w-0 flex-1 pt-1 text-sm">
+                <div className="flex flex-wrap gap-x-3 text-sm">
+                  <Link href={`/${encodeURIComponent(comment.author.username)}`} className="font-semibold hover:underline">{comment.author.username}</Link>
+                  <time dateTime={comment.createdAt} className="text-[#a8afb8]">
+                    {new Date(comment.createdAt).toLocaleDateString("ru-RU")}
+                  </time>
+
+                  {comment.author.id === currentUserId && (
+                    <button
+                      type="button"
+                      onClick={() => setDeleteId(comment.id)}
+                      disabled={isLoading}
+                      aria-label="Удалить комментарий"
+                      className="ml-auto rounded-lg p-1 text-red-400 transition hover:bg-red-500/10 disabled:opacity-50"
+                    >
+                      <Trash2 size={18} />
+                    </button>
+                  )}
+                </div>
+                <p className="break-words whitespace-pre-wrap">
+                  {comment.content}
+                </p>
+                {comment.pendingApproval && (
+                  <div className="mt-2 flex flex-wrap items-center gap-x-3 text-sm">
+                    <span className="text-slate-300">Pending approval</span>
+                    <button
+                      type="button"
+                      disabled={isLoading}
+                      onClick={() => handleApprove(comment.id)}
+                      className="min-h-9 font-semibold text-violet-300 hover:underline disabled:opacity-60"
+                    >
+                      Approve
+                    </button>
+                  </div>
                 )}
               </div>
-              <p className="break-words whitespace-pre-wrap">
-                {comment.content}
-              </p>
-              {comment.pendingApproval && (
-                <div className="mt-2 flex flex-wrap items-center gap-x-3 text-sm">
-                  <span className="text-[#dbdbdb]">Pending approval</span>
-                  <button
-                    type="button"
-                    disabled={isLoading}
-                    onClick={() => handleApprove(comment.id)}
-                    className="min-h-9 font-semibold text-[#85a1ff] hover:underline disabled:opacity-60"
-                  >
-                    Approve
-                  </button>
-                </div>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+            </li>
+          ))}
+        </ul>
 
-      {deleteId && (
-        <ConfirmDialog
-          title="Delete this comment?"
-          onConfirm={() => handleDelete(deleteId)}
-          onCancel={() => setDeleteId("")}
-        />
-      )}
-
-      {isLoading && <p className="text-[#a8a8a8]">Loading...</p>}
-      {!isLoading && !error && comments.length === 0 && (
-        <p className="text-[#a8a8a8]">No comments yet</p>
-      )}
-
-      {hasMore && (
-        <button
-          type="button"
-          onClick={handleMore}
-          disabled={isLoading}
-          className="rounded-xl px-4 py-2 font-semibold text-[#85a1ff] transition hover:bg-white/5 disabled:opacity-50"
-        >
-          Load more
-        </button>
-      )}
-
-      {error && (
-        <p
-          role="alert"
-          className="rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-400"
-        >
-          {error}
-        </p>
-      )}
-
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-        <label className="flex flex-col gap-2 text-sm font-medium">
-          Add a comment
-          <textarea
-            value={content}
-            onChange={(event) => setContent(event.target.value)}
-            maxLength={500}
-            rows={2}
-            className="rounded-xl border border-[#262626] bg-[#0c1014] p-3 text-base font-normal outline-none focus:border-[#a8a8a8]"
+        {deleteId && (
+          <ConfirmDialog
+            title="Delete this comment?"
+            onConfirm={() => handleDelete(deleteId)}
+            onCancel={() => setDeleteId("")}
           />
-        </label>
+        )}
+
+        {isLoading && <p role="status" className="text-sm text-slate-400">Загрузка…</p>}
+        {!isLoading && !error && comments.length === 0 && (
+          <p className="py-8 text-center text-sm text-slate-400">Пока нет комментариев.</p>
+        )}
+
+        {hasMore && (
+          <button
+            type="button"
+            onClick={handleMore}
+            disabled={isLoading}
+            className="rounded-xl px-4 py-2 font-semibold text-violet-400 transition hover:bg-violet-500/10 disabled:opacity-50"
+          >
+            Загрузить ещё
+          </button>
+        )}
+
+        {error && (
+          <p
+            role="alert"
+            className="rounded-xl bg-red-500/10 px-3 py-2 text-sm text-red-400"
+          >
+            {error}
+          </p>
+        )}
+
+      </div>
+      {actions && <div className="border-t border-white/10 px-4 pt-1 pb-3">{actions}</div>}
+      <form onSubmit={handleSubmit} className="flex items-center gap-3 border-t border-white/10 px-4 py-3">
+        <label htmlFor="post-comment" className="grid size-9 shrink-0 place-items-center rounded-full bg-white/5"><Smile size={21} aria-hidden="true" /></label>
+        <input
+          id="post-comment"
+          aria-label="Добавить комментарий"
+          placeholder="Добавьте комментарий..."
+          value={content}
+          onChange={(event) => setContent(event.target.value)}
+          maxLength={500}
+          className="min-h-10 min-w-0 flex-1 rounded-full border border-white/15 px-3 text-sm outline-offset-2 placeholder:text-[#a8afb8]"
+        />
         <button
           type="submit"
           disabled={isLoading || !content.trim()}
-          className="rounded-xl bg-[#4a5df9] px-4 py-3 font-semibold text-white transition hover:bg-[#3b4ee0] disabled:opacity-50"
+          className="min-h-9 text-sm font-semibold text-[#8da4ff] disabled:opacity-50"
         >
-          Send
+          Опубликовать
         </button>
       </form>
     </section>

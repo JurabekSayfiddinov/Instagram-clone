@@ -1,223 +1,97 @@
 "use client";
 
-import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { Bookmark, Ellipsis, Heart, MessageCircle, Repeat2 } from "lucide-react";
+import { ArrowLeft, Ellipsis, MessageCircle, Plus } from "lucide-react";
+import PostVideo from "./PostVideo";
+import SharePost from "./SharePost";
 import Avatar from "./Avatar";
-import ConfirmDialog from "./ConfirmDialog";
-import ShareModal from "./ShareModal";
-import { DirectIcon } from "@/components/AppNav";
-import { deletePost, getErrorMessage, likePost, repostPost, unlikePost, unrepostPost, updatePost } from "@/lib/post-api";
+import CommentSection from "./CommentSection";
+import LikeButton from "./LikeButton";
+import PostActions from "./PostActions";
+import RepostButton from "./RepostButton";
+import SavePostButton from "./SavePostButton";
+import feedStyles from "@/components/feed/Feed.module.css";
 import type { Post } from "@/types/post";
 
 type Props = {
   post: Post;
   currentUserId: string;
-  onChange: (post: Post) => void;
+  onChange: (update: (post: Post) => Post) => void;
+  onCountChange: (amount: number) => void;
   onDelete: (postId: string) => void;
 };
 
-const CAPTION_PREVIEW = 120;
-
-function ago(date: string) {
-  const mins = Math.floor((Date.now() - new Date(date).getTime()) / 60000);
-  if (mins < 1) return "сейчас";
-  if (mins < 60) return `${mins} мин.`;
-  const h = Math.floor(mins / 60);
-  if (h < 24) return `${h} ч.`;
-  const d = Math.floor(h / 24);
-  if (d < 7) return `${d} дн.`;
-  return new Date(date).toLocaleDateString("ru-RU", { day: "numeric", month: "long" });
-}
-
-const count = (n: number) => (n > 0 ? n.toLocaleString("ru-RU") : "");
-
-export default function PostCard({ post, currentUserId, onChange, onDelete }: Props) {
+export default function PostCard({
+  post,
+  currentUserId,
+  onChange,
+  onCountChange,
+  onDelete,
+}: Props) {
   const { author } = post;
-  const isOwn = author.id === currentUserId;
-  const profile = `/${encodeURIComponent(author.username)}`;
-
-  const [busy, setBusy] = useState<"like" | "repost" | null>(null);
-  const [error, setError] = useState("");
-  const [expanded, setExpanded] = useState(false);
-  const [burst, setBurst] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [shareOpen, setShareOpen] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState("");
-  const [saved, setSaved] = useState(false);
-
-  async function toggleLike(onlyLike = false) {
-    if (busy) return;
-    if (onlyLike && post.likedByMe) return;
-    setBusy("like");
-    setError("");
-    try {
-      if (post.likedByMe) {
-        await unlikePost(post.id);
-        onChange({ ...post, likedByMe: false, likesCount: post.likesCount - 1 });
-      } else {
-        await likePost(post.id);
-        onChange({ ...post, likedByMe: true, likesCount: post.likesCount + 1 });
-      }
-    } catch (err) {
-      setError(getErrorMessage(err));
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  async function toggleRepost() {
-    if (busy || isOwn) return;
-    setBusy("repost");
-    setError("");
-    try {
-      const state = post.repostedByMe ? await unrepostPost(post.id) : await repostPost(post.id);
-      onChange({ ...post, ...state });
-    } catch (err) {
-      setError(getErrorMessage(err));
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  function doubleTap() {
-    setBurst(true);
-    setTimeout(() => setBurst(false), 800);
-    void toggleLike(true);
-  }
-
-  async function saveCaption() {
-    setError("");
-    try {
-      onChange(await updatePost(post.id, draft));
-      setEditing(false);
-    } catch (err) {
-      setError(getErrorMessage(err));
-    }
-  }
-
-  async function remove() {
-    setConfirmDelete(false);
-    try {
-      await deletePost(post.id);
-      onDelete(post.id);
-    } catch (err) {
-      setError(getErrorMessage(err));
-    }
-  }
-
-  async function copyLink() {
-    setMenuOpen(false);
-    try { await navigator.clipboard.writeText(`${window.location.origin}/posts/${post.id}`); } catch {}
-  }
-
-  const caption = post.caption ?? "";
-  const long = caption.length > CAPTION_PREVIEW;
-
+  const authorHref = `/${encodeURIComponent(author.username)}`;
   return (
-    <article className="mx-auto w-full max-w-[470px] border-b border-[#262626] pb-4 text-[#f5f5f5]">
-      {post.repostedBy && (
-        <p className="flex items-center gap-2 px-3 pt-3 text-xs font-semibold text-[#a8a8a8] md:px-0">
-          <Repeat2 size={14} /> {post.repostedBy} сделал(-а) репост
-        </p>
-      )}
-
-      <header className="flex items-center gap-3 px-3 py-3 md:px-0">
-        <Link href={profile} className="grid size-[38px] shrink-0 place-items-center rounded-full bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] p-[2px]">
-          <span className="grid size-full place-items-center overflow-hidden rounded-full bg-[#0c1014] p-[2px] [&>*]:size-full [&>*]:text-xs"><Avatar author={author} /></span>
-        </Link>
-        <div className="min-w-0 flex-1 text-sm leading-4">
-          <p className="truncate">
-            <Link href={profile} className="font-semibold hover:text-[#a8a8a8]">{author.username}</Link>
-            <span className="text-[#a8a8a8]"> • </span>
-            <Link href={`/posts/${post.id}`} className="text-[#a8a8a8]"><time dateTime={post.createdAt}>{ago(post.createdAt)}</time></Link>
-          </p>
-          {author.fullName && <p className="truncate pt-0.5 text-xs text-[#a8a8a8]">{author.fullName}</p>}
-        </div>
-        <button type="button" onClick={() => setMenuOpen(true)} aria-label="Ещё" className="grid size-8 place-items-center"><Ellipsis size={22} /></button>
+    <>
+      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-white/10 bg-[#0c1014] px-3 md:hidden">
+        <Link href="/" aria-label="Назад" className="grid size-10 place-items-center"><ArrowLeft size={24} /></Link>
+        <span className="font-semibold">Публикация</span>
+        <Link href="/posts/new" aria-label="Создать публикацию" className="grid size-10 place-items-center"><Plus size={22} /></Link>
       </header>
-
-      <div className="relative overflow-hidden bg-black md:rounded-[4px] md:border md:border-[#262626]" onDoubleClick={doubleTap}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={post.imageUrl} alt={caption || `Фото ${author.username}`} className="max-h-[585px] w-full object-cover select-none" draggable={false} />
-        {burst && (
-          <Heart size={110} className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-ping fill-white text-white drop-shadow-xl" />
-        )}
-      </div>
-
-      <div className="flex items-center gap-4 px-3 pt-3 md:px-0">
-        <button type="button" onClick={() => void toggleLike()} disabled={busy === "like"} aria-pressed={post.likedByMe} aria-label="Нравится" className="flex items-center gap-1.5 text-sm font-semibold transition-transform active:scale-90">
-          <Heart size={26} className={post.likedByMe ? "fill-[#ff3040] text-[#ff3040]" : "hover:text-[#a8a8a8]"} />
-          {count(post.likesCount)}
-        </button>
-        <Link href={`/posts/${post.id}`} aria-label="Комментировать" className="flex items-center gap-1.5 text-sm font-semibold">
-          <MessageCircle size={26} className="-scale-x-100 hover:text-[#a8a8a8]" />
-          {count(post.commentsCount)}
-        </Link>
-        <button
-          type="button"
-          onClick={() => void toggleRepost()}
-          disabled={busy === "repost" || isOwn}
-          aria-pressed={!!post.repostedByMe}
-          aria-label="Репост"
-          title={isOwn ? "Нельзя сделать репост своей публикации" : "Репост"}
-          className="flex items-center gap-1.5 text-sm font-semibold disabled:cursor-default"
-        >
-          <Repeat2 size={26} className={post.repostedByMe ? "text-[#4ade80]" : isOwn ? "text-[#a8a8a8]" : "hover:text-[#a8a8a8]"} />
-          {count(post.repostsCount ?? 0)}
-        </button>
-        <button type="button" onClick={() => setShareOpen(true)} aria-label="Поделиться" className="flex items-center hover:text-[#a8a8a8]">
-          <DirectIcon size={25} />
-        </button>
-        <button type="button" onClick={() => setSaved((s) => !s)} aria-pressed={saved} aria-label="Сохранить" className="ml-auto">
-          <Bookmark size={25} className={saved ? "fill-current" : "hover:text-[#a8a8a8]"} />
-        </button>
-      </div>
-
-      <div className="grid gap-1 px-3 pt-2 text-sm md:px-0">
-        {editing ? (
-          <div className="grid gap-2">
-            <textarea value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={1000} rows={3} className="resize-none rounded-lg border border-[#363636] bg-transparent p-2 outline-none focus:border-[#a8a8a8]" />
-            <div className="flex gap-3 text-sm font-semibold">
-              <button type="button" onClick={() => void saveCaption()} className="text-[#85a1ff]">Сохранить</button>
-              <button type="button" onClick={() => setEditing(false)} className="text-[#a8a8a8]">Отмена</button>
-            </div>
-          </div>
-        ) : caption ? (
-          <p className="break-words whitespace-pre-wrap">
-            <Link href={profile} className="font-semibold">{author.username}</Link>{" "}
-            {long && !expanded ? <>{caption.slice(0, CAPTION_PREVIEW).trimEnd()}… <button type="button" onClick={() => setExpanded(true)} className="text-[#a8a8a8]">ещё</button></> : caption}
-          </p>
-        ) : null}
-        {post.commentsCount > 0 && (
-          <Link href={`/posts/${post.id}`} className="text-[#a8a8a8]">
-            {post.commentsCount === 1 ? "Посмотреть 1 комментарий" : `Посмотреть все комментарии (${post.commentsCount})`}
-          </Link>
-        )}
-        {error && <p role="alert" className="text-[#ed4956]">{error}</p>}
-      </div>
-
-      {menuOpen && (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-black/65 p-6" onClick={() => setMenuOpen(false)}>
-          <div className="w-full max-w-[400px] overflow-hidden rounded-xl bg-[#262626] text-center text-sm" onClick={(e) => e.stopPropagation()}>
-            {isOwn && (
-              <>
-                <button type="button" onClick={() => { setMenuOpen(false); setConfirmDelete(true); }} className="h-12 w-full border-b border-[#363636] font-bold text-[#ed4956]">Удалить</button>
-                <button type="button" onClick={() => { setMenuOpen(false); setDraft(caption); setEditing(true); }} className="h-12 w-full border-b border-[#363636]">Редактировать</button>
-              </>
-            )}
-            <Link href={`/posts/${post.id}`} onClick={() => setMenuOpen(false)} className="grid h-12 w-full place-items-center border-b border-[#363636]">Перейти к публикации</Link>
-            <button type="button" onClick={() => { setMenuOpen(false); setShareOpen(true); }} className="h-12 w-full border-b border-[#363636]">Поделиться…</button>
-            <button type="button" onClick={() => void copyLink()} className="h-12 w-full border-b border-[#363636]">Копировать ссылку</button>
-            <button type="button" onClick={() => setMenuOpen(false)} className="h-12 w-full">Отмена</button>
-          </div>
+      <article className="mx-auto grid w-full max-w-[1160px] bg-[#0c1014] md:max-h-[calc(100dvh-6rem)] md:min-h-[480px] md:grid-cols-[minmax(0,1.4fr)_minmax(280px,1fr)] md:grid-rows-[auto_minmax(0,1fr)] md:overflow-hidden md:rounded-lg md:border md:border-white/10">
+        <div className="flex min-h-0 items-center justify-center bg-black md:row-span-2">
+          {post.videoUrl ? <PostVideo src={post.videoUrl} poster={post.imageUrl} className="block max-h-[68dvh] w-full object-contain md:h-full md:max-h-[calc(100dvh-6rem)]" /> : <Image
+            src={post.imageUrl}
+            alt={post.caption || `Фото автора ${author.username}`}
+            width={680}
+            height={680}
+            unoptimized
+            className="h-auto max-h-[68dvh] w-full object-contain md:max-h-[calc(100dvh-6rem)]"
+          />}
         </div>
-      )}
 
-      {confirmDelete && <ConfirmDialog title="Удалить публикацию?" onConfirm={() => void remove()} onCancel={() => setConfirmDelete(false)} />}
-      {shareOpen && <ShareModal post={post} onClose={() => setShareOpen(false)} />}
-    </article>
+        <header className="order-first flex min-h-14 items-center gap-3 border-b border-white/10 px-4 md:order-none md:col-start-2 md:row-start-1">
+          <Avatar author={author} />
+          <Link href={authorHref} className="min-w-0 truncate text-sm font-semibold hover:underline">{author.username}</Link>
+          <details className="relative ml-auto shrink-0">
+            <summary aria-label="Действия с публикацией" className="grid size-10 cursor-pointer list-none place-items-center [&::-webkit-details-marker]:hidden"><Ellipsis size={23} /></summary>
+            <div className="absolute top-full right-0 z-10 grid w-48 gap-2 rounded-xl border border-white/10 bg-[#212328] p-2 text-sm">
+              <SharePost href={"/posts/" + post.id} postId={post.id} label="Поделиться публикацией" menu />
+              {author.id === currentUserId && (
+                <PostActions
+                  post={post}
+                  onChange={(changed) => onChange((current) => ({ ...current, caption: changed.caption, updatedAt: changed.updatedAt, taggedUsernames: changed.taggedUsernames }))}
+                  onDelete={onDelete}
+                />
+              )}
+            </div>
+          </details>
+        </header>
+
+        <CommentSection
+          postId={post.id}
+          currentUserId={currentUserId}
+          onCountChange={onCountChange}
+          caption={post.caption}
+          author={author}
+          actions={(
+            <>
+              <div className="flex min-h-11 items-center gap-3">
+                <div className={feedStyles.like}>
+                  <LikeButton post={post} onChange={(changed) => onChange((current) => ({ ...current, likedByMe: changed.likedByMe, likesCount: changed.likesCount }))} />
+                </div>
+                <a href="#post-comment" aria-label="Комментировать" className="grid size-9 place-items-center"><MessageCircle size={23} /></a>
+                <RepostButton inline post={post} onChange={(changed) => onChange((current) => ({ ...current, ...changed }))} />
+                <SharePost href={"/posts/" + post.id} postId={post.id} />
+                <SavePostButton postId={post.id} saved={post.savedByMe} onChange={(savedByMe) => onChange((current) => ({ ...current, savedByMe }))} />
+              </div>
+              {!!post.taggedUsernames?.length && <ul aria-label="Отмеченные пользователи" className="flex flex-wrap gap-2 text-sm">{post.taggedUsernames.map((username) => <li key={username}><Link href={"/" + encodeURIComponent(username)} className="hover:underline">@{username}</Link></li>)}</ul>}
+              <p className="text-sm font-semibold">Отметки «Нравится» · {post.likesCount.toLocaleString("ru-RU")}</p>
+              <time dateTime={post.createdAt} className="text-xs text-[#a8afb8]">{new Date(post.createdAt).toLocaleDateString("ru-RU")}</time>
+            </>
+          )}
+        />
+      </article>
+    </>
   );
 }

@@ -11,12 +11,14 @@ export const getErrorMessage = (error: unknown) => {
   return "Server is not available";
 };
 
-export const createPost = async (image: File, caption: string) => {
+export const createPost = async (image: File, caption: string, reel = false) => {
   const form = new FormData();
-  form.append("image", image);
+  const isVideo = image.type === "video/mp4";
+  form.append(isVideo ? "video" : "image", image);
   form.append("caption", caption);
 
-  const response = await api.post<{ data: Post }>("/posts", form, {
+  const endpoint = isVideo ? (reel ? "/posts/reels" : "/posts/videos") : "/posts";
+  const response = await api.post<{ data: Post }>(endpoint, form, {
     timeout: 60000,
   });
   return response.data.data;
@@ -46,16 +48,12 @@ export const unlikePost = async (postId: string) => {
   await api.delete(`/posts/${postId}/likes`);
 };
 
-type RepostState = { repostsCount: number; repostedByMe: boolean };
-
-export const repostPost = async (postId: string) => {
-  const response = await api.post<{ data: RepostState }>(`/posts/${postId}/repost`);
-  return response.data.data;
+export const savePost = async (postId: string) => {
+  await api.put(`/posts/${postId}/saved`);
 };
 
-export const unrepostPost = async (postId: string) => {
-  const response = await api.delete<{ data: RepostState }>(`/posts/${postId}/repost`);
-  return response.data.data;
+export const unsavePost = async (postId: string) => {
+  await api.delete(`/posts/${postId}/saved`);
 };
 
 export const getComments = async (postId: string, page: number) => {

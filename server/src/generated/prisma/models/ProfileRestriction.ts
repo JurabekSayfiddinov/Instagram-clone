@@ -510,7 +510,7 @@ export type $ProfileRestrictionPayload<ExtArgs extends runtime.Types.Extensions.
 export type ProfileRestrictionGetPayload<S extends boolean | null | undefined | ProfileRestrictionDefaultArgs> = runtime.Types.Result.GetResult<Prisma.$ProfileRestrictionPayload, S>
 
 export type ProfileRestrictionCountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> =
-  Omit<ProfileRestrictionFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+  Omit<ProfileRestrictionFindManyArgs, 'select' | 'include' | 'distinct' | 'omit' | 'relationLoadStrategy'> & {
     select?: ProfileRestrictionCountAggregateInputType | true
   }
 
@@ -954,6 +954,7 @@ export type ProfileRestrictionFindUniqueArgs<ExtArgs extends runtime.Types.Exten
    * Filter, which ProfileRestriction to fetch.
    */
   where: Prisma.ProfileRestrictionWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -976,6 +977,7 @@ export type ProfileRestrictionFindUniqueOrThrowArgs<ExtArgs extends runtime.Type
    * Filter, which ProfileRestriction to fetch.
    */
   where: Prisma.ProfileRestrictionWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1028,6 +1030,7 @@ export type ProfileRestrictionFindFirstArgs<ExtArgs extends runtime.Types.Extens
    * Filter by unique combinations of ProfileRestrictions.
    */
   distinct?: Prisma.ProfileRestrictionScalarFieldEnum | Prisma.ProfileRestrictionScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1080,6 +1083,7 @@ export type ProfileRestrictionFindFirstOrThrowArgs<ExtArgs extends runtime.Types
    * Filter by unique combinations of ProfileRestrictions.
    */
   distinct?: Prisma.ProfileRestrictionScalarFieldEnum | Prisma.ProfileRestrictionScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1132,6 +1136,7 @@ export type ProfileRestrictionFindManyArgs<ExtArgs extends runtime.Types.Extensi
    * Filter by unique combinations of ProfileRestrictions.
    */
   distinct?: Prisma.ProfileRestrictionScalarFieldEnum | Prisma.ProfileRestrictionScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1154,6 +1159,7 @@ export type ProfileRestrictionCreateArgs<ExtArgs extends runtime.Types.Extension
    * The data needed to create a ProfileRestriction.
    */
   data: Prisma.XOR<Prisma.ProfileRestrictionCreateInput, Prisma.ProfileRestrictionUncheckedCreateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1214,6 +1220,7 @@ export type ProfileRestrictionUpdateArgs<ExtArgs extends runtime.Types.Extension
    * Choose, which ProfileRestriction to update.
    */
   where: Prisma.ProfileRestrictionWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1292,6 +1299,7 @@ export type ProfileRestrictionUpsertArgs<ExtArgs extends runtime.Types.Extension
    * In case the ProfileRestriction was found with the provided `where` argument, update it with this data.
    */
   update: Prisma.XOR<Prisma.ProfileRestrictionUpdateInput, Prisma.ProfileRestrictionUncheckedUpdateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1314,6 +1322,7 @@ export type ProfileRestrictionDeleteArgs<ExtArgs extends runtime.Types.Extension
    * Filter which ProfileRestriction to delete.
    */
   where: Prisma.ProfileRestrictionWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**

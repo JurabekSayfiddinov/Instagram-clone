@@ -47,15 +47,40 @@ export { Prisma }
  */
 export type User = Prisma.UserModel
 /**
+ * Model Moment
+ * 
+ */
+export type Moment = Prisma.MomentModel
+/**
+ * Model Highlight
+ * 
+ */
+export type Highlight = Prisma.HighlightModel
+/**
+ * Model HighlightStory
+ * 
+ */
+export type HighlightStory = Prisma.HighlightStoryModel
+/**
  * Model Post
  * 
  */
 export type Post = Prisma.PostModel
 /**
+ * Model PostShare
+ * 
+ */
+export type PostShare = Prisma.PostShareModel
+/**
  * Model Like
  * 
  */
 export type Like = Prisma.LikeModel
+/**
+ * Model SavedPost
+ * 
+ */
+export type SavedPost = Prisma.SavedPostModel
 /**
  * Model Comment
  * 
@@ -77,37 +102,22 @@ export type ProfileRestriction = Prisma.ProfileRestrictionModel
  */
 export type MediaCleanup = Prisma.MediaCleanupModel
 /**
- * Model Story
+ * Model ProfileBlock
  * 
  */
-export type Story = Prisma.StoryModel
+export type ProfileBlock = Prisma.ProfileBlockModel
 /**
- * Model StoryView
+ * Model ProfileReport
  * 
  */
-export type StoryView = Prisma.StoryViewModel
-/**
- * Model Conversation
- * 
- */
-export type Conversation = Prisma.ConversationModel
-/**
- * Model ConversationParticipant
- * 
- */
-export type ConversationParticipant = Prisma.ConversationParticipantModel
-/**
- * Model Message
- * 
- */
-export type Message = Prisma.MessageModel
-/**
- * Model Note
- * 
- */
-export type Note = Prisma.NoteModel
+export type ProfileReport = Prisma.ProfileReportModel
 /**
  * Model Repost
  * 
  */
 export type Repost = Prisma.RepostModel
+/**
+ * Model PostTag
+ * 
+ */
+export type PostTag = Prisma.PostTagModel

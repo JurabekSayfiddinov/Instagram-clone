@@ -7,6 +7,7 @@ import { ChevronDown, Ellipsis, Search, SlidersHorizontal, SquarePen } from "luc
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthProvider";
 import Avatar from "@/components/posts/Avatar";
+import { FeedNavigation } from "@/components/feed/Feed";
 import NotesRow from "@/components/chat/NotesRow";
 import MomentsFab from "@/components/chat/MomentsFab";
 import NewMessageModal from "@/components/chat/NewMessageModal";
@@ -55,7 +56,8 @@ export default function DirectLayout({ children }: { children: ReactNode }) {
 
   return (
     <DirectContext.Provider value={ctx}>
-      <div className="flex h-dvh overflow-hidden bg-[#0c1014] text-[#f5f5f5]">
+      <FeedNavigation user={user} active="messages" showMobile={!inChat} />
+      <div className="flex h-dvh overflow-hidden bg-[#0c1014] text-[#f5f5f5] md:pl-[72px]">
 
         {/* Inbox column */}
         <aside className={`${inChat ? "hidden md:flex" : "flex"} relative w-full shrink-0 flex-col md:w-[397px] md:border-r md:border-[#25292e]`}>
@@ -86,7 +88,9 @@ export default function DirectLayout({ children }: { children: ReactNode }) {
               <span className="flex h-10 shrink-0 items-center gap-2 rounded-full border border-[#363a40] px-4" aria-hidden>
                 <SlidersHorizontal size={18} /><ChevronDown size={16} />
               </span>
-              {TABS.map((t) => (
+              {TABS.map((t) => t === "Общее" ? (
+                <Link key={t} href="/messages" className="flex h-10 shrink-0 items-center rounded-full border border-[#363a40] px-4 text-[15px] font-semibold">Публикации</Link>
+              ) : (
                 <button
                   key={t}
                   type="button"

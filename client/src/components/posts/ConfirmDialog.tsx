@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { closeOnBackdrop } from "@/lib/dialog";
 
 type Props = {
   title: string;
@@ -22,6 +23,8 @@ export default function ConfirmDialog({ title, onConfirm, onCancel }: Props) {
     <dialog
       ref={dialogRef}
       onCancel={onCancel}
+      onClick={closeOnBackdrop}
+      onClose={onCancel}
       aria-label={title}
       className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-[#262626] p-6 text-center text-white ring-1 ring-[#262626] backdrop:bg-black/70"
     >

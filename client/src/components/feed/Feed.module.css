@@ -4,179 +4,206 @@
   line-height: 1.15;
 }
 
-.accountAvatar > span,
-.post > article > header > span {
-  background: #363636;
-  color: #a8a8a8;
+.accountAvatar > span {
+  background: #e9edf0;
+  color: #343d48;
 }
 
-.post {
-  min-width: 0;
+.layout {
+  max-width: 1060px;
+  margin-inline: auto;
 }
 
-.post > article {
+.rail [data-rail-label] { display: none; }
+
+@media (min-width: 768px) {
+  .rail:hover,
+  .rail:focus-within {
+    width: 224px;
+    align-items: stretch;
+    padding-inline: 10px;
+    box-shadow: 6px 0 18px #0006;
+    overflow-y: auto;
+  }
+
+  .rail:is(:hover,:focus-within) > :is(a,button),
+  .rail:is(:hover,:focus-within) > details > summary {
+    display: flex;
+    width: 100%;
+    justify-content: flex-start;
+    gap: 12px;
+    padding-inline: 12px;
+  }
+
+  .rail:is(:hover,:focus-within) [data-rail-label] {
+    display: inline;
+    white-space: nowrap;
+  }
+
+  .rail > :is(a,button):hover,
+  .rail summary:hover { background: #25292e; }
+}
+
+.storyStrip {
   position: relative;
-  max-width: none;
-  border-radius: 0;
-  border-bottom: 1px solid #262626;
-  background: transparent;
-  color: inherit;
-  box-shadow: none;
+  max-width: 608px;
+  margin: 0 auto 6px;
 }
 
-.post > article > header {
-  position: absolute;
-  z-index: 1;
-  inset: 0 0 auto;
-  min-height: 56px;
-  gap: 8px;
-  padding: 8px 12px 12px;
-  background: linear-gradient(#000a, transparent);
-  color: #fff;
-  font-size: 14px;
+.stories {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding: 12px 10px 4px;
+  scrollbar-width: none;
 }
 
-.post > article > header > a {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.post > article > header > :is(img, span) {
-  width: 32px;
-  height: 32px;
-}
-
-.post time {
-  margin-left: 0;
+.storyItem {
+  display: grid;
+  min-width: 86px;
+  justify-items: center;
+  gap: 6px;
   color: #f5f5f5;
+  font-size: 13px;
   white-space: nowrap;
-  font-size: 12px;
 }
 
-.post time::before {
-  content: "· " / "";
+.storyRing,
+.storyOwn,
+.messageAvatar,
+.suggestionAvatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
 }
 
-.post > article > img {
+.storyRing,
+.storyOwn {
+  position: relative;
+  width: 86px;
+  height: 86px;
+  color: #a8afb8;
+}
+
+.storyRing {
+  border: 3px solid #2d3339;
+  box-shadow: inset 0 0 0 3px #0c1014;
+  background: #262b31;
+}
+
+.storyOwn > :first-child {
+  width: 80px;
+  height: 80px;
+  font-size: 24px;
+}
+
+.storyAdd {
+  position: absolute;
+  right: 0;
+  bottom: 3px;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 2px solid #0c1014;
+  border-radius: 50%;
+  background: #f5f5f5;
+  color: #0c1014;
+}
+
+.storyNext {
+  display: none;
+}
+
+.suggestionAvatar {
+  width: 44px;
+  height: 44px;
+  background: #25292e;
+  color: #a8afb8;
+}
+
+.messageAvatar {
+  width: 24px;
+  height: 24px;
+  border: 1px solid #212328;
+  background: #e9edf0;
+  color: #79828d;
+}
+
+.media {
   display: block;
   width: 100%;
-  height: min(168vw, calc(100svh - 168px));
+  height: min(178vw, calc(100svh - 164px));
   min-height: 280px;
-  max-height: none;
   object-fit: cover;
-  background: black;
+  background: #0b0e12;
 }
 
-.post > article > div {
-  gap: 8px;
-  padding: 8px 12px;
-}
-
-.post > article > div > :first-child {
-  column-gap: 16px;
-  row-gap: 0;
-  align-items: center;
-}
-
-.post > article > div > :first-child :is(button, a) {
-  display: inline-flex;
-  min-height: 38px;
-  min-width: 30px;
-  align-items: center;
-  background: transparent;
+.like button {
+  display: grid;
+  height: 40px;
+  width: 40px;
+  place-items: center;
   padding: 0;
+  background: transparent;
   font-size: 0;
 }
 
-.post > article > div > :first-child :is(button, a)::before {
+.like button::before {
   content: "";
-  display: block;
-  width: 25px;
-  height: 25px;
+  width: 24px;
+  height: 24px;
   background: currentColor;
-  mask: var(--feed-action-icon) center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1 7.8 7.8 7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-.post > article > div > :first-child button {
-  --feed-action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1 7.8 7.8 7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z'/%3E%3C/svg%3E");
-}
-
-.post > article > div > :first-child button[aria-pressed="true"] {
-  --feed-action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1 7.8 7.8 7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z'/%3E%3C/svg%3E");
+.like button[aria-pressed="true"] {
+  background: transparent;
   color: #ed4956;
 }
 
-.post > article > div > :first-child a {
-  --feed-action-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 16.5a9 9 0 1 0-4 4l4.8 1.3z'/%3E%3C/svg%3E");
-}
-
-.post > article > div > :first-child :is(button, a)::after {
-  margin-left: 5px;
-  color: inherit;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.post > article > div > :first-child button::after {
-  content: var(--feed-likes) / "";
-}
-
-.post > article > div > :first-child a::after {
-  content: var(--feed-comments) / "";
-}
-
-.post > article > div > p::before {
-  content: var(--feed-author) " " / "";
-  font-weight: 600;
-}
-
-.post textarea {
-  color: white;
+.like button[aria-pressed="true"]::before {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1 7.8 7.8 7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8Z'/%3E%3C/svg%3E");
 }
 
 @media (min-width: 768px) {
-  .post > article {
-    border-color: #262626;
+  .storyStrip {
+    margin-bottom: 24px;
   }
 
-  .post > article > :is(header, div) {
-    padding-inline: 0;
+  .stories {
+    justify-content: space-between;
+    gap: 16px;
+    padding: 2px 0 8px;
   }
 
-  .post > article > header {
-    position: static;
-    min-height: 48px;
-    background: none;
-    color: inherit;
+  .storyNext {
+    position: absolute;
+    top: 36px;
+    right: 5px;
+    display: grid;
+    width: 24px;
+    height: 24px;
+    place-items: center;
+    border-radius: 50%;
+    background: #f5f5f5;
+    color: #59616a;
   }
 
-  .post > article > img {
-    border-radius: 4px;
+  .media {
     height: auto;
     min-height: 0;
     aspect-ratio: 4 / 5;
-    background: #000;
+    border-radius: 4px;
+    background: #151a20;
   }
+}
 
-  .post time {
-    color: #a8a8a8;
-  }
-
-  .post > article > div > :first-child :is(button, a)::after {
-    content: none;
-  }
-
-  .post > article > div > :first-child::after {
-    content: var(--feed-likes) " likes" / "";
-    flex-basis: 100%;
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  .post > article > div > :first-child a::after {
-    content: var(--feed-comments) / "";
-    color: #a8a8a8;
-    font-size: 13px;
+@media (min-width: 1024px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 608px) minmax(216px, 288px);
+    column-gap: clamp(32px, 6vw, 92px);
   }
 }

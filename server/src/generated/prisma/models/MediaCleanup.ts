@@ -26,16 +26,19 @@ export type AggregateMediaCleanup = {
 
 export type MediaCleanupMinAggregateOutputType = {
   publicId: string | null
+  isVideo: boolean | null
   createdAt: Date | null
 }
 
 export type MediaCleanupMaxAggregateOutputType = {
   publicId: string | null
+  isVideo: boolean | null
   createdAt: Date | null
 }
 
 export type MediaCleanupCountAggregateOutputType = {
   publicId: number
+  isVideo: number
   createdAt: number
   _all: number
 }
@@ -43,16 +46,19 @@ export type MediaCleanupCountAggregateOutputType = {
 
 export type MediaCleanupMinAggregateInputType = {
   publicId?: true
+  isVideo?: true
   createdAt?: true
 }
 
 export type MediaCleanupMaxAggregateInputType = {
   publicId?: true
+  isVideo?: true
   createdAt?: true
 }
 
 export type MediaCleanupCountAggregateInputType = {
   publicId?: true
+  isVideo?: true
   createdAt?: true
   _all?: true
 }
@@ -131,6 +137,7 @@ export type MediaCleanupGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
 
 export type MediaCleanupGroupByOutputType = {
   publicId: string
+  isVideo: boolean
   createdAt: Date
   _count: MediaCleanupCountAggregateOutputType | null
   _min: MediaCleanupMinAggregateOutputType | null
@@ -157,11 +164,13 @@ export type MediaCleanupWhereInput = {
   OR?: Prisma.MediaCleanupWhereInput[]
   NOT?: Prisma.MediaCleanupWhereInput | Prisma.MediaCleanupWhereInput[]
   publicId?: Prisma.StringFilter<"MediaCleanup"> | string
+  isVideo?: Prisma.BoolFilter<"MediaCleanup"> | boolean
   createdAt?: Prisma.DateTimeFilter<"MediaCleanup"> | Date | string
 }
 
 export type MediaCleanupOrderByWithRelationInput = {
   publicId?: Prisma.SortOrder
+  isVideo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -170,11 +179,13 @@ export type MediaCleanupWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.MediaCleanupWhereInput | Prisma.MediaCleanupWhereInput[]
   OR?: Prisma.MediaCleanupWhereInput[]
   NOT?: Prisma.MediaCleanupWhereInput | Prisma.MediaCleanupWhereInput[]
+  isVideo?: Prisma.BoolFilter<"MediaCleanup"> | boolean
   createdAt?: Prisma.DateTimeFilter<"MediaCleanup"> | Date | string
 }, "publicId">
 
 export type MediaCleanupOrderByWithAggregationInput = {
   publicId?: Prisma.SortOrder
+  isVideo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.MediaCleanupCountOrderByAggregateInput
   _max?: Prisma.MediaCleanupMaxOrderByAggregateInput
@@ -186,56 +197,67 @@ export type MediaCleanupScalarWhereWithAggregatesInput = {
   OR?: Prisma.MediaCleanupScalarWhereWithAggregatesInput[]
   NOT?: Prisma.MediaCleanupScalarWhereWithAggregatesInput | Prisma.MediaCleanupScalarWhereWithAggregatesInput[]
   publicId?: Prisma.StringWithAggregatesFilter<"MediaCleanup"> | string
+  isVideo?: Prisma.BoolWithAggregatesFilter<"MediaCleanup"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"MediaCleanup"> | Date | string
 }
 
 export type MediaCleanupCreateInput = {
   publicId: string
+  isVideo?: boolean
   createdAt?: Date | string
 }
 
 export type MediaCleanupUncheckedCreateInput = {
   publicId: string
+  isVideo?: boolean
   createdAt?: Date | string
 }
 
 export type MediaCleanupUpdateInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
+  isVideo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type MediaCleanupUncheckedUpdateInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
+  isVideo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type MediaCleanupCreateManyInput = {
   publicId: string
+  isVideo?: boolean
   createdAt?: Date | string
 }
 
 export type MediaCleanupUpdateManyMutationInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
+  isVideo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type MediaCleanupUncheckedUpdateManyInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
+  isVideo?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type MediaCleanupCountOrderByAggregateInput = {
   publicId?: Prisma.SortOrder
+  isVideo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type MediaCleanupMaxOrderByAggregateInput = {
   publicId?: Prisma.SortOrder
+  isVideo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
 export type MediaCleanupMinOrderByAggregateInput = {
   publicId?: Prisma.SortOrder
+  isVideo?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -243,31 +265,36 @@ export type MediaCleanupMinOrderByAggregateInput = {
 
 export type MediaCleanupSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   publicId?: boolean
+  isVideo?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["mediaCleanup"]>
 
 export type MediaCleanupSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   publicId?: boolean
+  isVideo?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["mediaCleanup"]>
 
 export type MediaCleanupSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   publicId?: boolean
+  isVideo?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["mediaCleanup"]>
 
 export type MediaCleanupSelectScalar = {
   publicId?: boolean
+  isVideo?: boolean
   createdAt?: boolean
 }
 
-export type MediaCleanupOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"publicId" | "createdAt", ExtArgs["result"]["mediaCleanup"]>
+export type MediaCleanupOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"publicId" | "isVideo" | "createdAt", ExtArgs["result"]["mediaCleanup"]>
 
 export type $MediaCleanupPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "MediaCleanup"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     publicId: string
+    isVideo: boolean
     createdAt: Date
   }, ExtArgs["result"]["mediaCleanup"]>
   composites: {}
@@ -276,7 +303,7 @@ export type $MediaCleanupPayload<ExtArgs extends runtime.Types.Extensions.Intern
 export type MediaCleanupGetPayload<S extends boolean | null | undefined | MediaCleanupDefaultArgs> = runtime.Types.Result.GetResult<Prisma.$MediaCleanupPayload, S>
 
 export type MediaCleanupCountArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> =
-  Omit<MediaCleanupFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+  Omit<MediaCleanupFindManyArgs, 'select' | 'include' | 'distinct' | 'omit' | 'relationLoadStrategy'> & {
     select?: MediaCleanupCountAggregateInputType | true
   }
 
@@ -693,6 +720,7 @@ export interface Prisma__MediaCleanupClient<T, Null = never, ExtArgs extends run
  */
 export interface MediaCleanupFieldRefs {
   readonly publicId: Prisma.FieldRef<"MediaCleanup", 'String'>
+  readonly isVideo: Prisma.FieldRef<"MediaCleanup", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"MediaCleanup", 'DateTime'>
 }
     
@@ -714,6 +742,7 @@ export type MediaCleanupFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.
    * Filter, which MediaCleanup to fetch.
    */
   where: Prisma.MediaCleanupWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -732,6 +761,7 @@ export type MediaCleanupFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Exte
    * Filter, which MediaCleanup to fetch.
    */
   where: Prisma.MediaCleanupWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -780,6 +810,7 @@ export type MediaCleanupFindFirstArgs<ExtArgs extends runtime.Types.Extensions.I
    * Filter by unique combinations of MediaCleanups.
    */
   distinct?: Prisma.MediaCleanupScalarFieldEnum | Prisma.MediaCleanupScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -828,6 +859,7 @@ export type MediaCleanupFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Exten
    * Filter by unique combinations of MediaCleanups.
    */
   distinct?: Prisma.MediaCleanupScalarFieldEnum | Prisma.MediaCleanupScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -876,6 +908,7 @@ export type MediaCleanupFindManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Filter by unique combinations of MediaCleanups.
    */
   distinct?: Prisma.MediaCleanupScalarFieldEnum | Prisma.MediaCleanupScalarFieldEnum[]
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -894,6 +927,7 @@ export type MediaCleanupCreateArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * The data needed to create a MediaCleanup.
    */
   data: Prisma.XOR<Prisma.MediaCleanupCreateInput, Prisma.MediaCleanupUncheckedCreateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -946,6 +980,7 @@ export type MediaCleanupUpdateArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Choose, which MediaCleanup to update.
    */
   where: Prisma.MediaCleanupWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1016,6 +1051,7 @@ export type MediaCleanupUpsertArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * In case the MediaCleanup was found with the provided `where` argument, update it with this data.
    */
   update: Prisma.XOR<Prisma.MediaCleanupUpdateInput, Prisma.MediaCleanupUncheckedUpdateInput>
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**
@@ -1034,6 +1070,7 @@ export type MediaCleanupDeleteArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Filter which MediaCleanup to delete.
    */
   where: Prisma.MediaCleanupWhereUniqueInput
+  relationLoadStrategy?: Prisma.RelationLoadStrategy
 }
 
 /**

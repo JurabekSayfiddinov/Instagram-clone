@@ -40,7 +40,7 @@ export const chatController = {
   async getMessages(req: Request, res: Response, next: NextFunction) {
     try {
       const userId = req.userId!;
-      const { conversationId } = req.params;
+      const conversationId = String(req.params.conversationId);
       const page = parseInt(req.query.page as string) || 1;
       const limit = parseInt(req.query.limit as string) || 50;
 
@@ -56,7 +56,7 @@ export const chatController = {
   async sendMessage(req: Request, res: Response, next: NextFunction) {
     try {
       const userId = req.userId!;
-      const { conversationId } = req.params;
+      const conversationId = String(req.params.conversationId);
       const { content, imageUrl, imagePublicId } = req.body;
 
       if (!content && !imageUrl) throw new AppError(400, "content or imageUrl required");

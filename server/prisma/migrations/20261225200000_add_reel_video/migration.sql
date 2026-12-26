@@ -1,0 +1,2 @@
+ALTER TABLE "Post" ADD COLUMN "videoUrl" TEXT;
+ALTER TABLE "MediaCleanup" ADD COLUMN "isVideo" BOOLEAN NOT NULL DEFAULT false;
