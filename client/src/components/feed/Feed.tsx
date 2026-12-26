@@ -8,6 +8,7 @@ import { api } from "@/lib/api"
 import type { Post } from "@/types/post"
 import Avatar from "@/components/posts/Avatar"
 import PostCard from "@/components/posts/PostCard"
+import { NotificationsLink } from "@/components/AppNav"
 import styles from "./Feed.module.css"
 
 type FeedPage = {
@@ -31,6 +32,7 @@ export default function Feed() {
         <Link href="/" className={`${styles.wordmark} text-[24px]`}>Moments</Link>
         <div />
         <div className="flex items-center justify-end gap-1">
+          <NotificationsLink />
           <Link href="/direct" aria-label="Сообщения" className="grid size-10 place-items-center">
             <MessageCircle size={24} />
           </Link>

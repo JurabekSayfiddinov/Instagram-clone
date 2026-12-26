@@ -31,6 +31,48 @@ function PanelIcon({ size = 26 }: { size?: number }) {
   );
 }
 
+const SEEN_KEY = (userId: string) => `notifications-seen:${userId}`;
+const SEEN_EVENT = "notifications-seen";
+
+/** Call when the user opens the notifications page. */
+export function markNotificationsSeen(userId: string) {
+  try { localStorage.setItem(SEEN_KEY(userId), new Date().toISOString()); } catch {}
+  window.dispatchEvent(new Event(SEEN_EVENT));
+}
+
+/** Number of likes / comments / follows since the user last opened notifications. */
+export function useNewNotifications(userId: string | undefined) {
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!userId) return;
+    let alive = true;
+    const load = () => {
+      let since = "1970-01-01T00:00:00.000Z";
+      try { since = localStorage.getItem(SEEN_KEY(userId)) ?? since; } catch {}
+      api.get<{ data: { count: number } }>("/notifications/count", { params: { since } })
+        .then(({ data }) => { if (alive) setCount(data.data.count); })
+        .catch(() => {});
+    };
+    const first = setTimeout(load, 0);
+    const id = setInterval(load, 30000);
+    window.addEventListener(SEEN_EVENT, load);
+    return () => { alive = false; clearTimeout(first); clearInterval(id); window.removeEventListener(SEEN_EVENT, load); };
+  }, [userId]);
+  return count;
+}
+
+/** Heart with a red dot, for the mobile feed header. */
+export function NotificationsLink({ size = 26 }: { size?: number }) {
+  const { user } = useAuth();
+  const count = useNewNotifications(user?.id);
+  return (
+    <Link href="/notifications" aria-label="Уведомления" className="relative grid size-10 place-items-center">
+      <Heart size={size} />
+      {count > 0 && <span className="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-[#ff3040] ring-2 ring-[#0c1014]" />}
+    </Link>
+  );
+}
+
 /** Pages where Instagram collapses the sidebar to icons only. */
 const COMPACT = ["/direct", "/search"];
 
@@ -46,6 +88,7 @@ export default function AppNav() {
   const [moreOpen, setMoreOpen] = useState(false);
   const [unread, setUnread] = useState(0);
   const userId = user?.id;
+  const newNotifications = useNewNotifications(userId);
 
   // Unread Direct conversations: refresh every 5s and on every page change
   useEffect(() => {
@@ -106,7 +149,12 @@ export default function AppNav() {
         <NavItem compact={compact} onClick={soon("Reels")} text="Reels"><SquarePlay size={26} /></NavItem>
         <NavItem compact={compact} href="/direct" text="Сообщения" active={is("/direct")}><Badge count={unread}><DirectIcon filled={is("/direct")} /></Badge></NavItem>
         <NavItem compact={compact} href="/search" text="Поисковый запрос" active={is("/search")}><Search size={26} strokeWidth={is("/search") ? 2.6 : 2} /></NavItem>
-        <NavItem compact={compact} onClick={soon("Уведомления")} text="Уведомления"><Heart size={26} /></NavItem>
+        <NavItem compact={compact} href="/notifications" text="Уведомления" active={is("/notifications")}>
+          <span className="relative inline-grid place-items-center">
+            <Heart size={26} className={is("/notifications") ? "fill-current" : ""} />
+            {newNotifications > 0 && !is("/notifications") && <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-[#ff3040] ring-2 ring-[#0c1014]" />}
+          </span>
+        </NavItem>
         <NavItem compact={compact} onClick={soon("Панель")} text="Панель"><PanelIcon /></NavItem>
         <NavItem compact={compact} href={profileHref} text="Профиль" active={pathname === profileHref}>
           <span className={`size-[26px] shrink-0 overflow-hidden rounded-full [&>*]:size-[26px] [&>*]:text-[11px] ${pathname === profileHref ? "ring-2 ring-white" : ""}`}><Avatar author={user} /></span>
