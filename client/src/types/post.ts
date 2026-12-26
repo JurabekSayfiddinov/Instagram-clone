@@ -15,6 +15,10 @@ export type Post = {
   likesCount: number;
   commentsCount: number;
   likedByMe: boolean;
+  repostsCount?: number;
+  repostedByMe?: boolean;
+  /** username of a followed account that reposted it (feed only) */
+  repostedBy?: string;
 };
 
 export type Comment = {

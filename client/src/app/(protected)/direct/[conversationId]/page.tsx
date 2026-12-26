@@ -119,6 +119,7 @@ export default function ChatPage() {
             const t = new Date(msg.createdAt).getTime();
             const showTime = !prev || t - new Date(prev.createdAt).getTime() > FIVE_MIN;
             const lastOfRun = !next || next.sender.id !== msg.sender.id || new Date(next.createdAt).getTime() - t > FIVE_MIN;
+            const sharedPost = /^\/posts\/[\w-]+$/.test(msg.content) ? msg.content : null;
             const emojiOnly = /^\p{Extended_Pictographic}{1,3}$/u.test(msg.content.replace(/\s|\uFE0F/g, ""));
 
             return (
@@ -134,7 +135,15 @@ export default function ChatPage() {
                       <Avatar author={msg.sender} />
                     </span>
                   )}
-                  {emojiOnly ? (
+                  {sharedPost ? (
+                    <Link href={sharedPost} className="w-[220px] overflow-hidden rounded-2xl bg-[#25292e]">
+                      {msg.imageUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={msg.imageUrl} alt="" className="aspect-square w-full object-cover" />
+                      )}
+                      <span className="block px-3 py-2 text-xs font-semibold">Публикация · Открыть</span>
+                    </Link>
+                  ) : emojiOnly ? (
                     <span className="px-1 text-5xl leading-tight">{msg.content}</span>
                   ) : (
                     <div className={`max-w-[75%] rounded-[22px] px-3.5 py-2 text-[15px] leading-5 break-words md:max-w-[60%] ${mine ? "bg-[#4a5df9] text-white" : "bg-[#25292e]"}`}>

@@ -46,6 +46,18 @@ export const unlikePost = async (postId: string) => {
   await api.delete(`/posts/${postId}/likes`);
 };
 
+type RepostState = { repostsCount: number; repostedByMe: boolean };
+
+export const repostPost = async (postId: string) => {
+  const response = await api.post<{ data: RepostState }>(`/posts/${postId}/repost`);
+  return response.data.data;
+};
+
+export const unrepostPost = async (postId: string) => {
+  const response = await api.delete<{ data: RepostState }>(`/posts/${postId}/repost`);
+  return response.data.data;
+};
+
 export const getComments = async (postId: string, page: number) => {
   const response = await api.get<CommentsPage>(`/posts/${postId}/comments`, {
     params: { page, limit: 20 },

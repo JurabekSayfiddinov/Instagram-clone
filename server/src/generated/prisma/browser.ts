@@ -82,3 +82,8 @@ export type Message = Prisma.MessageModel
  * 
  */
 export type Note = Prisma.NoteModel
+/**
+ * Model Repost
+ * 
+ */
+export type Repost = Prisma.RepostModel

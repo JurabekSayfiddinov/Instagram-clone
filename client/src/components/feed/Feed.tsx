@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, type CSSProperties } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { MessageCircle, Plus } from "lucide-react"
 import { useAuth } from "@/context/AuthProvider"
@@ -125,13 +125,9 @@ function FeedPosts({ viewerId, onReload }: { viewerId: string; onReload: () => v
         </div>
       )}
       {!!feed?.data.length && (
-        <ul className="grid gap-3 md:gap-4">
+        <ul className="grid gap-2">
           {feed.data.map((post) => (
-            <li key={post.id} className={styles.post} style={{
-              "--feed-likes": JSON.stringify(post.likesCount.toLocaleString("en-US")),
-              "--feed-comments": JSON.stringify(post.commentsCount.toLocaleString("en-US")),
-              "--feed-author": JSON.stringify(post.author.username),
-            } as CSSProperties}>
+            <li key={post.id}>
               <PostCard post={post} currentUserId={viewerId} onChange={handlePostChange} onDelete={onReload} />
             </li>
           ))}

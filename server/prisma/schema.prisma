@@ -8,6 +8,7 @@ datasource db {
 }
 
 model User {
+  reposts       Repost[]
   id           String   @id @default(uuid())
   username     String   @unique
   email        String   @unique
@@ -45,6 +46,7 @@ model Post {
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   likes    Like[]
   comments Comment[]
+  reposts  Repost[]
 
   @@index([userId, createdAt])
 }
@@ -180,4 +182,16 @@ model Note {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([expiresAt])
+}
+
+model Repost {
+  userId    String
+  postId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([userId, postId])
+  @@index([postId])
 }

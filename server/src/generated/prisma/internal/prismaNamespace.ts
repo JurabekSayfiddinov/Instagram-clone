@@ -409,7 +409,8 @@ export const ModelName = {
   Conversation: 'Conversation',
   ConversationParticipant: 'ConversationParticipant',
   Message: 'Message',
-  Note: 'Note'
+  Note: 'Note',
+  Repost: 'Repost'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -425,7 +426,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "post" | "like" | "comment" | "follow" | "profileRestriction" | "mediaCleanup" | "story" | "storyView" | "conversation" | "conversationParticipant" | "message" | "note"
+    modelProps: "user" | "post" | "like" | "comment" | "follow" | "profileRestriction" | "mediaCleanup" | "story" | "storyView" | "conversation" | "conversationParticipant" | "message" | "note" | "repost"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1391,6 +1392,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Repost: {
+      payload: Prisma.$RepostPayload<ExtArgs>
+      fields: Prisma.RepostFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RepostFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepostPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RepostFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepostPayload>
+        }
+        findFirst: {
+          args: Prisma.RepostFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepostPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RepostFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepostPayload>
+        }
+        findMany: {
+          args: Prisma.RepostFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepostPayload>[]
+        }
+        create: {
+          args: Prisma.RepostCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepostPayload>
+        }
+        createMany: {
+          args: Prisma.RepostCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RepostCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepostPayload>[]
+        }
+        delete: {
+          args: Prisma.RepostDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepostPayload>
+        }
+        update: {
+          args: Prisma.RepostUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepostPayload>
+        }
+        deleteMany: {
+          args: Prisma.RepostDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RepostUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RepostUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepostPayload>[]
+        }
+        upsert: {
+          args: Prisma.RepostUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RepostPayload>
+        }
+        aggregate: {
+          args: Prisma.RepostAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRepost>
+        }
+        groupBy: {
+          args: Prisma.RepostGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RepostGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RepostCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RepostCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1569,6 +1644,15 @@ export const NoteScalarFieldEnum = {
 } as const
 
 export type NoteScalarFieldEnum = (typeof NoteScalarFieldEnum)[keyof typeof NoteScalarFieldEnum]
+
+
+export const RepostScalarFieldEnum = {
+  userId: 'userId',
+  postId: 'postId',
+  createdAt: 'createdAt'
+} as const
+
+export type RepostScalarFieldEnum = (typeof RepostScalarFieldEnum)[keyof typeof RepostScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1827,6 +1911,7 @@ export type GlobalOmitConfig = {
   conversationParticipant?: Prisma.ConversationParticipantOmit
   message?: Prisma.MessageOmit
   note?: Prisma.NoteOmit
+  repost?: Prisma.RepostOmit
 }
 
 /* Types for Logging */

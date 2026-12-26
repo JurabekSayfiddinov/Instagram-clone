@@ -22,8 +22,9 @@ export const getPostSelect = (userId: string) => {
       select: { id: true, username: true, fullName: true, avatarUrl: true },
     },
     likes: { where: { userId }, select: { userId: true } },
+    reposts: { where: { userId }, select: { userId: true } },
     _count: {
-      select: { likes: true, comments: { where: visibleCommentWhere(userId) } },
+      select: { likes: true, reposts: true, comments: { where: visibleCommentWhere(userId) } },
     },
   } satisfies Prisma.PostSelect;
 };
@@ -43,6 +44,8 @@ export const formatPost = (post: PostData) => {
     likesCount: post._count.likes,
     commentsCount: post._count.comments,
     likedByMe: post.likes.length > 0,
+    repostsCount: post._count.reposts,
+    repostedByMe: post.reposts.length > 0,
   };
 };
 

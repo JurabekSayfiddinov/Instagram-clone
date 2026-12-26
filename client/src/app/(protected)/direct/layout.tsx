@@ -124,7 +124,7 @@ export default function DirectLayout({ children }: { children: ReactNode }) {
                                 ? `${conv.unreadCount} новых сообщений · ${formatTime(last.createdAt)}`
                                 : mine
                                 ? `Отправлено ${formatTime(last.createdAt)} назад`.replace("сейчас назад", "только что")
-                                : `${last.imageUrl ? "Отправил(-а) фото" : last.content} · ${formatTime(last.createdAt)}`}
+                                : `${last.content.startsWith("/posts/") ? "Отправил(-а) публикацию" : last.imageUrl ? "Отправил(-а) фото" : last.content} · ${formatTime(last.createdAt)}`}
                           </span>
                         </span>
                         {unread && <span className="size-2.5 shrink-0 rounded-full bg-[#4a5df9]" aria-label="Непрочитано" />}
