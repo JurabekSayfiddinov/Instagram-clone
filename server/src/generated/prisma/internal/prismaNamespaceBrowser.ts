@@ -74,8 +74,10 @@ export const ModelName = {
   Story: 'Story',
   StoryView: 'StoryView',
   Conversation: 'Conversation',
+  Call: 'Call',
   ConversationParticipant: 'ConversationParticipant',
   Message: 'Message',
+  MessageReaction: 'MessageReaction',
   Note: 'Note'
 } as const
 
@@ -340,6 +342,24 @@ export const ConversationScalarFieldEnum = {
 export type ConversationScalarFieldEnum = (typeof ConversationScalarFieldEnum)[keyof typeof ConversationScalarFieldEnum]
 
 
+export const CallScalarFieldEnum = {
+  id: 'id',
+  conversationId: 'conversationId',
+  callerId: 'callerId',
+  calleeId: 'calleeId',
+  video: 'video',
+  offer: 'offer',
+  answer: 'answer',
+  status: 'status',
+  createdAt: 'createdAt',
+  startedAt: 'startedAt',
+  callerSeenAt: 'callerSeenAt',
+  calleeSeenAt: 'calleeSeenAt'
+} as const
+
+export type CallScalarFieldEnum = (typeof CallScalarFieldEnum)[keyof typeof CallScalarFieldEnum]
+
+
 export const ConversationParticipantScalarFieldEnum = {
   userId: 'userId',
   conversationId: 'conversationId',
@@ -357,12 +377,24 @@ export const MessageScalarFieldEnum = {
   imagePublicId: 'imagePublicId',
   audioUrl: 'audioUrl',
   audioDuration: 'audioDuration',
+  replyToId: 'replyToId',
   senderId: 'senderId',
   conversationId: 'conversationId',
   createdAt: 'createdAt'
 } as const
 
 export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
+
+
+export const MessageReactionScalarFieldEnum = {
+  id: 'id',
+  messageId: 'messageId',
+  userId: 'userId',
+  emoji: 'emoji',
+  createdAt: 'createdAt'
+} as const
+
+export type MessageReactionScalarFieldEnum = (typeof MessageReactionScalarFieldEnum)[keyof typeof MessageReactionScalarFieldEnum]
 
 
 export const NoteScalarFieldEnum = {

@@ -18,7 +18,8 @@ export async function listFeed(viewerId: string, page: number, limit: number, sc
   where.user = unblockedBy(viewerId)
   const skip = (page - 1) * limit
 
-  const [total, posts] = await prisma.$transaction([
+  // Parallel queries instead of a RepeatableRead transaction: saves several round trips to the remote DB
+  const [total, posts] = await Promise.all([
     prisma.post.count({ where }),
     prisma.post.findMany({
       where,
@@ -31,6 +32,6 @@ export async function listFeed(viewerId: string, page: number, limit: number, sc
       skip,
       take: limit,
     }),
-  ], { isolationLevel: "RepeatableRead" })
+  ])
   return { data: posts.map(formatPost), pagination: { page, limit, total, hasMore: skip + limit < total } }
 }

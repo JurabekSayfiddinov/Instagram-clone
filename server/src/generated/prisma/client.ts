@@ -48,22 +48,22 @@ export { Prisma }
 export type User = Prisma.UserModel
 /**
  * Model UserPreference
- *
+ * 
  */
 export type UserPreference = Prisma.UserPreferenceModel
 /**
  * Model LiveBroadcast
- *
+ * 
  */
 export type LiveBroadcast = Prisma.LiveBroadcastModel
 /**
  * Model LiveViewer
- *
+ * 
  */
 export type LiveViewer = Prisma.LiveViewerModel
 /**
  * Model LiveComment
- *
+ * 
  */
 export type LiveComment = Prisma.LiveCommentModel
 /**
@@ -157,6 +157,11 @@ export type StoryView = Prisma.StoryViewModel
  */
 export type Conversation = Prisma.ConversationModel
 /**
+ * Model Call
+ * Audio/video call signalling, stored in the DB so calls work between different servers
+ */
+export type Call = Prisma.CallModel
+/**
  * Model ConversationParticipant
  * 
  */
@@ -166,6 +171,11 @@ export type ConversationParticipant = Prisma.ConversationParticipantModel
  * 
  */
 export type Message = Prisma.MessageModel
+/**
+ * Model MessageReaction
+ * 
+ */
+export type MessageReaction = Prisma.MessageReactionModel
 /**
  * Model Note
  * 

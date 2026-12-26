@@ -42,6 +42,7 @@ model User {
   storyViews          StoryView[]
   conversations       ConversationParticipant[]
   sentMessages        Message[]
+  messageReactions    MessageReaction[]
   note                Note?
   preferences         UserPreference?
   liveBroadcast       LiveBroadcast?
@@ -314,8 +315,30 @@ model Conversation {
 
   participants ConversationParticipant[]
   messages     Message[]
+  calls        Call[]
 
   @@index([updatedAt])
+}
+
+/// Audio/video call signalling, stored in the DB so calls work between different servers
+model Call {
+  id             String    @id @default(uuid())
+  conversationId String
+  callerId       String
+  calleeId       String
+  video          Boolean   @default(false)
+  offer          String
+  answer         String?
+  status         String    @default("ringing")
+  createdAt      DateTime  @default(now())
+  startedAt      DateTime?
+  callerSeenAt   DateTime  @default(now())
+  calleeSeenAt   DateTime?
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([calleeId, status])
+  @@index([callerId, status])
 }
 
 model ConversationParticipant {
@@ -338,14 +361,31 @@ model Message {
   imagePublicId  String?
   audioUrl       String?
   audioDuration  Int?
+  replyToId      String?
   senderId       String
   conversationId String
   createdAt      DateTime @default(now())
 
-  sender       User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
-  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User              @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  conversation Conversation      @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  replyTo      Message?          @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies      Message[]         @relation("MessageReplies")
+  reactions    MessageReaction[]
 
   @@index([conversationId, createdAt])
+}
+
+model MessageReaction {
+  id        String   @id @default(uuid())
+  messageId String
+  userId    String
+  emoji     String
+  createdAt DateTime @default(now())
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId])
 }
 
 model Note {

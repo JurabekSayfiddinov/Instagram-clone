@@ -189,6 +189,17 @@ export function CallProvider({ children }: { children: ReactNode }) {
     setIncoming(null);
   }, [incoming]);
 
+  // If the two browsers can't reach each other (different networks without TURN), don't hang forever
+  useEffect(() => {
+    if (call?.phase !== "connecting") return;
+    const t = setTimeout(() => {
+      const id = pcRef.current.id;
+      if (id) void api.post(`/calls/${id}/end`).catch(() => {});
+      cleanup("Не удалось соединиться. Проверьте интернет.");
+    }, 25_000);
+    return () => clearTimeout(t);
+  }, [call?.phase, cleanup]);
+
   // Poll for incoming calls while idle
   useEffect(() => {
     if (call) return;
