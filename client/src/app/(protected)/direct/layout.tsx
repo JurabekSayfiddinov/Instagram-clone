@@ -110,20 +110,24 @@ export default function DirectLayout({ children }: { children: ReactNode }) {
                   const last = conv.lastMessage;
                   const mine = last?.sender.id === user.id;
                   const active = pathname === `/direct/${conv.id}`;
+                  const unread = !active && (conv.unreadCount ?? 0) > 0;
                   return (
                     <li key={conv.id}>
                       <Link href={`/direct/${conv.id}`} className={`flex items-center gap-3.5 px-3 py-2.5 ${active ? "bg-[#25292e]" : "active:bg-[#1a1e23] md:hover:bg-[#1a1e23]"}`}>
                         <span className="size-16 shrink-0 overflow-hidden rounded-full [&>*]:size-16 [&>*]:text-xl"><Avatar author={other} /></span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[16px]">{other.fullName || other.username}</span>
-                          <span className="block truncate text-[15px] text-[#a8a8a8]">
+                          <span className={`block truncate text-[16px] ${unread ? "font-bold" : ""}`}>{other.fullName || other.username}</span>
+                          <span className={`block truncate text-[15px] ${unread ? "font-semibold text-[#f5f5f5]" : "text-[#a8a8a8]"}`}>
                             {!last
                               ? "Начните переписку"
-                              : mine
+                              : unread && (conv.unreadCount ?? 0) > 1
+                                ? `${conv.unreadCount} новых сообщений · ${formatTime(last.createdAt)}`
+                                : mine
                                 ? `Отправлено ${formatTime(last.createdAt)} назад`.replace("сейчас назад", "только что")
                                 : `${last.imageUrl ? "Отправил(-а) фото" : last.content} · ${formatTime(last.createdAt)}`}
                           </span>
                         </span>
+                        {unread && <span className="size-2.5 shrink-0 rounded-full bg-[#4a5df9]" aria-label="Непрочитано" />}
                       </Link>
                     </li>
                   );

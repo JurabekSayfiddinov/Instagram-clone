@@ -24,10 +24,18 @@ export default function ChatPage() {
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+  const countRef = useRef(-1);
+  const reloadRef = useRef(reload);
+  useEffect(() => { reloadRef.current = reload; }, [reload]);
 
   const load = useCallback(async () => {
     try {
       const { data } = await api.get<{ data: ChatMessage[] }>(`/chat/${conversationId}/messages`);
+      // first load or a new message → the server marked the chat read, refresh the inbox list
+      if (data.data.length !== countRef.current) {
+        countRef.current = data.data.length;
+        reloadRef.current();
+      }
       setMessages(data.data);
       setError("");
     } catch {
@@ -38,6 +46,7 @@ export default function ChatPage() {
   }, [conversationId]);
 
   useEffect(() => {
+    countRef.current = -1;
     setLoading(true);
     setMessages([]);
     void load();

@@ -26,6 +26,7 @@ export type ConversationPreview = {
     createdAt: string;
   } | null;
   updatedAt: string;
+  unreadCount?: number;
 };
 
 export type ChatMessage = {

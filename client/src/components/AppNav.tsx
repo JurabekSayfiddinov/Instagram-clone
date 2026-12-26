@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Camera, Heart, House, ImagePlay, Menu, Radio, Search, Settings, SquarePlay } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
+import { api } from "@/lib/api";
 import Avatar from "@/components/posts/Avatar";
 import LogoutButton from "@/components/LogoutButton";
 
@@ -43,6 +44,26 @@ export default function AppNav() {
   const pathname = usePathname();
   const [toast, setToast] = useState("");
   const [moreOpen, setMoreOpen] = useState(false);
+  const [unread, setUnread] = useState(0);
+  const userId = user?.id;
+
+  // Unread Direct conversations: refresh every 5s and on every page change
+  useEffect(() => {
+    if (!userId) return;
+    let alive = true;
+    const load = () =>
+      api.get<{ data: { count: number } }>("/chat/unread-count")
+        .then(({ data }) => { if (alive) setUnread(data.data.count); })
+        .catch(() => {});
+    const first = setTimeout(load, 0);
+    const id = setInterval(load, 5000);
+    return () => { alive = false; clearTimeout(first); clearInterval(id); };
+  }, [userId, pathname]);
+
+  useEffect(() => {
+    const base = document.title.replace(/^\(\d+\) /, "");
+    document.title = unread ? `(${unread}) ${base}` : base;
+  }, [unread, pathname]);
   const moreRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -83,7 +104,7 @@ export default function AppNav() {
 
         <NavItem compact={compact} href="/" text="Главная" active={is("/")}><House size={26} className={is("/") ? "fill-current" : ""} /></NavItem>
         <NavItem compact={compact} onClick={soon("Reels")} text="Reels"><SquarePlay size={26} /></NavItem>
-        <NavItem compact={compact} href="/direct" text="Сообщения" active={is("/direct")}><DirectIcon filled={is("/direct")} /></NavItem>
+        <NavItem compact={compact} href="/direct" text="Сообщения" active={is("/direct")}><Badge count={unread}><DirectIcon filled={is("/direct")} /></Badge></NavItem>
         <NavItem compact={compact} href="/search" text="Поисковый запрос" active={is("/search")}><Search size={26} strokeWidth={is("/search") ? 2.6 : 2} /></NavItem>
         <NavItem compact={compact} onClick={soon("Уведомления")} text="Уведомления"><Heart size={26} /></NavItem>
         <NavItem compact={compact} onClick={soon("Панель")} text="Панель"><PanelIcon /></NavItem>
@@ -115,7 +136,7 @@ export default function AppNav() {
         <nav aria-label="Навигация" className="fixed inset-x-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 flex h-[64px] items-center justify-around rounded-full border border-[#25292e] bg-[#15191e]/95 px-2 text-[#f5f5f5] shadow-2xl backdrop-blur md:hidden">
           <TabLink href="/" label="Главная" active={is("/")}><House size={27} className={is("/") ? "fill-current" : ""} /></TabLink>
           <TabLink href="/posts/new" label="Публикация" active={is("/posts/new")}><ImagePlay size={27} /></TabLink>
-          <TabLink href="/direct" label="Сообщения" active={is("/direct")}><DirectIcon size={28} filled={is("/direct")} /></TabLink>
+          <TabLink href="/direct" label="Сообщения" active={is("/direct")}><Badge count={unread}><DirectIcon size={28} filled={is("/direct")} /></Badge></TabLink>
           <TabLink href="/search" label="Поиск" active={is("/search")}><Search size={27} /></TabLink>
           <TabLink href={profileHref} label="Профиль" active={pathname === profileHref}>
             <span className={`size-8 overflow-hidden rounded-full [&>*]:size-8 [&>*]:text-xs ${pathname === profileHref ? "ring-2 ring-white" : ""}`}><Avatar author={user} /></span>
@@ -145,6 +166,20 @@ function NavItem({ href, onClick, text, active, compact, children }: ItemProps) 
     <Link href={href} aria-label={text} aria-current={active ? "page" : undefined} title={text} className={cls}>{body}</Link>
   ) : (
     <button type="button" onClick={onClick} aria-label={text} title={text} className={cls}>{body}</button>
+  );
+}
+
+/** Red counter on top of an icon, like Instagram. */
+function Badge({ count, children }: { count: number; children: ReactNode }) {
+  return (
+    <span className="relative inline-grid place-items-center">
+      {children}
+      {count > 0 && (
+        <span className="absolute -top-2 -right-2.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#ff3040] px-1 text-[11px] leading-none font-bold text-white ring-2 ring-[#0c1014]">
+          {count > 9 ? "9+" : count}
+        </span>
+      )}
+    </span>
   );
 }
 

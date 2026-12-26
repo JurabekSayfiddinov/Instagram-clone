@@ -13,6 +13,15 @@ export const chatController = {
     }
   },
 
+  async unreadCount(req: Request, res: Response, next: NextFunction) {
+    try {
+      const count = await chatService.getUnreadCount(req.userId!);
+      res.json({ status: "success", data: { count } });
+    } catch (err) {
+      next(err);
+    }
+  },
+
   async getOrCreate(req: Request, res: Response, next: NextFunction) {
     try {
       const userId = req.userId!;

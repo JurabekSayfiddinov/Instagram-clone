@@ -25,7 +25,15 @@ export const chatService = {
       orderBy: { conversation: { updatedAt: "desc" } },
     });
 
-    return participations.map((p) => {
+    const unreadCounts = await Promise.all(
+      participations.map((p) =>
+        prisma.message.count({
+          where: { conversationId: p.conversationId, senderId: { not: userId }, createdAt: { gt: p.lastReadAt } },
+        }),
+      ),
+    );
+
+    return participations.map((p, index) => {
       const conv = p.conversation;
       const otherUsers = conv.participants
         .filter((cp) => cp.userId !== userId)
@@ -45,8 +53,26 @@ export const chatService = {
             }
           : null,
         updatedAt: conv.updatedAt,
+        unreadCount: unreadCounts[index],
       };
     });
+  },
+
+  /** Number of conversations that have messages the user hasn't read yet. */
+  async getUnreadCount(userId: string) {
+    const participations = await prisma.conversationParticipant.findMany({
+      where: { userId },
+      select: { conversationId: true, lastReadAt: true },
+    });
+    const counts = await Promise.all(
+      participations.map((p) =>
+        prisma.message.count({
+          where: { conversationId: p.conversationId, senderId: { not: userId }, createdAt: { gt: p.lastReadAt } },
+          take: 1,
+        }),
+      ),
+    );
+    return counts.filter((n) => n > 0).length;
   },
 
   async getOrCreateConversation(userId: string, otherUserId: string) {
@@ -94,6 +120,14 @@ export const chatService = {
       where: { userId_conversationId: { userId, conversationId } },
     });
     if (!participant) return null;
+
+    // Opening the chat marks it as read
+    if (page === 1) {
+      await prisma.conversationParticipant.update({
+        where: { userId_conversationId: { userId, conversationId } },
+        data: { lastReadAt: new Date() },
+      });
+    }
 
     const [messages, total] = await Promise.all([
       prisma.message.findMany({
